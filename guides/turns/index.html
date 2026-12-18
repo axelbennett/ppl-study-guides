@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Steep turns and turns around a point</title>
+<meta name="claude:search" content="An interactive private pilot lesson on steep turns and turns around a point. Watch an airplane circle a point in the wind from above, then fly it yourself with a bank slider, practice a 45 degree steep turn against ACS standards on an attitude indicator, and see load factor, stall speed and turn radius change with bank, then take a scored quiz. Dark glass-cockpit style like a flight display.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#e9f1f9,#07131e);--panel:light-dark(#ffffff,#0e2030);--panel2:light-dark(#f3f7fc,#132a3e);
+--ink:light-dark(#0a1a29,#e5effa);--mute:light-dark(#4b6074,#90a8bf);--line:light-dark(#c9d8e7,#1f3a52);
+--sky:light-dark(#0a64bd,#55b4ff);--skyf:light-dark(#d7e9fb,#103552);--mag:light-dark(#c3127f,#ff4fb6);--magf:light-dark(#fbe1f0,#3a1030);
+--ok:light-dark(#137a3c,#4fdc8c);--okf:light-dark(#dff3e6,#0f3322);--bad:light-dark(#b3261e,#ff6b62);--badf:light-dark(#fbe3e1,#3a1513);
+--warn:light-dark(#9a6200,#ffc14d);--warnf:light-dark(#fdf0d6,#33270d);--rw:light-dark(#59656f,#3d4a57);--grass:light-dark(#d4e6c8,#14301f);
+--cloud:light-dark(#ffffff,#3a5068)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,h4{font-family:"Chakra Petch",Inter,sans-serif;line-height:1.08;margin:0}
+h1{font-size:clamp(34px,6vw,50px);font-weight:700}
+h2{font-size:clamp(26px,4vw,36px);font-weight:700}
+h3{font-size:20px;font-weight:600;line-height:1.25}
+p{margin:.55em 0}
+a{color:var(--sky)}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--mag);outline-offset:2px}
+.wrap{max-width:980px;margin:0 auto;padding:0 16px}
+html{scroll-padding-top:72px}
+.top{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-block:8px}
+.top a{flex:none;text-decoration:none;color:var(--mute);padding:10px 12px;border-radius:8px;font-size:15px;font-weight:500;min-height:44px;display:flex;align-items:center;background:var(--panel2)}
+.top a.qz{background:var(--mag);color:#fff}
+.hero{background:linear-gradient(180deg,var(--skyf),var(--bg))}
+.hero .wrap{padding-block:30px 10px}
+.lead{font-size:18px;color:var(--mute);max-width:44em}
+section{padding:26px 0 6px}
+section>.wrap>h2{margin-bottom:6px}
+.sub{color:var(--mute);margin-top:0;max-width:46em}
+.lab{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;margin:16px 0;box-shadow:0 20px 50px -34px color-mix(in srgb,var(--sky) 60%,transparent)}
+.lab>h3{margin-bottom:4px}
+.split{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;align-items:start}
+.fig{background:var(--panel2);border-radius:12px;padding:10px;margin:10px 0}
+.fig svg{display:block;width:100%;height:auto}
+.ctl{display:grid;gap:12px;margin:10px 0}
+.ctl label{display:grid;gap:4px;font-size:15px;color:var(--mute)}
+.ctl label b{color:var(--ink);font-family:"Chakra Petch";font-size:17px}
+.ctl .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr));gap:10px}
+input[type=range]{width:100%;accent-color:var(--mag);min-height:32px}
+input[type=number],input[type=text],input[type=date],select{font-size:16px;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);min-height:44px;width:100%}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{border:1px solid var(--line);background:var(--panel2);border-radius:10px;padding:9px 12px;min-height:44px;font-size:15px;font-weight:500}
+.seg button[aria-pressed=true]{background:var(--sky);border-color:var(--sky);color:light-dark(#fff,#04121d)}
+.btn{border:1px solid var(--mag);background:var(--mag);color:#fff;padding:11px 18px;border-radius:10px;font-weight:600;min-height:44px}
+.btn.ghost{background:transparent;color:var(--mag)}
+.read{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,120px),1fr));gap:8px;margin:10px 0}
+.read div{background:var(--panel2);border-radius:10px;padding:8px 10px}
+.read span{display:block;font-size:13px;color:var(--mute)}
+.read b{font:600 22px "Chakra Petch",sans-serif}
+.verdict{border-radius:12px;padding:10px 14px;font-weight:600;margin:10px 0;border:1px solid}
+.verdict.ok{background:var(--okf);border-color:var(--ok);color:var(--ok)}
+.verdict.bad{background:var(--badf);border-color:var(--bad);color:var(--bad)}
+.verdict.warn{background:var(--warnf);border-color:var(--warn);color:var(--warn)}
+.verdict span{display:block;font-weight:400;color:var(--ink);font-size:15px}
+.rule{border-left:4px solid var(--sky);padding:6px 12px;background:var(--skyf);border-radius:0 10px 10px 0;font-weight:600;margin:12px 0}
+.hook{border:1px solid var(--warn);background:var(--warnf);border-radius:12px;padding:10px 14px;margin:12px 0}
+.hook h4{margin:0 0 2px;font:600 17px "Chakra Petch",sans-serif;color:var(--warn)}
+.hook p{margin:.3em 0}
+.note{font-size:14px;color:var(--mute)}
+.facts{margin:8px 0;padding:0;list-style:none;display:grid;gap:6px}
+.facts li{display:grid;grid-template-columns:9em minmax(0,1fr);gap:10px;border-bottom:1px solid var(--line);padding:6px 0;font-size:15px}
+.facts li>span:first-child{color:var(--mute)}
+@media(max-width:480px){.facts li{grid-template-columns:1fr;gap:0}}
+.bars{display:grid;gap:6px;margin:10px 0}
+.bar{display:grid;grid-template-columns:7.5em minmax(0,1fr) 5.5em;gap:8px;align-items:center;font-size:14px}
+.bar i{display:block;height:16px;border-radius:4px;background:var(--sky);transition:width .3s}
+.bar.hot i{background:var(--mag)}
+.bar b{font-family:"Chakra Petch";text-align:end}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px;margin:10px 0}
+.steps>div{background:var(--panel2);border-radius:12px;padding:10px 12px}
+.steps h4{font-size:17px;margin-bottom:4px}
+.flash{display:grid;gap:10px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px 16px;margin:16px 0}
+.qn{font-size:14px;color:var(--mute);font-weight:500}
+.card h3{margin:4px 0 12px}
+.opts{display:grid;gap:8px;margin:0 0 10px;padding:0;list-style:none}
+.opt{width:100%;text-align:start;border:1px solid var(--line);background:var(--panel2);border-radius:10px;padding:11px 12px;min-height:44px;font-size:16px;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}
+.opt span{flex:1 1 14em}
+.opt em{display:none;font-style:normal;font-size:13px;font-weight:600;padding:2px 8px;border-radius:20px;flex:none}
+.done .opt,.reveal .opt{cursor:default}
+.done .opt[data-ok],.reveal .opt[data-ok]{border-color:var(--ok);background:var(--okf)}
+.done .opt[data-ok] em,.reveal .opt[data-ok] em{display:inline;background:var(--ok);color:light-dark(#fff,#04121d)}
+.done .opt.pick:not([data-ok]){border-color:var(--bad);background:var(--badf)}
+.done .opt.pick:not([data-ok]) em{display:inline;background:var(--bad);color:light-dark(#fff,#04121d)}
+.exp{display:none;border-top:1px solid var(--line);padding-top:8px}
+.done .exp,.reveal .exp{display:block}
+.card:not(.done) .opts::after{content:"Tap your answer to check it";font-size:14px;color:var(--mute)}
+.reveal .card:not(.done) .opts::after{content:none}
+#score{font:600 20px "Chakra Petch",sans-serif;color:var(--mag);margin:.4em 0}
+.qbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+footer{padding:20px 0 40px;color:var(--mute);font-size:14px}
+svg text{font:14px Inter,sans-serif;fill:var(--ink)}
+svg .h{paint-order:stroke;stroke:var(--panel2);stroke-width:5px;stroke-linejoin:round}
+svg .m{fill:var(--mute)} svg .b{font-weight:600} svg .tm{fill:var(--mag)} svg .ts{fill:var(--sky)} svg .tb{fill:var(--bad)} svg .to{fill:var(--ok)} svg .tw{fill:var(--warn)}
+svg .ln{stroke:var(--ink);fill:none;stroke-width:2}
+svg .lm{stroke:var(--mute);fill:none;stroke-width:1.5}
+svg .ls{stroke:var(--sky);fill:none;stroke-width:2.5}
+svg .lg{stroke:var(--mag);fill:none;stroke-width:3}
+svg .lb{stroke:var(--bad);fill:none;stroke-width:2.5}
+svg .dash{stroke-dasharray:6 5}
+svg .rw{fill:var(--rw)} svg .gr{fill:var(--grass)} svg .pl{fill:var(--ink)} svg .pm{fill:var(--mag)} svg .pb{fill:var(--bad)} svg .cl{fill:var(--cloud);stroke:var(--mute);stroke-width:1.2}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<marker id="as" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" style="fill:var(--sky)"/></marker>
+<marker id="am" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" style="fill:var(--mag)"/></marker>
+<marker id="ab" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" style="fill:var(--bad)"/></marker>
+<marker id="ak" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" style="fill:var(--ink)"/></marker>
+<symbol id="side" viewBox="-20 -10 40 20"><path d="M-18,-1 L9,-3 Q18,-2 18,0.5 L9,2.5 L-18,1.2Z M-18,-1 L-16.5,-8.5 L-13,-8.5 L-10,-2Z M-4,-0.5 L7,-0.8 L6,1.6 L-4,1.2Z"/></symbol>
+<symbol id="top" viewBox="-20 -20 40 40"><path d="M0,-18 Q2,-17 2,-12 L2,-6 L18,-4 L18,0 L2,1 L1,11 L7,13 L7,16 L0,15 L-7,16 L-7,13 L-1,11 L-2,1 L-18,0 L-18,-4 L-2,-6 L-2,-12 Q-2,-17 0,-18Z"/></symbol>
+</defs></svg>
+<nav class="top" aria-label="Sections"><div class="wrap">
+<a href="#tap">Turn around a point</a><a href="#bankwhere">Where to bank</a><a href="#steep">Steep turns</a><a href="#numbers">Turn numbers</a><a class="qz" href="#quiz">Quiz me first</a>
+</div></nav>
+<header class="hero"><div class="wrap">
+<h1>Steep turns and turns around a point</h1>
+<p class="lead">Fly a circle around a point while the wind pushes you off it. Watch the autopilot do it right first, then take the controls yourself and try to keep the same distance all the way around.</p>
+<div class="lab" id="tap">
+<div class="split">
+<div>
+<div class="fig" style="margin-top:0"><svg id="tpS" viewBox="0 0 600 500" role="img" aria-label="Top-down view of an airplane circling a point in the wind, with its ground track"></svg></div>
+<div class="read" id="tpR"></div>
+</div>
+<div class="ctl">
+<div class="seg" id="tpM" role="group" aria-label="Who flies"><button type="button" data-v="auto" aria-pressed="true">Watch it done right</button><button type="button" data-v="you" aria-pressed="false">You fly it</button><button type="button" data-v="none" aria-pressed="false">Constant bank (wrong)</button></div>
+<label id="tpBL">Your bank <b id="tpBO"></b><input type="range" id="tpB" min="0" max="60" step="1" value="30"></label>
+<p class="note" id="tpHint" style="margin-top:-6px"></p>
+<label>Wind from <b id="tpWDO"></b><input type="range" id="tpWD" min="0" max="350" step="10" value="270"></label>
+<label>Wind speed <b id="tpWSO"></b><input type="range" id="tpWS" min="0" max="30" step="1" value="15"></label>
+<div class="seg" id="tpDir" role="group" aria-label="Turn direction"><button type="button" data-v="1" aria-pressed="true">Left turns</button><button type="button" data-v="-1" aria-pressed="false">Right turns</button></div>
+<div class="qbar"><button class="btn" id="tpGo" type="button">Pause</button><button class="btn ghost" id="tpReset" type="button">Restart downwind</button><div class="seg" id="tpSp" role="group" aria-label="Speed"><button type="button" data-v="1" aria-pressed="false">1×</button><button type="button" data-v="3" aria-pressed="true">3×</button></div></div>
+</div>
+</div>
+<div id="tpV" aria-live="polite"></div>
+</div>
+</div></header>
+<main>
+<section id="bankwhere"><div class="wrap">
+<h2>Where the bank goes</h2>
+<p class="sub">The circle stays round over the ground only if the bank changes with your ground speed. Fastest over the ground means steepest bank. These bars fill in as the airplane flies each part of the circle above.</p>
+<div class="lab">
+<div class="bars" id="bwB"></div>
+<div class="hook"><h4>Memory hook: "Fast and close, bank the most"</h4><p>Headed downwind you're fastest over the ground, so you bank steepest. Headed upwind you're slowest, so you bank shallowest. In between, on the crosswind parts, you also hold a crab toward the wind. Enter the maneuver headed downwind, so your steepest bank comes first.</p></div>
+<ul class="facts">
+<li><span>Altitude</span><span>600 to 1,000 ft AGL, holding ±100 ft for the private pilot checkride.</span></li>
+<li><span>Airspeed</span><span>Hold ±10 kt. Maximum bank about 45°.</span></li>
+<li><span>Pick a point</span><span>Something easy to see, with places to land nearby, away from people and buildings by the 500 ft rule.</span></li>
+<li><span>Clear the area</span><span>Clearing turns first. Keep looking outside, not at the panel.</span></li>
+</ul>
+</div>
+</div></section>
+
+<section id="steep"><div class="wrap">
+<h2>Steep turn practice</h2>
+<p class="sub">Roll into 45° of bank, add back pressure to hold altitude, go all the way around, and roll out on your entry heading. The ACS standards for private pilot: altitude ±100 ft, airspeed ±10 kt, bank 45° ±5°, rollout heading ±10°.</p>
+<div class="lab">
+<div class="split">
+<div>
+<div class="fig" style="margin-top:0"><svg id="stS" viewBox="0 0 420 260" role="img" aria-label="Attitude indicator, altimeter and heading during a steep turn"></svg></div>
+<div class="read" id="stR"></div>
+</div>
+<div class="ctl">
+<div class="seg" id="stDir" role="group" aria-label="Turn direction"><button type="button" data-v="-1" aria-pressed="true">Left</button><button type="button" data-v="1" aria-pressed="false">Right</button></div>
+<label>Bank <b id="stBO"></b><input type="range" id="stB" min="0" max="70" step="1" value="0"></label>
+<label>Back pressure (load factor) <b id="stGO"></b><input type="range" id="stG" min="0.8" max="2.2" step="0.01" value="1"></label>
+<p class="note" style="margin-top:-6px">Keyboard: left and right arrows change bank, up and down arrows change back pressure, while a slider has focus.</p>
+<div class="qbar"><button class="btn" id="stGo" type="button">Start the turn</button><button class="btn ghost" id="stReset" type="button">Reset</button></div>
+</div>
+</div>
+<div id="stV" aria-live="polite"></div>
+<div class="hook"><h4>Why you need back pressure</h4><p>In a bank, part of the lift pulls you sideways into the turn, so less is left holding you up. At 45° you need about 1.41 G to stay level, and at 60° you need 2 G. Roll in, then add back pressure (and a little power) as you pass 30°. Start rolling out about 20° before your heading, half the bank angle.</p></div>
+</div>
+</div></section>
+
+<section id="numbers"><div class="wrap">
+<h2>Turn numbers</h2>
+<p class="sub">Slide the bank and see what happens to load factor, stall speed, and how tight and fast the turn is.</p>
+<div class="lab">
+<div class="split">
+<div class="ctl">
+<label>Bank angle <b id="nbO"></b><input type="range" id="nb" min="0" max="75" step="1" value="45"></label>
+<label>True airspeed <b id="nsO"></b><input type="range" id="ns" min="60" max="140" step="5" value="95"></label>
+</div>
+<div><div class="read" id="nR"></div><div class="bars" id="nB"></div></div>
+</div>
+<p class="note">Stall speed uses 48 kt wings-level as an example, close to a 172 with flaps up. Your POH has the real number.</p>
+</div>
+</div></section>
+
+<section id="quiz"><div class="wrap">
+<h2>Check yourself</h2>
+<p class="sub">Written-test and checkride questions on turns. Tap an answer to check it.</p>
+<div class="qbar"><button class="btn ghost" id="qshow" type="button" aria-pressed="false">Show all answers</button><button class="btn ghost" id="qreset" type="button">Start over</button></div>
+<p id="score" aria-live="polite"></p>
+<div id="qz"></div>
+</div></section>
+</main>
+<footer><div class="wrap">A study aid built from the Airplane Flying Handbook chapters on ground reference maneuvers and performance maneuvers, and the Private Pilot ACS. Your instructor has the final word.</div></footer>
+<script>
+window.makeQuiz=function(el,qs,key){
+  const esc=s=>s;
+  el.innerHTML=qs.map((q,i)=>`<article class="card" id="q${i+1}"><div class="qn">Question ${i+1} of ${qs.length}</div><h3>${q.q}</h3><ul class="opts">${q.o.map((o,j)=>`<li><button class="opt" type="button"${j===q.a?' data-ok':''}><span>${o}</span><em>${j===q.a?'Correct':'Your pick'}</em></button></li>`).join('')}</ul><div class="exp"><p>${q.w}</p></div></article>`).join('');
+  const score=document.getElementById('score'),cards=[...el.querySelectorAll('.card')];
+  const tally=()=>{const d=cards.filter(c=>c.classList.contains('done')),r=d.filter(c=>c.querySelector('.pick[data-ok]')).length;
+    score.textContent=d.length?`${r} of ${d.length} right`+(d.length===cards.length?` · ${Math.round(100*r/cards.length)}% (the FAA knowledge test passes at 70%)`:''):'';};
+  el.addEventListener('click',e=>{const o=e.target.closest('.opt');if(!o||el.classList.contains('reveal'))return;const c=o.closest('.card');if(c.classList.contains('done'))return;o.classList.add('pick');c.classList.add('done');tally();});
+  const show=document.getElementById('qshow'),reset=document.getElementById('qreset');
+  show.addEventListener('click',()=>{const on=!el.classList.contains('reveal');el.classList.toggle('reveal',on);show.setAttribute('aria-pressed',on);show.textContent=on?'Hide answers, quiz me':'Show all answers';});
+  reset.addEventListener('click',()=>{cards.forEach(c=>{c.classList.remove('done');c.querySelectorAll('.pick').forEach(p=>p.classList.remove('pick'))});el.classList.remove('reveal');show.setAttribute('aria-pressed','false');show.textContent='Show all answers';tally();});
+};
+window.seg=function(id,cb){const el=document.getElementById(id);el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;el.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));cb(b.dataset.v);});return()=>el.querySelector('[aria-pressed=true]')?.dataset.v;};
+</script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const fmt=(n,d=0)=>(+n).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+const D=Math.PI/180,G=32.17,KT=1.688,wrap=a=>Math.atan2(Math.sin(a),Math.cos(a)),hdg=a=>String(Math.round(((a/D)%360+360)%360)||360).padStart(3,'0');
+const reduce=!!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+/* ---------- turn around a point ---------- */
+const R=1000,V=90*KT,SC=170/R,CX=300,CY=250;
+let mode='auto',dir=1,speed=3,run=!reduce,st,trail,sectors,maxB,devMax,lapT;
+const getMode=seg('tpM',v=>{mode=v;ui();reset()});seg('tpDir',v=>{dir=+v;reset()});seg('tpSp',v=>speed=+v);
+const wind=()=>{const wd=+$('tpWD').value*D,ws=+$('tpWS').value*KT;return[-ws*Math.sin(wd),-ws*Math.cos(wd)]};
+function reset(){const wd=+$('tpWD').value*D,h=wd+Math.PI,b=h+dir*Math.PI/2;
+ st={x:R*Math.sin(b),y:R*Math.cos(b),psi:h,phi:0};
+ // start crabbed so the ground track is downwind
+ const w=wind(),cross=(w[0]*Math.cos(h)-w[1]*Math.sin(h));st.psi=h+Math.asin(Math.max(-1,Math.min(1,cross/V)));
+ const g0=Math.hypot(V*Math.sin(st.psi)+w[0],V*Math.cos(st.psi)+w[1]),b0=Math.atan(g0*g0/(G*R))/D;
+ st.phi=-dir*(mode==='none'?Math.atan(V*V/(G*R))/D:b0);if(mode==='you'){$('tpB').value=Math.round(b0);$('tpBO').textContent=Math.round(b0)+'°';}
+ trail=[];sectors=Array(8).fill(null);maxB=0;devMax=0;lapT=0;$('tpV').innerHTML='';}
+function ui(){$('tpBL').style.display=mode==='you'?'':'none';
+ $('tpHint').textContent=mode==='you'?'Steepen the bank as you head downwind, shallow it as you head upwind. Arrow keys work while the slider has focus.':mode==='none'?'This holds one bank all the way around. Watch the wind stretch the circle into an egg shape.':'The autopilot changes the bank to keep the same distance from the point.';}
+function step(dt){const w=wind(),gx=V*Math.sin(st.psi)+w[0],gy=V*Math.cos(st.psi)+w[1],GS=Math.hypot(gx,gy),chi=Math.atan2(gx,gy);
+ const r=Math.hypot(st.x,st.y);let want;
+ if(mode==='auto'){const beta=Math.atan2(st.x,st.y),t=beta-dir*Math.PI/2,des=t-dir*Math.atan(2*(r-R)/R),e=wrap(des-chi);
+  const rate=(-dir*GS/R+e)*(V/GS)*Math.cos(wrap(st.psi-chi));want=Math.atan(rate*V/G)/D;}
+ else if(mode==='you')want=-dir*+$('tpB').value;
+ else want=-dir*Math.atan(V*V/(G*R))/D;
+ want=Math.max(-60,Math.min(60,want));
+ const rr=(mode==='you'?20:15)*dt;st.phi+=Math.max(-rr,Math.min(rr,want-st.phi));
+ st.psi+=G*Math.tan(st.phi*D)/V*dt;st.x+=gx*dt;st.y+=gy*dt;
+ const dev=Math.hypot(st.x,st.y)-R;devMax=Math.max(devMax,Math.abs(dev));lapT+=dt;
+ // sector relative to downwind
+ const down=+$('tpWD').value*D+Math.PI,rel=((wrap(chi-down)/D)+360+22.5)%360,k=Math.floor(rel/45);
+ sectors[k]=Math.abs(st.phi);maxB=Math.max(maxB,Math.abs(st.phi));
+ return{GS,chi,dev};}
+function draw(s){const w=wind(),wd=+$('tpWD').value,ws=+$('tpWS').value,P=(x,y)=>[CX+x*SC,CY-y*SC];
+ const pts=trail.map(p=>P(p[0],p[1]).map(v=>v.toFixed(1)).join(',')).join(' ');const [ax,ay]=P(st.x,st.y);
+ const wx=-Math.sin(wd*D),wy=Math.cos(wd*D);
+ $('tpS').innerHTML=`<rect width="600" height="500" class="gr"/>
+ <path d="M0,120 L600,90 M0,400 L600,430 M150,0 L130,500 M470,0 L490,500" style="stroke:var(--panel2);stroke-width:10;opacity:.6"/>
+ <circle cx="${CX}" cy="${CY}" r="${R*SC}" style="fill:none;stroke:var(--ink);stroke-width:1.5;stroke-dasharray:6 6;opacity:.5"/>
+ <rect x="${CX-10}" y="${CY-10}" width="20" height="20" rx="3" style="fill:var(--warn)"/><text x="${CX}" y="${CY+30}" text-anchor="middle" class="b h">your point</text>
+ <polyline points="${pts}" class="lg" style="stroke-width:3"/>
+ <g transform="translate(${ax},${ay}) rotate(${st.psi/D})"><use href="#top" x="-18" y="-18" width="36" height="36" class="pm"/></g>
+ ${ws>0?`<g transform="translate(70,70)"><circle r="44" style="fill:var(--panel);opacity:.85"/><path d="M${-wx*30},${-wy*30} L${wx*30},${wy*30}" class="ls" style="stroke-width:4" marker-end="url(#as)"/></g><text x="70" y="136" text-anchor="middle" class="b ts h">wind ${ws} kt</text>`:''}
+ <text x="590" y="490" text-anchor="end" class="m h" style="font-size:13px">circle radius ${fmt(R)} ft</text>`;
+ if(!s)return;
+ $('tpR').innerHTML=`<div><span>Bank</span><b>${fmt(Math.abs(st.phi))}°</b></div><div><span>Ground speed</span><b>${fmt(s.GS/KT)} kt</b></div><div><span>Heading</span><b>${hdg(st.psi)}°</b></div><div><span>Crab</span><b>${fmt(Math.abs(wrap(st.psi-s.chi))/D)}°</b></div><div><span>Off the circle</span><b style="color:${Math.abs(s.dev)>250?'var(--bad)':'inherit'}">${fmt(Math.abs(s.dev))} ft ${s.dev>0?'out':'in'}</b></div>`;
+ const L=['Downwind','Downwind to cross','Crosswind','Cross to upwind','Upwind','Upwind to cross','Crosswind','Cross to downwind'];
+ const ord=[0,1,2,3,4,5,6,7];$('bwB').innerHTML=ord.map(k=>`<div class="bar${k===0?' hot':''}"><span>${['Headed downwind','Turning from downwind','Crosswind','Turning toward upwind','Headed upwind','Turning from upwind','Crosswind','Turning toward downwind'][k]}</span><i style="width:${sectors[k]==null?0:sectors[k]/60*100}%"></i><b>${sectors[k]==null?'–':fmt(sectors[k])+'°'}</b></div>`).join('');
+ if(lapT*1>0&&Math.abs(s.dev)>R*0.6){$('tpV').innerHTML=`<div class="verdict bad">You drifted off the point<span>${mode==='none'?'One bank all the way around lets the wind blow the circle downwind.':'Steeper bank going downwind, shallower going upwind.'} Press Restart downwind to try again.</span></div>`;}
+ else if(lapT>4)$('tpV').innerHTML=`<div class="verdict ${devMax<150?'ok':devMax<300?'warn':'bad'}">${devMax<150?'A nice round circle':devMax<300?'Close, but the circle is stretching':'The circle is stretching a lot'}<span>Largest miss so far ${fmt(devMax)} ft. Steepest bank used ${fmt(maxB)}°.${maxB>45?' On the checkride, keep the bank at 45° or less: use a bigger circle or slower speed in strong wind.':''}</span></div>`;}
+let last=0,acc=0;
+function loop(t){const dt=Math.min(.05,(t-last)/1000||0);last=t;let s=null;
+ if(run){for(let i=0;i<speed*4;i++)s=step(dt/4);trail.push([st.x,st.y]);if(trail.length>700)trail.shift();}
+ if(!s){const w=wind(),gx=V*Math.sin(st.psi)+w[0],gy=V*Math.cos(st.psi)+w[1];s={GS:Math.hypot(gx,gy),chi:Math.atan2(gx,gy),dev:Math.hypot(st.x,st.y)-R};}
+ draw(s);requestAnimationFrame(loop);}
+$('tpGo').addEventListener('click',()=>{run=!run;$('tpGo').textContent=run?'Pause':'Fly'});
+$('tpGo').textContent=run?'Pause':'Fly';
+$('tpReset').addEventListener('click',reset);
+['tpWD','tpWS'].forEach(i=>$(i).addEventListener('input',()=>{$('tpWDO').textContent=String($('tpWD').value).padStart(3,'0')+'°';$('tpWSO').textContent=$('tpWS').value+' kt'}));
+$('tpWD').addEventListener('change',reset);
+$('tpB').addEventListener('input',()=>$('tpBO').textContent=$('tpB').value+'°');
+$('tpWDO').textContent=String($('tpWD').value).padStart(3,'0')+'°';$('tpWSO').textContent=$('tpWS').value+' kt';$('tpBO').textContent=$('tpB').value+'°';
+ui();reset();
+if(reduce){for(let i=0;i<1600;i++){step(.025);if(i%4===0)trail.push([st.x,st.y])}}
+requestAnimationFrame(loop);
+
+/* ---------- steep turn ---------- */
+const SV=95*KT;let sd=-1,ss={on:false,done:false,hdg:0,turned:0,alt:3000,maxAlt:0,bank:0,bankErr:[],started:false};
+seg('stDir',v=>{sd=+v});
+function sReset(){ss={on:false,done:false,hdg:0,turned:0,alt:3000,maxAlt:0,bank:0,inBank:0,bankSum:0,bankN:0,ias:95};$('stB').value=0;$('stG').value=1;$('stGo').textContent='Start the turn';$('stV').innerHTML='';sUI();}
+$('stGo').addEventListener('click',()=>{if(ss.done)sReset();ss.on=!ss.on;$('stGo').textContent=ss.on?'Pause':'Continue';});
+$('stReset').addEventListener('click',sReset);
+function sUI(){$('stBO').textContent=$('stB').value+'°';$('stGO').textContent=(+$('stG').value).toFixed(2)+' G';}
+['stB','stG'].forEach(i=>$(i).addEventListener('input',sUI));
+function sStep(dt){const tb=+$('stB').value,n=+$('stG').value;const rr=15*dt;ss.bank+=Math.max(-rr,Math.min(rr,tb-ss.bank));
+ const vs=(n*Math.cos(ss.bank*D)-1)*3000;ss.alt+=vs/60*dt;ss.vs=vs;
+ ss.ias+=((95-12*(n-1))-ss.ias)*0.5*dt;
+ const rate=G*Math.tan(ss.bank*D)/SV/D;ss.hdg+=sd*rate*dt;ss.turned+=rate*dt;
+ ss.maxAlt=Math.max(ss.maxAlt,Math.abs(ss.alt-3000));
+ if(ss.bank>30){ss.bankSum+=Math.abs(ss.bank-45);ss.bankN++;ss.inBank=1;}
+ if(ss.inBank&&ss.turned>300&&ss.bank<2){ss.on=false;ss.done=true;const he=Math.abs(wrap(ss.hdg*D)/D),be=ss.bankN?ss.bankSum/ss.bankN:99;
+  const pass=he<=10&&ss.maxAlt<=100&&be<=5;
+  $('stV').innerHTML=`<div class="verdict ${pass?'ok':'bad'}">${pass?'That meets ACS standards':'Not quite to ACS standards yet'}<span>Turned ${fmt(ss.turned)}°. Rollout heading off by ${fmt(he)}° (±10 allowed). Altitude off by as much as ${fmt(ss.maxAlt)} ft (±100). Bank averaged ${fmt(be)}° from 45 (±5).</span></div>`;$('stGo').textContent='Try again';}}
+function sDraw(){const b=ss.bank*sd,pitch=Math.max(-15,Math.min(15,(ss.vs||0)/200));
+ const h=((ss.hdg%360)+360)%360;
+ $('stS').innerHTML=`<defs><clipPath id="adc"><circle cx="110" cy="120" r="90"/></clipPath></defs>
+ <g clip-path="url(#adc)"><g transform="rotate(${-b} 110 120) translate(0 ${pitch*4})"><rect x="-100" y="-200" width="420" height="320" fill="#3d8fe0"/><rect x="-100" y="120" width="420" height="320" fill="#8a5a2b"/><path d="M-100,120 L320,120" stroke="#fff" stroke-width="2"/>
+ ${[-10,-5,5,10].map(p=>`<path d="M${110-(Math.abs(p)===10?25:14)},${120-p*4} l${Math.abs(p)===10?50:28},0" stroke="#fff" stroke-width="2"/>`).join('')}</g></g>
+ <circle cx="110" cy="120" r="90" style="fill:none;stroke:#101820;stroke-width:8"/>
+ ${[-60,-45,-30,30,45,60].map(a=>`<path d="M${110+90*Math.sin(a*D)},${120-90*Math.cos(a*D)} L${110+78*Math.sin(a*D)},${120-78*Math.cos(a*D)}" stroke="#fff" stroke-width="${Math.abs(a)===45?4:2}"/>`).join('')}
+ <path d="M${110+70*Math.sin(-b*D)},${120-70*Math.cos(-b*D)} l-6,12 l12,0z" fill="#ffc14d" transform="rotate(0)"/>
+ <path d="M60,124 L95,124 L110,134 L125,124 L160,124" style="fill:none;stroke:#ffc14d;stroke-width:5;stroke-linejoin:round"/>
+ <text x="110" y="240" text-anchor="middle" class="b">attitude</text>
+ <rect x="240" y="40" width="160" height="70" rx="10" style="fill:#101820"/><text x="320" y="70" text-anchor="middle" style="fill:#cfd8e3;font-size:13px">altitude</text><text x="320" y="98" text-anchor="middle" style="fill:${Math.abs(ss.alt-3000)>100?'#ff6b62':'#fff'};font:700 24px 'Chakra Petch'">${fmt(ss.alt)}</text>
+ <rect x="240" y="130" width="160" height="70" rx="10" style="fill:#101820"/><text x="320" y="160" text-anchor="middle" style="fill:#cfd8e3;font-size:13px">heading</text><text x="320" y="188" text-anchor="middle" style="fill:#fff;font:700 24px 'Chakra Petch'">${String(Math.round(h)||360).padStart(3,'0')}°</text>
+ <text x="320" y="240" text-anchor="middle" class="m" style="font-size:13px">entry heading 360°, 3,000 ft</text>`;
+ const need=1/Math.cos(Math.min(ss.bank,80)*D);
+ $('stR').innerHTML=`<div><span>Bank</span><b>${fmt(ss.bank)}°</b></div><div><span>Vertical speed</span><b style="color:${Math.abs(ss.vs||0)>300?'var(--bad)':'inherit'}">${(ss.vs||0)>0?'+':''}${fmt(Math.round((ss.vs||0)/10)*10)} fpm</b></div><div><span>G to stay level</span><b>${need.toFixed(2)}</b></div><div><span>Turned</span><b>${fmt(ss.turned)}°</b></div>`;}
+let sl=0;function sLoop(t){const dt=Math.min(.05,(t-sl)/1000||0);sl=t;if(ss.on)sStep(dt);sDraw();requestAnimationFrame(sLoop);}
+sReset();requestAnimationFrame(sLoop);
+
+/* ---------- numbers ---------- */
+function nums(){const b=+$('nb').value,v=+$('ns').value;$('nbO').textContent=b+'°';$('nsO').textContent=v+' kt';
+ const n=1/Math.cos(b*D),vs=48*Math.sqrt(n),vf=v*KT,rad=b?vf*vf/(G*Math.tan(b*D)):Infinity,rate=b?G*Math.tan(b*D)/vf/D:0;
+ $('nR').innerHTML=`<div><span>Load factor</span><b>${n.toFixed(2)} G</b></div><div><span>Stall speed</span><b>${fmt(vs)} kt</b></div><div><span>Turn radius</span><b>${b?fmt(rad)+' ft':'straight'}</b></div><div><span>Time for 360°</span><b>${b?fmt(360/rate)+' s':'–'}</b></div>`;
+ const row=(l,val,mx,t,h)=>`<div class="bar${h?' hot':''}"><span>${l}</span><i style="width:${Math.min(100,val/mx*100)}%"></i><b>${t}</b></div>`;
+ $('nB').innerHTML=row('Load factor',n,4,n.toFixed(2)+' G',n>=2)+row('Stall speed',vs,100,fmt(vs)+' kt',vs>v*0.8)+`<p class="note">${vs>=v?'At this bank and speed the airplane would stall.':b>=60?'Past 60° the load factor climbs fast. A 172 is limited to 3.8 G in the normal category.':b>=45?'Steep turn territory: hold back pressure and watch altitude.':'A medium bank turn.'}</p>`;}
+['nb','ns'].forEach(i=>$(i).addEventListener('input',nums));nums();
+
+/* ---------- quiz ---------- */
+makeQuiz($('qz'),[
+{q:'During a turn around a point, the bank is steepest when the airplane is:',o:['Headed directly upwind','Headed directly downwind','On a crosswind heading','It stays constant'],a:1,w:'Ground speed is highest headed downwind, so you need the steepest bank to keep the same radius.'},
+{q:'Where should you enter a turn around a point?',o:['Headed upwind','Headed downwind','On a crosswind','Directly over the point'],a:1,w:'Entering downwind puts the steepest bank first, so you know right away if the circle and bank will work.'},
+{q:'If you hold one bank angle all the way around a point in a steady wind, the ground track will:',o:['Be a perfect circle','Drift downwind into an egg shape','Drift upwind','Shrink to a point'],a:1,w:'The wind carries the whole circle downwind. Changing the bank with ground speed is what keeps it round.'},
+{q:'What altitude range is used for ground reference maneuvers on the private checkride?',o:['200 to 500 ft AGL','600 to 1,000 ft AGL','1,500 to 2,000 ft AGL','3,000 ft AGL or higher'],a:1,w:'600 to 1,000 ft AGL, holding ±100 ft.'},
+{q:'The ACS standard for a private pilot steep turn is:',o:['30° bank, ±200 ft','45° bank ±5°, altitude ±100 ft, airspeed ±10 kt, rollout ±10°','60° bank, ±50 ft','50° bank ±10°'],a:1,w:'Private pilots fly 45° steep turns. Commercial pilots fly 50°.'},
+{q:'What load factor is needed to hold altitude in a level 60° bank turn?',o:['1.41 G','2 G','3 G','1.15 G'],a:1,w:'Load factor = 1 ÷ cos(bank). cos 60° = 0.5, so 2 G.'},
+{q:'An airplane stalls at 48 kt wings level. About what is its stall speed in a level 45° bank?',o:['48 kt','57 kt','68 kt','96 kt'],a:1,w:'Stall speed grows with the square root of load factor. √1.41 ≈ 1.19, and 48 × 1.19 ≈ 57 kt.'},
+{q:'In a steep turn, what does the airplane tend to do, and why?',o:['Roll out, because of lateral stability','Overbank, because the outside wing moves faster and makes more lift','Pitch up, because of the flaps','Nothing, a steep turn is neutral'],a:1,w:'Overbanking tendency: in a steep bank the outside wing travels faster and makes more lift, so hold some opposite aileron.'},
+{q:'When should you start rolling out of a steep turn to hit your heading?',o:['When you reach the heading','About half the bank angle before it, about 20° for 45°','90° before the heading','After you pass the heading'],a:1,w:'A common rule: lead the rollout by half the bank angle.'},
+{q:'If the airplane starts descending in a steep turn, the first correction is to:',o:['Pull harder','Reduce the bank, then add back pressure','Add flaps','Reduce power'],a:1,w:'Pulling harder at a steep bank mostly tightens the turn. Shallow the bank first so the lift points up again, then raise the nose.'},
+{q:'At a given airspeed, increasing the bank angle will:',o:['Decrease the rate of turn and increase the radius','Increase the rate of turn and decrease the radius','Not change the turn','Increase both rate and radius'],a:1,w:'More bank means a quicker, tighter turn. More airspeed at the same bank means a slower, wider turn.'},
+{q:'On the crosswind parts of a turn around a point, you should:',o:['Fly with no crab','Crab into the wind to hold the circle','Crab away from the wind','Climb'],a:1,w:'Just like the rectangular course, you crab toward the wind on the crosswind parts. The amount changes all the way around.'}
+]);
+
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
