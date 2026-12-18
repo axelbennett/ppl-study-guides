@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Weight and trip planning</title>
+<meta name="claude:search" content="An interactive private pilot lesson on weight and balance and cross-country planning. Load seats, fuel and baggage and watch takeoff and landing CG move on the envelope chart, solve weight-shift problems, work a wind triangle with variation and deviation, plan fuel and time with legal reserves, then take a scored quiz. Dark glass-cockpit style like a flight display.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#e9f1f9,#07131e);--panel:light-dark(#ffffff,#0e2030);--panel2:light-dark(#f3f7fc,#132a3e);
+--ink:light-dark(#0a1a29,#e5effa);--mute:light-dark(#4b6074,#90a8bf);--line:light-dark(#c9d8e7,#1f3a52);
+--sky:light-dark(#0a64bd,#55b4ff);--skyf:light-dark(#d7e9fb,#103552);--mag:light-dark(#c3127f,#ff4fb6);--magf:light-dark(#fbe1f0,#3a1030);
+--ok:light-dark(#137a3c,#4fdc8c);--okf:light-dark(#dff3e6,#0f3322);--bad:light-dark(#b3261e,#ff6b62);--badf:light-dark(#fbe3e1,#3a1513);
+--warn:light-dark(#9a6200,#ffc14d);--warnf:light-dark(#fdf0d6,#33270d);--rw:light-dark(#59656f,#3d4a57);--grass:light-dark(#d4e6c8,#14301f);
+--cloud:light-dark(#ffffff,#3a5068)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,h4{font-family:"Chakra Petch",Inter,sans-serif;line-height:1.08;margin:0}
+h1{font-size:clamp(34px,6vw,50px);font-weight:700}
+h2{font-size:clamp(26px,4vw,36px);font-weight:700}
+h3{font-size:20px;font-weight:600;line-height:1.25}
+p{margin:.55em 0}
+a{color:var(--sky)}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--mag);outline-offset:2px}
+.wrap{max-width:980px;margin:0 auto;padding:0 16px}
+html{scroll-padding-top:72px}
+.top{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-block:8px}
+.top a{flex:none;text-decoration:none;color:var(--mute);padding:10px 12px;border-radius:8px;font-size:15px;font-weight:500;min-height:44px;display:flex;align-items:center;background:var(--panel2)}
+.top a.qz{background:var(--mag);color:#fff}
+.hero{background:linear-gradient(180deg,var(--skyf),var(--bg))}
+.hero .wrap{padding-block:30px 10px}
+.lead{font-size:18px;color:var(--mute);max-width:44em}
+section{padding:26px 0 6px}
+section>.wrap>h2{margin-bottom:6px}
+.sub{color:var(--mute);margin-top:0;max-width:46em}
+.lab{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;margin:16px 0;box-shadow:0 20px 50px -34px color-mix(in srgb,var(--sky) 60%,transparent)}
+.lab>h3{margin-bottom:4px}
+.split{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;align-items:start}
+.fig{background:var(--panel2);border-radius:12px;padding:10px;margin:10px 0}
+.fig svg{display:block;width:100%;height:auto}
+.ctl{display:grid;gap:12px;margin:10px 0}
+.ctl label{display:grid;gap:4px;font-size:15px;color:var(--mute)}
+.ctl label b{color:var(--ink);font-family:"Chakra Petch";font-size:17px}
+.ctl .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr));gap:10px}
+input[type=range]{width:100%;accent-color:var(--mag);min-height:32px}
+input[type=number],input[type=text],input[type=date],select{font-size:16px;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);min-height:44px;width:100%}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{border:1px solid var(--line);background:var(--panel2);border-radius:10px;padding:9px 12px;min-height:44px;font-size:15px;font-weight:500}
+.seg button[aria-pressed=true]{background:var(--sky);border-color:var(--sky);color:light-dark(#fff,#04121d)}
+.btn{border:1px solid var(--mag);background:var(--mag);color:#fff;padding:11px 18px;border-radius:10px;font-weight:600;min-height:44px}
+.btn.ghost{background:transparent;color:var(--mag)}
+.read{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,120px),1fr));gap:8px;margin:10px 0}
+.read div{background:var(--panel2);border-radius:10px;padding:8px 10px}
+.read span{display:block;font-size:13px;color:var(--mute)}
+.read b{font:600 22px "Chakra Petch",sans-serif}
+.verdict{border-radius:12px;padding:10px 14px;font-weight:600;margin:10px 0;border:1px solid}
+.verdict.ok{background:var(--okf);border-color:var(--ok);color:var(--ok)}
+.verdict.bad{background:var(--badf);border-color:var(--bad);color:var(--bad)}
+.verdict.warn{background:var(--warnf);border-color:var(--warn);color:var(--warn)}
+.verdict span{display:block;font-weight:400;color:var(--ink);font-size:15px}
+.rule{border-left:4px solid var(--sky);padding:6px 12px;background:var(--skyf);border-radius:0 10px 10px 0;font-weight:600;margin:12px 0}
+.hook{border:1px solid var(--warn);background:var(--warnf);border-radius:12px;padding:10px 14px;margin:12px 0}
+.hook h4{margin:0 0 2px;font:600 17px "Chakra Petch",sans-serif;color:var(--warn)}
+.hook p{margin:.3em 0}
+.note{font-size:14px;color:var(--mute)}
+.facts{margin:8px 0;padding:0;list-style:none;display:grid;gap:6px}
+.facts li{display:grid;grid-template-columns:9em minmax(0,1fr);gap:10px;border-bottom:1px solid var(--line);padding:6px 0;font-size:15px}
+.facts li>span:first-child{color:var(--mute)}
+@media(max-width:480px){.facts li{grid-template-columns:1fr;gap:0}}
+.bars{display:grid;gap:6px;margin:10px 0}
+.bar{display:grid;grid-template-columns:7.5em minmax(0,1fr) 5.5em;gap:8px;align-items:center;font-size:14px}
+.bar i{display:block;height:16px;border-radius:4px;background:var(--sky);transition:width .3s}
+.bar.hot i{background:var(--mag)}
+.bar b{font-family:"Chakra Petch";text-align:end}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px;margin:10px 0}
+.steps>div{background:var(--panel2);border-radius:12px;padding:10px 12px}
+.steps h4{font-size:17px;margin-bottom:4px}
+.flash{display:grid;gap:10px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px 16px;margin:16px 0}
+.qn{font-size:14px;color:var(--mute);font-weight:500}
+.card h3{margin:4px 0 12px}
+.opts{display:grid;gap:8px;margin:0 0 10px;padding:0;list-style:none}
+.opt{width:100%;text-align:start;border:1px solid var(--line);background:var(--panel2);border-radius:10px;padding:11px 12px;min-height:44px;font-size:16px;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}
+.opt span{flex:1 1 14em}
+.opt em{display:none;font-style:normal;font-size:13px;font-weight:600;padding:2px 8px;border-radius:20px;flex:none}
+.done .opt,.reveal .opt{cursor:default}
+.done .opt[data-ok],.reveal .opt[data-ok]{border-color:var(--ok);background:var(--okf)}
+.done .opt[data-ok] em,.reveal .opt[data-ok] em{display:inline;background:var(--ok);color:light-dark(#fff,#04121d)}
+.done .opt.pick:not([data-ok]){border-color:var(--bad);background:var(--badf)}
+.done .opt.pick:not([data-ok]) em{display:inline;background:var(--bad);color:light-dark(#fff,#04121d)}
+.exp{display:none;border-top:1px solid var(--line);padding-top:8px}
+.done .exp,.reveal .exp{display:block}
+.card:not(.done) .opts::after{content:"Tap your answer to check it";font-size:14px;color:var(--mute)}
+.reveal .card:not(.done) .opts::after{content:none}
+#score{font:600 20px "Chakra Petch",sans-serif;color:var(--mag);margin:.4em 0}
+.qbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+footer{padding:20px 0 40px;color:var(--mute);font-size:14px}
+svg text{font:14px Inter,sans-serif;fill:var(--ink)}
+svg .h{paint-order:stroke;stroke:var(--panel2);stroke-width:5px;stroke-linejoin:round}
+svg .m{fill:var(--mute)} svg .b{font-weight:600} svg .tm{fill:var(--mag)} svg .ts{fill:var(--sky)} svg .tb{fill:var(--bad)} svg .to{fill:var(--ok)} svg .tw{fill:var(--warn)}
+svg .ln{stroke:var(--ink);fill:none;stroke-width:2}
+svg .lm{stroke:var(--mute);fill:none;stroke-width:1.5}
+svg .ls{stroke:var(--sky);fill:none;stroke-width:2.5}
+svg .lg{stroke:var(--mag);fill:none;stroke-width:3}
+svg .lb{stroke:var(--bad);fill:none;stroke-width:2.5}
+svg .dash{stroke-dasharray:6 5}
+svg .rw{fill:var(--rw)} svg .gr{fill:var(--grass)} svg .pl{fill:var(--ink)} svg .pm{fill:var(--mag)} svg .pb{fill:var(--bad)} svg .cl{fill:var(--cloud);stroke:var(--mute);stroke-width:1.2}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<marker id="as" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" style="fill:var(--sky)"/></marker>
+<marker id="am" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" style="fill:var(--mag)"/></marker>
+<marker id="ab" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" style="fill:var(--bad)"/></marker>
+<marker id="ak" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" style="fill:var(--ink)"/></marker>
+<symbol id="side" viewBox="-20 -10 40 20"><path d="M-18,-1 L9,-3 Q18,-2 18,0.5 L9,2.5 L-18,1.2Z M-18,-1 L-16.5,-8.5 L-13,-8.5 L-10,-2Z M-4,-0.5 L7,-0.8 L6,1.6 L-4,1.2Z"/></symbol>
+<symbol id="top" viewBox="-20 -20 40 40"><path d="M0,-18 Q2,-17 2,-12 L2,-6 L18,-4 L18,0 L2,1 L1,11 L7,13 L7,16 L0,15 L-7,16 L-7,13 L-1,11 L-2,1 L-18,0 L-18,-4 L-2,-6 L-2,-12 Q-2,-17 0,-18Z"/></symbol>
+</defs></svg>
+<nav class="top" aria-label="Sections"><div class="wrap">
+<a href="#wb">Weight and balance</a><a href="#shift">Weight shift</a><a href="#wind">Wind triangle</a><a href="#fuel">Fuel and time</a><a href="#lost">If you get lost</a><a class="qz" href="#quiz">Quiz me first</a>
+</div></nav>
+<header class="hero"><div class="wrap">
+<h1>Weight, balance and trip planning</h1>
+<p class="lead">Load the airplane and watch the CG move on the envelope, then work a wind triangle and fuel plan the same way you will on the knowledge test and your checkride cross-country.</p>
+<div class="lab" id="wb">
+<div class="split">
+<div>
+<div class="fig" style="margin-top:0"><svg id="wbS" viewBox="0 0 420 320" role="img" aria-label="Center of gravity envelope with takeoff and landing points"></svg></div>
+<div id="wbV" aria-live="polite"></div>
+</div>
+<div class="ctl">
+<div class="two"><label>Empty weight, lb<input type="number" id="wbEW" value="1680" min="1000" max="2200" step="1"></label><label>Empty arm, in<input type="number" id="wbEA" value="40.5" min="30" max="50" step="0.1"></label></div>
+<label>Pilot and front passenger <b id="wbFO"></b><input type="range" id="wbF" min="100" max="500" step="5" value="340"></label>
+<label>Rear passengers <b id="wbRO"></b><input type="range" id="wbR" min="0" max="400" step="5" value="0"></label>
+<label>Fuel <b id="wbGO"></b><input type="range" id="wbG" min="0" max="53" step="1" value="40"></label>
+<label>Baggage area 1 <b id="wbB1O"></b><input type="range" id="wbB1" min="0" max="150" step="5" value="30"></label>
+<label>Baggage area 2 <b id="wbB2O"></b><input type="range" id="wbB2" min="0" max="80" step="5" value="0"></label>
+<label>Fuel burned before landing <b id="wbBuO"></b><input type="range" id="wbBu" min="0" max="53" step="1" value="12"></label>
+</div>
+</div>
+<div class="scroll"><table id="wbT" class="wbt"></table></div>
+<p class="note">Sample numbers modeled on a Cessna 172S: front seats at 37 in, rear seats 73 in, fuel 48 in at 6 lb per gallon, baggage 95 in and 123 in, max weight 2,550 lb. Use your own airplane's weight and balance report and POH for real flights.</p>
+</div>
+</div></header>
+<main>
+<section id="shift"><div class="wrap">
+<h2>Weight shift</h2>
+<p class="sub">The written test loves this one: the CG is out of limits, so how much do you move, and where? The formula is the same as balancing a seesaw.</p>
+<div class="lab">
+<div class="split">
+<div class="ctl">
+<label>Total weight, lb<input type="number" id="wsW" value="2600" min="500" max="10000"></label>
+<div class="two"><label>Current CG, in<input type="number" id="wsC" value="81.5" step="0.1"></label><label>Target CG, in<input type="number" id="wsN" value="80.5" step="0.1"></label></div>
+<div class="two"><label>Move from station, in<input type="number" id="wsA" value="150" step="1"></label><label>Move to station, in<input type="number" id="wsB" value="30" step="1"></label></div>
+</div>
+<div><div class="rule">Weight to move = total weight × CG change ÷ distance moved</div><div id="wsV" aria-live="polite"></div></div>
+</div>
+</div>
+</div></section>
+
+<section id="wind"><div class="wrap">
+<h2>Wind triangle</h2>
+<p class="sub">Your E6B does this for you, but seeing the triangle makes the answers make sense. Point into the wind to hold your course, and the wind changes your ground speed.</p>
+<div class="lab">
+<div class="split">
+<div><div class="fig" style="margin-top:0"><svg id="wtS" viewBox="0 0 320 320" role="img" aria-label="Wind triangle with heading, wind and ground track vectors"></svg></div></div>
+<div class="ctl">
+<div class="two"><label>True course<input type="number" id="wtTC" value="90" min="0" max="360"></label><label>True airspeed, kt<input type="number" id="wtTAS" value="110" min="40" max="250"></label></div>
+<div class="two"><label>Wind from (true)<input type="number" id="wtWD" value="30" min="0" max="360"></label><label>Wind speed, kt<input type="number" id="wtWS" value="20" min="0" max="80"></label></div>
+<div class="two"><label>Variation, ° (west +, east −)<input type="number" id="wtV" value="7" min="-30" max="30"></label><label>Deviation from card, °<input type="number" id="wtD" value="2" min="-10" max="10"></label></div>
+<p class="note" style="margin:0">Variation is about 6 to 7° west around Mims. Read the isogonic line on your sectional.</p>
+</div>
+</div>
+<div class="read" id="wtR"></div>
+<div class="hook"><h4>Memory hook: "East is least, west is best"</h4><p>Going from true to magnetic, subtract easterly variation and add westerly variation. True heading, then variation, then magnetic heading, then deviation, then compass heading: "True Virgins Make Dull Companions".</p></div>
+</div>
+</div></section>
+
+<section id="fuel"><div class="wrap">
+<h2>Fuel and time</h2>
+<p class="sub">This uses the ground speed from the wind triangle above. Change the wind and watch the fuel picture change with it.</p>
+<div class="lab">
+<div class="split">
+<div class="ctl">
+<label>Distance <b id="fpDO"></b><input type="range" id="fpD" min="10" max="400" step="5" value="120"></label>
+<label>Cruise fuel burn <b id="fpBO"></b><input type="range" id="fpB" min="5" max="15" step="0.5" value="8.5"></label>
+<label>Taxi, takeoff and climb allowance <b id="fpXO"></b><input type="range" id="fpX" min="0" max="5" step="0.5" value="2"></label>
+<div class="seg" id="fpN" role="group" aria-label="Day or night"><button type="button" data-v="day" aria-pressed="true">Day VFR, 30 min reserve</button><button type="button" data-v="night" aria-pressed="false">Night VFR, 45 min reserve</button></div>
+</div>
+<div><div class="read" id="fpR"></div><div class="bars" id="fpBars"></div><div id="fpV" aria-live="polite"></div></div>
+</div>
+</div>
+</div></section>
+
+<section id="lost"><div class="wrap">
+<h2>If you get lost</h2>
+<p class="sub">It happens to everyone on a first solo cross-country. The answer is the five Cs, in this order.</p>
+<div class="steps">
+<div><h4>Climb</h4><p>Higher altitude shows you more landmarks and gives better radio and GPS reception, within cloud clearance rules.</p></div>
+<div><h4>Communicate</h4><p>Call ATC or Flight Service on the frequency you have, or 121.5 if you have nothing else.</p></div>
+<div><h4>Confess</h4><p>Tell them plainly that you are lost. Controllers help lost pilots every day.</p></div>
+<div><h4>Comply</h4><p>Follow their instructions and headings.</p></div>
+<div><h4>Conserve</h4><p>Reduce power to save fuel while you sort it out.</p></div>
+</div>
+</div></section>
+
+<section id="quiz"><div class="wrap">
+<h2>Check yourself</h2>
+<p class="sub">Written-test style questions on everything above. Tap an answer to check it.</p>
+<div class="qbar"><button class="btn ghost" id="qshow" type="button" aria-pressed="false">Show all answers</button><button class="btn ghost" id="qreset" type="button">Start over</button></div>
+<p id="score" aria-live="polite"></p>
+<div id="qz"></div>
+</div></section>
+</main>
+<footer><div class="wrap">A study aid built from the Pilot's Handbook of Aeronautical Knowledge (weight and balance, navigation chapters), the Weight and Balance Handbook and 14 CFR 91.151 and 91.159. Your POH and instructor have the final word.</div></footer>
+<style>
+.scroll{overflow-x:auto}
+.wbt{width:100%;border-collapse:collapse;font-size:15px;margin-top:12px}
+.wbt th,.wbt td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:end;white-space:nowrap}
+.wbt th:first-child,.wbt td:first-child{text-align:start}
+.wbt th{color:var(--mute);font-weight:500}
+.wbt tr.tot td{font-weight:700;font-family:"Chakra Petch";font-size:17px}
+.wbt td.over{color:var(--bad);font-weight:700}
+</style>
+<script>
+window.makeQuiz=function(el,qs,key){
+  const esc=s=>s;
+  el.innerHTML=qs.map((q,i)=>`<article class="card" id="q${i+1}"><div class="qn">Question ${i+1} of ${qs.length}</div><h3>${q.q}</h3><ul class="opts">${q.o.map((o,j)=>`<li><button class="opt" type="button"${j===q.a?' data-ok':''}><span>${o}</span><em>${j===q.a?'Correct':'Your pick'}</em></button></li>`).join('')}</ul><div class="exp"><p>${q.w}</p></div></article>`).join('');
+  const score=document.getElementById('score'),cards=[...el.querySelectorAll('.card')];
+  const tally=()=>{const d=cards.filter(c=>c.classList.contains('done')),r=d.filter(c=>c.querySelector('.pick[data-ok]')).length;
+    score.textContent=d.length?`${r} of ${d.length} right`+(d.length===cards.length?` · ${Math.round(100*r/cards.length)}% (the FAA knowledge test passes at 70%)`:''):'';};
+  el.addEventListener('click',e=>{const o=e.target.closest('.opt');if(!o||el.classList.contains('reveal'))return;const c=o.closest('.card');if(c.classList.contains('done'))return;o.classList.add('pick');c.classList.add('done');tally();});
+  const show=document.getElementById('qshow'),reset=document.getElementById('qreset');
+  show.addEventListener('click',()=>{const on=!el.classList.contains('reveal');el.classList.toggle('reveal',on);show.setAttribute('aria-pressed',on);show.textContent=on?'Hide answers, quiz me':'Show all answers';});
+  reset.addEventListener('click',()=>{cards.forEach(c=>{c.classList.remove('done');c.querySelectorAll('.pick').forEach(p=>p.classList.remove('pick'))});el.classList.remove('reveal');show.setAttribute('aria-pressed','false');show.textContent='Show all answers';tally();});
+};
+window.seg=function(id,cb){const el=document.getElementById(id);el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;el.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));cb(b.dataset.v);});return()=>el.querySelector('[aria-pressed=true]')?.dataset.v;};
+</script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const fmt=(n,d=0)=>(+n).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+const R=Math.PI/180,n360=a=>((a%360)+360)%360,pad=a=>String(Math.round(n360(a))||360).padStart(3,'0');
+seg('fpN',()=>fp());
+/* ---------- weight and balance ---------- */
+const MAXW=2550,ENV=[[35,1500],[35,1950],[41,2550],[47.3,2550],[47.3,1500]];
+const fwdLim=w=>w<=1950?35:35+(w-1950)*6/600;
+function wb(){
+ const v=id=>+$(id).value||0;
+ const F=v('wbF'),Rr=v('wbR'),G=v('wbG'),B1=v('wbB1'),B2=v('wbB2'),Bu=Math.min(v('wbBu'),G);
+ $('wbFO').textContent=F+' lb';$('wbRO').textContent=Rr+' lb';$('wbGO').textContent=`${G} gal (${G*6} lb)`;$('wbB1O').textContent=B1+' lb';$('wbB2O').textContent=B2+' lb';$('wbBuO').textContent=`${Bu} gal (${Bu*6} lb)`;
+ const rows=[['Empty airplane',v('wbEW'),v('wbEA')],['Front seats',F,37],['Rear seats',Rr,73],['Fuel',G*6,48],['Baggage area 1',B1,95],['Baggage area 2',B2,123]];
+ const W=rows.reduce((s,r)=>s+r[1],0),M=rows.reduce((s,r)=>s+r[1]*r[2],0),CG=M/W;
+ const LW=W-Bu*6,LM=M-Bu*6*48,LCG=LM/LW;
+ const probs=[];
+ if(W>MAXW)probs.push(`${fmt(W-MAXW)} lb over the 2,550 lb maximum weight.`);
+ if(B1+B2>120)probs.push(`Baggage areas together hold at most 120 lb; you have ${B1+B2}.`);
+ if(B2>50)probs.push(`Baggage area 2 holds at most 50 lb.`);
+ const cgOK=(w,c)=>c>=fwdLim(w)-1e-9&&c<=47.3;
+ if(!cgOK(W,CG))probs.push(`Takeoff CG ${fmt(CG,1)} in is ${CG<fwdLim(W)?'ahead of the forward limit of '+fmt(fwdLim(W),1):'behind the aft limit of 47.3'} in.`);
+ if(!cgOK(LW,LCG))probs.push(`Landing CG ${fmt(LCG,1)} in is out of limits.`);
+ $('wbT').innerHTML=`<thead><tr><th>Item</th><th>Weight, lb</th><th>Arm, in</th><th>Moment, lb-in</th></tr></thead><tbody>`+
+  rows.map(r=>`<tr><td>${r[0]}</td><td>${fmt(r[1])}</td><td>${fmt(r[2],1)}</td><td>${fmt(r[1]*r[2])}</td></tr>`).join('')+
+  `<tr class="tot"><td>Takeoff</td><td class="${W>MAXW?'over':''}">${fmt(W)}</td><td class="${cgOK(W,CG)?'':'over'}">${fmt(CG,2)}</td><td>${fmt(M)}</td></tr><tr><td>Fuel burned</td><td>−${fmt(Bu*6)}</td><td>48.0</td><td>−${fmt(Bu*6*48)}</td></tr><tr class="tot"><td>Landing</td><td>${fmt(LW)}</td><td class="${cgOK(LW,LCG)?'':'over'}">${fmt(LCG,2)}</td><td>${fmt(LM)}</td></tr></tbody>`;
+ $('wbV').innerHTML=probs.length?`<div class="verdict bad">Not safe to fly as loaded<span>${probs.join(' ')}</span></div>`:`<div class="verdict ok">Within limits<span>Takeoff ${fmt(W)} lb at ${fmt(CG,1)} in. Landing ${fmt(LW)} lb at ${fmt(LCG,1)} in. ${fmt(MAXW-W)} lb to spare.</span></div>`;
+ // chart
+ const x=c=>40+(c-33)/(49-33)*360,y=w=>280-(w-1400)/(2700-1400)*250;
+ const pts=ENV.map(([c,w])=>`${x(c)},${y(w)}`).join(' ');
+ const ticksX=[34,36,38,40,42,44,46,48].map(c=>`<path d="M${x(c)},280 l0,5" class="lm"/><text x="${x(c)}" y="300" text-anchor="middle" class="m" style="font-size:12px">${c}</text>`).join('');
+ const ticksY=[1500,1800,2100,2400,2700].map(w=>`<path d="M40,${y(w)} l-5,0" class="lm"/><text x="32" y="${y(w)+4}" text-anchor="end" class="m" style="font-size:12px">${fmt(w)}</text>`).join('');
+ const dot=(c,w,l,cls)=>`<circle cx="${x(Math.max(33,Math.min(49,c)))}" cy="${y(Math.max(1400,Math.min(2700,w)))}" r="7" class="${cls}"/><text x="${x(Math.max(33,Math.min(49,c)))+10}" y="${y(Math.max(1400,Math.min(2700,w)))+(l==='Landing'?16:-8)}" class="b h ${cls==='pb'?'tb':'tm'}">${l}</text>`;
+ $('wbS').innerHTML=`<path d="M40,30 L40,280 L400,280" class="lm"/>${ticksX}${ticksY}<polygon points="${pts}" style="fill:var(--ok);fill-opacity:.14;stroke:var(--ok);stroke-width:2"/>
+ <text x="${x(41)}" y="${y(1700)}" text-anchor="middle" class="to b">Normal category envelope</text>
+ <path d="M40,${y(MAXW)} L400,${y(MAXW)}" class="lb dash"/><text x="396" y="${y(MAXW)-6}" text-anchor="end" class="tb h" style="font-size:12px">max 2,550 lb</text>
+ <path d="M${x(LCG)},${y(LW)} L${x(CG)},${y(W)}" class="lm dash"/>
+ ${dot(CG,W,'Takeoff',W<=MAXW&&cgOK(W,CG)?'pm':'pb')}${dot(LCG,LW,'Landing',cgOK(LW,LCG)?'pm':'pb')}
+ <text x="220" y="316" text-anchor="middle" class="m" style="font-size:12px">CG, inches aft of datum</text>`;
+}
+['wbEW','wbEA','wbF','wbR','wbG','wbB1','wbB2','wbBu'].forEach(i=>$(i).addEventListener('input',wb));wb();
+
+/* ---------- weight shift ---------- */
+function ws(){const W=+$('wsW').value,C=+$('wsC').value,N=+$('wsN').value,A=+$('wsA').value,B=+$('wsB').value,d=Math.abs(A-B);
+ if(!W||!d){$('wsV').innerHTML='<p class="note">Enter a weight and two different stations.</p>';return;}
+ const w=W*Math.abs(C-N)/d,dir=(N<C)===(B<A);
+ $('wsV').innerHTML=`<div class="read"><div><span>CG change</span><b>${fmt(Math.abs(C-N),2)} in</b></div><div><span>Distance moved</span><b>${fmt(d)} in</b></div><div><span>Weight to move</span><b>${fmt(w,1)} lb</b></div></div>
+ <p>${fmt(W)} × ${fmt(Math.abs(C-N),2)} ÷ ${fmt(d)} = <b>${fmt(w,1)} lb</b>.</p>${dir?'':'<div class="verdict warn">Check the direction<span>Moving weight that way pushes the CG further from your target. Swap the stations.</span></div>'}`;}
+['wsW','wsC','wsN','wsA','wsB'].forEach(i=>$(i).addEventListener('input',ws));ws();
+
+/* ---------- wind triangle ---------- */
+let GS=110;
+function wt(){const TC=+$('wtTC').value||0,TAS=Math.max(1,+$('wtTAS').value||1),WD=+$('wtWD').value||0,WS=+$('wtWS').value||0,V=+$('wtV').value||0,D=+$('wtD').value||0;
+ const a=(WD-TC)*R,s=WS*Math.sin(a)/TAS;
+ if(Math.abs(s)>1){$('wtR').innerHTML='<div class="verdict bad" style="grid-column:1/-1">The wind is stronger than your airspeed across the course. You can\'t hold this course.</div>';$('wtS').innerHTML='';GS=0;fp();return;}
+ const WCA=Math.asin(s)/R;GS=TAS*Math.cos(WCA*R)-WS*Math.cos(a);const TH=TC+WCA,MH=TH+V,CH=MH+D,MC=TC+V;
+ const mc=n360(MC),alt=mc<180?'odd thousands + 500 (3,500, 5,500, 7,500…)':'even thousands + 500 (4,500, 6,500, 8,500…)';
+ $('wtR').innerHTML=[['Wind correction',`${WCA>=0?'+':''}${fmt(WCA,0)}° ${Math.abs(WCA)<0.5?'':WCA>0?'right':'left'}`],['True heading',pad(TH)+'°'],['Magnetic heading',pad(MH)+'°'],['Compass heading',pad(CH)+'°'],['Ground speed',fmt(GS)+' kt'],['Cruise altitude',`MC ${pad(MC)}°: ${alt}`]].map(([k,v])=>`<div><span>${k}</span><b style="${k==='Cruise altitude'?'font-size:15px':''}">${v}</b></div>`).join('');
+ // drawing
+ const P=[[0,0],[TAS*Math.sin(TH*R),TAS*Math.cos(TH*R)],[GS*Math.sin(TC*R),GS*Math.cos(TC*R)]];
+ const xs=P.map(p=>p[0]),ys=P.map(p=>p[1]),minx=Math.min(...xs),maxx=Math.max(...xs),miny=Math.min(...ys),maxy=Math.max(...ys);
+ const sc=230/Math.max(maxx-minx,maxy-miny,1),cx=160-(minx+maxx)/2*sc,cy=160+(miny+maxy)/2*sc;
+ const T=p=>[cx+p[0]*sc,cy-p[1]*sc];const [o,h,g]=P.map(T);
+ const mid=(p,q,dx=0,dy=0)=>`x="${(p[0]+q[0])/2+dx}" y="${(p[1]+q[1])/2+dy}"`;
+ $('wtS').innerHTML=`<text x="300" y="24" text-anchor="middle" class="m">N</text><path d="M300,60 L300,32" class="lm" marker-end="url(#ak)"/>
+ <path d="M${o} L${h}" class="ls" marker-end="url(#as)"/><path d="M${h} L${g}" class="lb" marker-end="url(#ab)"/><path d="M${o} L${g}" class="lg" marker-end="url(#am)"/>
+ <text ${mid(o,h,-8,-8)} text-anchor="end" class="ts b h">heading ${pad(TH)}°, ${fmt(TAS)} kt</text>
+ <text ${mid(h,g,8,0)} class="tb b h">wind ${fmt(WS)} kt</text>
+ <text ${mid(o,g,0,22)} text-anchor="middle" class="tm b h">course ${pad(TC)}°, GS ${fmt(GS)} kt</text>`;
+ fp();}
+['wtTC','wtTAS','wtWD','wtWS','wtV','wtD'].forEach(i=>$(i).addEventListener('input',wt));
+
+/* ---------- fuel ---------- */
+function fp(){if(!$('fpR'))return;const D=+$('fpD').value,B=+$('fpB').value,X=+$('fpX').value,night=document.querySelector('#fpN [aria-pressed=true]')?.dataset.v==='night';
+ $('fpDO').textContent=D+' NM';$('fpBO').textContent=B+' gal/hr';$('fpXO').textContent=X+' gal';
+ if(GS<=0){$('fpR').innerHTML='';$('fpBars').innerHTML='';$('fpV').innerHTML='<div class="verdict bad">No ground speed<span>Fix the wind triangle first.</span></div>';return;}
+ const t=D/GS,trip=t*B,res=(night?.75:.5)*B,tot=trip+res+X,usable=53;
+ const hm=h=>`${Math.floor(h)}:${String(Math.round((h%1)*60)).padStart(2,'0')}`;
+ $('fpR').innerHTML=`<div><span>Ground speed</span><b>${fmt(GS)} kt</b></div><div><span>Time en route</span><b>${hm(t)}</b></div><div><span>Fuel needed</span><b>${fmt(tot,1)} gal</b></div>`;
+ const row=(n,v,c)=>`<div class="bar${c?' hot':''}"><span>${n}</span><i style="width:${Math.min(100,v/Math.max(usable,tot)*100)}%"></i><b>${fmt(v,1)} gal</b></div>`;
+ $('fpBars').innerHTML=row('Trip',trip)+row('Reserve',res)+row('Taxi and climb',X)+row('Total',tot,1)+row('Usable on board',usable);
+ $('fpV').innerHTML=tot<=usable?`<div class="verdict ok">Legal with ${fmt(usable-tot,1)} gal to spare<span>${night?'45':'30'} minutes of reserve at cruise burn is the legal minimum (91.151). Many instructors teach landing with at least an hour.</span></div>`:`<div class="verdict bad">Not enough fuel<span>You need ${fmt(tot-usable,1)} gal more than the 53 usable gallons. Plan a fuel stop.</span></div>`;}
+['fpD','fpB','fpX'].forEach(i=>$(i).addEventListener('input',fp));wt();
+
+/* ---------- quiz ---------- */
+makeQuiz($('qz'),[
+{q:'An airplane weighs 2,300 lb with a total moment of 94,300 lb-in. Where is the CG?',o:['39.0 in','41.0 in','43.0 in','45.0 in'],a:1,w:'CG = total moment ÷ total weight = 94,300 ÷ 2,300 = 41.0 in aft of the datum.'},
+{q:'An airplane weighs 2,600 lb with the CG at 81.5 in. The aft limit is 80.5 in. How much weight must move from the aft baggage area (150 in) to the forward area (30 in)?',o:['8.7 lb','21.7 lb','32.6 lb','55.3 lb'],a:1,w:'2,600 × 1.0 ÷ 120 = 21.7 lb.'},
+{q:'How does an aft CG affect the airplane?',o:['Higher stall speed and more stability','Less stability and harder stall and spin recovery','Shorter takeoff roll only','No change in handling'],a:1,w:'With the CG aft the tail has less leverage, so the airplane is less stable and a stall or spin is harder to recover from. A forward CG raises stall speed and lowers cruise speed.'},
+{q:'How much do 40 gallons of 100LL avgas weigh?',o:['160 lb','240 lb','280 lb','320 lb'],a:1,w:'Avgas weighs 6 lb per gallon, so 40 × 6 = 240 lb.'},
+{q:'For a day VFR flight, the minimum fuel is enough to reach the first point of intended landing and then fly at normal cruise for:',o:['20 minutes','30 minutes','45 minutes','1 hour'],a:1,w:'91.151: 30 minutes by day, 45 minutes at night.'},
+{q:'The true course is 090° and the wind is from 360°. To hold the course, the true heading will be:',o:['Greater than 090°','Less than 090°','Exactly 090°','Equal to the wind direction'],a:1,w:'The wind is from the left (north), so you turn left into it, making the heading less than 090°.'},
+{q:'The true heading is 095° and the variation is 6° W. What is the magnetic heading?',o:['089°','095°','101°','107°'],a:2,w:'West is best: add westerly variation. 095 + 6 = 101°.'},
+{q:'Where do you find the deviation to turn magnetic heading into compass heading?',o:['On the sectional chart','On the compass correction card in the airplane','In the METAR','In the Chart Supplement'],a:1,w:'Deviation is the airplane\'s own magnetic error, so it is on the compass card near the compass.'},
+{q:'How long will it take to fly 90 NM at a ground speed of 120 knots?',o:['30 minutes','45 minutes','1 hour','1 hour 15 minutes'],a:1,w:'90 ÷ 120 = 0.75 hours = 45 minutes.'},
+{q:'You are VFR above 3,000 ft AGL on a magnetic course of 135°. Which altitude is correct?',o:['4,500 ft MSL','5,000 ft MSL','5,500 ft MSL','6,500 ft MSL'],a:2,w:'Magnetic course 0 to 179°: odd thousands plus 500. 180 to 359°: even thousands plus 500.'},
+{q:'You are lost on a cross-country. What is a good first step?',o:['Descend to read road signs','Climb, then communicate with ATC or Flight Service','Turn back and fly the reciprocal for an hour','Keep going until you see the destination'],a:1,w:'Climb, communicate, confess, comply, conserve.'},
+{q:'Flying an overloaded airplane will result in:',o:['A lower stall speed','A longer takeoff roll and a lower climb rate','Better fuel economy','Faster cruise'],a:1,w:'Extra weight needs more lift: longer takeoff, slower climb, higher stall speed, more strain on the structure.'}
+]);
+
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>

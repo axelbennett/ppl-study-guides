@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Weather for pilots</title>
+<meta name="claude:search" content="An interactive private pilot weather lesson. Tap each part of a METAR to decode it and see the flight category, slide temperature and pressure to compute density altitude, estimate cloud bases and carburetor ice risk, see altimeter error over terrain, and step through a thunderstorm's life cycle, then take a scored quiz. Dark glass-cockpit style like a flight display.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#e9f1f9,#07131e);--panel:light-dark(#ffffff,#0e2030);--panel2:light-dark(#f3f7fc,#132a3e);
+--ink:light-dark(#0a1a29,#e5effa);--mute:light-dark(#4b6074,#90a8bf);--line:light-dark(#c9d8e7,#1f3a52);
+--sky:light-dark(#0a64bd,#55b4ff);--skyf:light-dark(#d7e9fb,#103552);--mag:light-dark(#c3127f,#ff4fb6);--magf:light-dark(#fbe1f0,#3a1030);
+--ok:light-dark(#137a3c,#4fdc8c);--okf:light-dark(#dff3e6,#0f3322);--bad:light-dark(#b3261e,#ff6b62);--badf:light-dark(#fbe3e1,#3a1513);
+--warn:light-dark(#9a6200,#ffc14d);--warnf:light-dark(#fdf0d6,#33270d);--rw:light-dark(#59656f,#3d4a57);--grass:light-dark(#d4e6c8,#14301f);
+--cloud:light-dark(#ffffff,#3a5068)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,h4{font-family:"Chakra Petch",Inter,sans-serif;line-height:1.08;margin:0}
+h1{font-size:clamp(34px,6vw,50px);font-weight:700}
+h2{font-size:clamp(26px,4vw,36px);font-weight:700}
+h3{font-size:20px;font-weight:600;line-height:1.25}
+p{margin:.55em 0}
+a{color:var(--sky)}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--mag);outline-offset:2px}
+.wrap{max-width:980px;margin:0 auto;padding:0 16px}
+html{scroll-padding-top:72px}
+.top{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-block:8px}
+.top a{flex:none;text-decoration:none;color:var(--mute);padding:10px 12px;border-radius:8px;font-size:15px;font-weight:500;min-height:44px;display:flex;align-items:center;background:var(--panel2)}
+.top a.qz{background:var(--mag);color:#fff}
+.hero{background:linear-gradient(180deg,var(--skyf),var(--bg))}
+.hero .wrap{padding-block:30px 10px}
+.lead{font-size:18px;color:var(--mute);max-width:44em}
+section{padding:26px 0 6px}
+section>.wrap>h2{margin-bottom:6px}
+.sub{color:var(--mute);margin-top:0;max-width:46em}
+.lab{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;margin:16px 0;box-shadow:0 20px 50px -34px color-mix(in srgb,var(--sky) 60%,transparent)}
+.lab>h3{margin-bottom:4px}
+.split{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;align-items:start}
+.fig{background:var(--panel2);border-radius:12px;padding:10px;margin:10px 0}
+.fig svg{display:block;width:100%;height:auto}
+.ctl{display:grid;gap:12px;margin:10px 0}
+.ctl label{display:grid;gap:4px;font-size:15px;color:var(--mute)}
+.ctl label b{color:var(--ink);font-family:"Chakra Petch";font-size:17px}
+.ctl .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr));gap:10px}
+input[type=range]{width:100%;accent-color:var(--mag);min-height:32px}
+input[type=number],input[type=text],input[type=date],select{font-size:16px;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);min-height:44px;width:100%}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{border:1px solid var(--line);background:var(--panel2);border-radius:10px;padding:9px 12px;min-height:44px;font-size:15px;font-weight:500}
+.seg button[aria-pressed=true]{background:var(--sky);border-color:var(--sky);color:light-dark(#fff,#04121d)}
+.btn{border:1px solid var(--mag);background:var(--mag);color:#fff;padding:11px 18px;border-radius:10px;font-weight:600;min-height:44px}
+.btn.ghost{background:transparent;color:var(--mag)}
+.read{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,120px),1fr));gap:8px;margin:10px 0}
+.read div{background:var(--panel2);border-radius:10px;padding:8px 10px}
+.read span{display:block;font-size:13px;color:var(--mute)}
+.read b{font:600 22px "Chakra Petch",sans-serif}
+.verdict{border-radius:12px;padding:10px 14px;font-weight:600;margin:10px 0;border:1px solid}
+.verdict.ok{background:var(--okf);border-color:var(--ok);color:var(--ok)}
+.verdict.bad{background:var(--badf);border-color:var(--bad);color:var(--bad)}
+.verdict.warn{background:var(--warnf);border-color:var(--warn);color:var(--warn)}
+.verdict span{display:block;font-weight:400;color:var(--ink);font-size:15px}
+.rule{border-left:4px solid var(--sky);padding:6px 12px;background:var(--skyf);border-radius:0 10px 10px 0;font-weight:600;margin:12px 0}
+.hook{border:1px solid var(--warn);background:var(--warnf);border-radius:12px;padding:10px 14px;margin:12px 0}
+.hook h4{margin:0 0 2px;font:600 17px "Chakra Petch",sans-serif;color:var(--warn)}
+.hook p{margin:.3em 0}
+.note{font-size:14px;color:var(--mute)}
+.facts{margin:8px 0;padding:0;list-style:none;display:grid;gap:6px}
+.facts li{display:grid;grid-template-columns:9em minmax(0,1fr);gap:10px;border-bottom:1px solid var(--line);padding:6px 0;font-size:15px}
+.facts li>span:first-child{color:var(--mute)}
+@media(max-width:480px){.facts li{grid-template-columns:1fr;gap:0}}
+.bars{display:grid;gap:6px;margin:10px 0}
+.bar{display:grid;grid-template-columns:7.5em minmax(0,1fr) 5.5em;gap:8px;align-items:center;font-size:14px}
+.bar i{display:block;height:16px;border-radius:4px;background:var(--sky);transition:width .3s}
+.bar.hot i{background:var(--mag)}
+.bar b{font-family:"Chakra Petch";text-align:end}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px;margin:10px 0}
+.steps>div{background:var(--panel2);border-radius:12px;padding:10px 12px}
+.steps h4{font-size:17px;margin-bottom:4px}
+.flash{display:grid;gap:10px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px 16px;margin:16px 0}
+.qn{font-size:14px;color:var(--mute);font-weight:500}
+.card h3{margin:4px 0 12px}
+.opts{display:grid;gap:8px;margin:0 0 10px;padding:0;list-style:none}
+.opt{width:100%;text-align:start;border:1px solid var(--line);background:var(--panel2);border-radius:10px;padding:11px 12px;min-height:44px;font-size:16px;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}
+.opt span{flex:1 1 14em}
+.opt em{display:none;font-style:normal;font-size:13px;font-weight:600;padding:2px 8px;border-radius:20px;flex:none}
+.done .opt,.reveal .opt{cursor:default}
+.done .opt[data-ok],.reveal .opt[data-ok]{border-color:var(--ok);background:var(--okf)}
+.done .opt[data-ok] em,.reveal .opt[data-ok] em{display:inline;background:var(--ok);color:light-dark(#fff,#04121d)}
+.done .opt.pick:not([data-ok]){border-color:var(--bad);background:var(--badf)}
+.done .opt.pick:not([data-ok]) em{display:inline;background:var(--bad);color:light-dark(#fff,#04121d)}
+.exp{display:none;border-top:1px solid var(--line);padding-top:8px}
+.done .exp,.reveal .exp{display:block}
+.card:not(.done) .opts::after{content:"Tap your answer to check it";font-size:14px;color:var(--mute)}
+.reveal .card:not(.done) .opts::after{content:none}
+#score{font:600 20px "Chakra Petch",sans-serif;color:var(--mag);margin:.4em 0}
+.qbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+footer{padding:20px 0 40px;color:var(--mute);font-size:14px}
+svg text{font:14px Inter,sans-serif;fill:var(--ink)}
+svg .h{paint-order:stroke;stroke:var(--panel2);stroke-width:5px;stroke-linejoin:round}
+svg .m{fill:var(--mute)} svg .b{font-weight:600} svg .tm{fill:var(--mag)} svg .ts{fill:var(--sky)} svg .tb{fill:var(--bad)} svg .to{fill:var(--ok)} svg .tw{fill:var(--warn)}
+svg .ln{stroke:var(--ink);fill:none;stroke-width:2}
+svg .lm{stroke:var(--mute);fill:none;stroke-width:1.5}
+svg .ls{stroke:var(--sky);fill:none;stroke-width:2.5}
+svg .lg{stroke:var(--mag);fill:none;stroke-width:3}
+svg .lb{stroke:var(--bad);fill:none;stroke-width:2.5}
+svg .dash{stroke-dasharray:6 5}
+svg .rw{fill:var(--rw)} svg .gr{fill:var(--grass)} svg .pl{fill:var(--ink)} svg .pm{fill:var(--mag)} svg .pb{fill:var(--bad)} svg .cl{fill:var(--cloud);stroke:var(--mute);stroke-width:1.2}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<marker id="as" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" style="fill:var(--sky)"/></marker>
+<marker id="am" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" style="fill:var(--mag)"/></marker>
+<marker id="ab" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" style="fill:var(--bad)"/></marker>
+<marker id="ak" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" style="fill:var(--ink)"/></marker>
+<symbol id="side" viewBox="-20 -10 40 20"><path d="M-18,-1 L9,-3 Q18,-2 18,0.5 L9,2.5 L-18,1.2Z M-18,-1 L-16.5,-8.5 L-13,-8.5 L-10,-2Z M-4,-0.5 L7,-0.8 L6,1.6 L-4,1.2Z"/></symbol>
+<symbol id="top" viewBox="-20 -20 40 40"><path d="M0,-18 Q2,-17 2,-12 L2,-6 L18,-4 L18,0 L2,1 L1,11 L7,13 L7,16 L0,15 L-7,16 L-7,13 L-1,11 L-2,1 L-18,0 L-18,-4 L-2,-6 L-2,-12 Q-2,-17 0,-18Z"/></symbol>
+</defs></svg>
+<nav class="top" aria-label="Sections"><div class="wrap">
+<a href="#metar">METAR decoder</a><a href="#da">Density altitude</a><a href="#base">Cloud base and carb ice</a><a href="#alt">Altimeter errors</a><a href="#storms">Storms and fronts</a><a class="qz" href="#quiz">Quiz me first</a>
+</div></nav>
+<header class="hero"><div class="wrap">
+<h1>Weather for the private pilot</h1>
+<p class="lead">Read a METAR one piece at a time, then see how heat, humidity and pressure change the way your airplane flies. Tap any part of the report to decode it, or paste one from aviationweather.gov.</p>
+<div class="lab" id="metar">
+<div class="seg" id="mxP" role="group" aria-label="Sample reports"></div>
+<p class="note">Sample reports written for practice, not live weather.</p>
+<label class="ctl" style="margin:6px 0"><span class="note">Or paste a METAR</span><input type="text" id="mxIn" spellcheck="false" autocomplete="off"></label>
+<div id="mxT" class="mx" aria-label="Report parts"></div>
+<div class="split">
+<div id="mxD" aria-live="polite"></div>
+<div id="mxS"></div>
+</div>
+</div>
+</div></header>
+<main>
+<section id="da"><div class="wrap">
+<h2>Density altitude</h2>
+<p class="sub">Density altitude is the altitude the airplane "feels". Hot, high and low-pressure days thin the air, so the wing, the propeller and the engine all lose performance. A Florida summer afternoon at sea level can feel like a mountain airport.</p>
+<div class="lab">
+<div class="seg" id="daP" role="group" aria-label="Presets"><button type="button" data-v="0" aria-pressed="true">Florida summer afternoon</button><button type="button" data-v="1" aria-pressed="false">Florida winter morning</button><button type="button" data-v="2" aria-pressed="false">Mountain airport in July</button></div>
+<div class="split">
+<div class="ctl">
+<label>Field elevation <b id="daEO"></b><input type="range" id="daE" min="0" max="8000" step="10" value="30"></label>
+<label>Altimeter setting <b id="daAO"></b><input type="range" id="daA" min="29.00" max="30.80" step="0.01" value="29.98"></label>
+<label>Outside air temperature <b id="daTO"></b><input type="range" id="daT" min="-15" max="45" step="1" value="34"></label>
+</div>
+<div><div class="bars" id="daB"></div><div id="daV" aria-live="polite"></div></div>
+</div>
+<div class="rule">Pressure altitude = elevation + (29.92 − altimeter setting) × 1,000. Density altitude ≈ pressure altitude + 120 × (OAT − standard temperature). Standard is 15 °C at sea level, dropping 2 °C per 1,000 ft.</div>
+<p class="note">Humidity also raises density altitude a little, which the formula leaves out. On a humid Florida day the real number is a bit higher.</p>
+</div>
+</div></section>
+
+<section id="base"><div class="wrap">
+<h2>Cloud base and carburetor ice</h2>
+<p class="sub">The temperature and dew point in every METAR tell you two things right away: roughly where the cloud bases are, and how much moisture there is for carburetor ice.</p>
+<div class="lab">
+<div class="split">
+<div class="ctl">
+<label>Temperature <b id="cbTO"></b><input type="range" id="cbT" min="-10" max="40" step="1" value="18"></label>
+<label>Dew point <b id="cbDO"></b><input type="range" id="cbD" min="-15" max="35" step="1" value="15"></label>
+<div class="fig"><svg id="cbS" viewBox="0 0 320 180" role="img" aria-label="Estimated cloud base above the ground"></svg></div>
+</div>
+<div id="cbV" aria-live="polite"></div>
+</div>
+<div class="hook"><h4>Rules of thumb</h4><p>Cloud base in feet AGL ≈ spread in °F ÷ 4.4 × 1,000, or spread in °C ÷ 2.5 × 1,000. A spread of 2 °C or less that keeps shrinking means fog or low clouds are coming. Carburetor ice is most likely between about 20 °F and 70 °F (−7 °C to 21 °C) with high humidity, and can form up to 100 °F.</p></div>
+</div>
+</div></section>
+
+<section id="alt"><div class="wrap">
+<h2>Altimeter errors</h2>
+<p class="sub">Your altimeter only knows the pressure you set in the window. Fly toward lower pressure without resetting it, and the airplane sinks while the needle stays put.</p>
+<div class="lab">
+<div class="split">
+<div><div class="fig" style="margin-top:0"><svg id="alS" viewBox="0 0 420 240" role="img" aria-label="Indicated altitude compared with true altitude over rising terrain"></svg></div><div id="alV" aria-live="polite"></div></div>
+<div class="ctl">
+<label>Setting in your altimeter window <b id="alKO"></b><input type="range" id="alK" min="29.50" max="30.50" step="0.01" value="30.12"></label>
+<label>Actual local altimeter setting <b id="alLO"></b><input type="range" id="alL" min="29.50" max="30.50" step="0.01" value="29.82"></label>
+<label>Altitude you are holding on the altimeter <b id="alIO"></b><input type="range" id="alI" min="1500" max="5500" step="100" value="2500"></label>
+</div>
+</div>
+<div class="hook"><h4>Memory hook: "High to low, or hot to cold, look out below"</h4><p>Flying from high pressure to low, or from warm air to cold, your altimeter reads higher than you really are. Each 0.01 inch of error is about 10 ft, so a 0.30 inch error is about 300 ft.</p></div>
+</div>
+</div></section>
+
+<section id="storms"><div class="wrap">
+<h2>Thunderstorms, air masses and fronts</h2>
+<p class="sub">Central Florida sees more thunderstorms than almost anywhere in the country, mostly on summer afternoons when the sea breezes from both coasts collide. Tap a stage to see what the air is doing inside the cell.</p>
+<div class="lab">
+<div class="seg" id="tsP" role="group" aria-label="Thunderstorm stage"><button type="button" data-v="0" aria-pressed="true">Cumulus</button><button type="button" data-v="1" aria-pressed="false">Mature</button><button type="button" data-v="2" aria-pressed="false">Dissipating</button></div>
+<div class="split">
+<div class="fig"><svg id="tsS" viewBox="0 0 320 240" role="img" aria-label="Thunderstorm cell with updrafts and downdrafts"></svg></div>
+<div id="tsV" aria-live="polite"></div>
+</div>
+<div class="rule">A thunderstorm needs three things: enough moisture, an unstable lapse rate, and something to lift the air (heating, terrain, a front or a sea breeze).</div>
+</div>
+<div class="steps">
+<div><h4>Stable air</h4><p>Stratus-type layered clouds, smooth air, poor visibility in haze or fog, steady rain or drizzle.</p></div>
+<div><h4>Unstable air</h4><p>Cumulus-type puffy clouds, bumpy air, good visibility outside showers, showery rain.</p></div>
+<div><h4>Cold front</h4><p>Moves fast. Narrow band of cumulus and thunderstorms, gusty winds, quick clearing behind it. Temperature drops and the wind shifts as it passes.</p></div>
+<div><h4>Warm front</h4><p>Moves slowly. Wide band of layered clouds, steady rain, low ceilings and fog well ahead of the front.</p></div>
+<div><h4>Radiation fog</h4><p>Clear, calm, humid nights. The ground cools the air to its dew point. Burns off in the morning.</p></div>
+<div><h4>Advection fog</h4><p>Moist air blowing over a cooler surface, common along coasts. Can form with wind and cover large areas.</p></div>
+</div>
+</div></section>
+
+<section id="quiz"><div class="wrap">
+<h2>Check yourself</h2>
+<p class="sub">Written-test style questions on everything above. Tap an answer to check it.</p>
+<div class="qbar"><button class="btn ghost" id="qshow" type="button" aria-pressed="false">Show all answers</button><button class="btn ghost" id="qreset" type="button">Start over</button></div>
+<p id="score" aria-live="polite"></p>
+<div id="qz"></div>
+</div></section>
+</main>
+<footer><div class="wrap">A study aid built from the FAA Aviation Weather Handbook, AC 00-45 and the Pilot's Handbook of Aeronautical Knowledge. Get a real briefing before every flight.</div></footer>
+<style>
+.mx{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0;font:600 clamp(17px,2.6vw,22px) "Chakra Petch",monospace}
+.mx button{border:1px solid var(--line);background:var(--panel2);border-radius:8px;padding:6px 9px;min-height:44px;font:inherit}
+.mx button[aria-pressed=true]{background:var(--mag);border-color:var(--mag);color:#fff}
+.mx .k-wind{border-bottom:3px solid var(--sky)}.mx .k-vis{border-bottom:3px solid var(--ok)}.mx .k-wx{border-bottom:3px solid var(--bad)}.mx .k-sky{border-bottom:3px solid var(--warn)}.mx .k-tmp,.mx .k-alt{border-bottom:3px solid var(--mag)}
+.cat{display:inline-block;padding:4px 12px;border-radius:20px;font:700 18px "Chakra Petch";color:#fff}
+.VFR{background:#1f9d55}.MVFR{background:#1f6fd6}.IFR{background:#d63a30}.LIFR{background:#b0179a}
+</style>
+<script>
+window.makeQuiz=function(el,qs,key){
+  const esc=s=>s;
+  el.innerHTML=qs.map((q,i)=>`<article class="card" id="q${i+1}"><div class="qn">Question ${i+1} of ${qs.length}</div><h3>${q.q}</h3><ul class="opts">${q.o.map((o,j)=>`<li><button class="opt" type="button"${j===q.a?' data-ok':''}><span>${o}</span><em>${j===q.a?'Correct':'Your pick'}</em></button></li>`).join('')}</ul><div class="exp"><p>${q.w}</p></div></article>`).join('');
+  const score=document.getElementById('score'),cards=[...el.querySelectorAll('.card')];
+  const tally=()=>{const d=cards.filter(c=>c.classList.contains('done')),r=d.filter(c=>c.querySelector('.pick[data-ok]')).length;
+    score.textContent=d.length?`${r} of ${d.length} right`+(d.length===cards.length?` · ${Math.round(100*r/cards.length)}% (the FAA knowledge test passes at 70%)`:''):'';};
+  el.addEventListener('click',e=>{const o=e.target.closest('.opt');if(!o||el.classList.contains('reveal'))return;const c=o.closest('.card');if(c.classList.contains('done'))return;o.classList.add('pick');c.classList.add('done');tally();});
+  const show=document.getElementById('qshow'),reset=document.getElementById('qreset');
+  show.addEventListener('click',()=>{const on=!el.classList.contains('reveal');el.classList.toggle('reveal',on);show.setAttribute('aria-pressed',on);show.textContent=on?'Hide answers, quiz me':'Show all answers';});
+  reset.addEventListener('click',()=>{cards.forEach(c=>{c.classList.remove('done');c.querySelectorAll('.pick').forEach(p=>p.classList.remove('pick'))});el.classList.remove('reveal');show.setAttribute('aria-pressed','false');show.textContent='Show all answers';tally();});
+};
+window.seg=function(id,cb){const el=document.getElementById(id);el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;el.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));cb(b.dataset.v);});return()=>el.querySelector('[aria-pressed=true]')?.dataset.v;};
+</script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const fmt=n=>Math.round(n).toLocaleString('en-US');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* ---------- METAR ---------- */
+const PRE=[['Clear day','METAR KTIX 181753Z 08012KT 10SM FEW035 SCT250 24/17 A3012 RMK AO2 SLP199'],['Thunderstorm','METAR KMLB 181853Z 27015G27KT 3SM +TSRA BR BKN025CB OVC050 26/23 A2994 RMK AO2 TSB45'],['Morning fog','METAR KMCO 181153Z 00000KT 1/4SM FG VV002 18/18 A3018 RMK AO2'],['Rain, low ceiling','SPECI KDAB 181815Z 33008KT 1 1/2SM -RA BR OVC008 21/20 A3001']];
+const DESC={MI:'shallow',PR:'partial',BC:'patches of',DR:'low drifting',BL:'blowing',SH:'showers of',TS:'thunderstorm',FZ:'freezing'};
+const PH={DZ:'drizzle',RA:'rain',SN:'snow',SG:'snow grains',IC:'ice crystals',PL:'ice pellets',GR:'hail',GS:'small hail',UP:'unknown precipitation',BR:'mist',FG:'fog',FU:'smoke',VA:'volcanic ash',DU:'dust',SA:'sand',HZ:'haze',PY:'spray',PO:'dust whirls',SQ:'squalls',FC:'funnel cloud',SS:'sandstorm',DS:'duststorm'};
+const COV={FEW:'Few (1/8 to 2/8 of the sky)',SCT:'Scattered (3/8 to 4/8)',BKN:'Broken (5/8 to 7/8)',OVC:'Overcast (8/8)',VV:'Sky hidden, vertical visibility'};
+const c2f=c=>Math.round(c*9/5+32);
+function parse(s){
+ const raw=s.trim().toUpperCase().split(/\s+/).filter(Boolean),out=[];let st=null,vis=null,ceil=null;
+ for(let i=0;i<raw.length;i++){let t=raw[i],k='x',d='';
+  if(/^\d$/.test(t)&&/^\d\/\dSM$/.test(raw[i+1]||'')){t=t+' '+raw[++i];}
+  let m;
+  if(t==='RMK'){out.push({t:raw.slice(i).join(' '),k:'rmk',h:'Remarks',d:'Remarks. AO2 means an automated station with a precipitation sensor. SLP is sea-level pressure in millibars; TSB45 means a thunderstorm began at 45 minutes past the hour.'});break;}
+  else if(t==='METAR'||t==='SPECI'){k='type';d=t==='METAR'?'Routine hourly weather report.':'Special report, issued off the hour because the weather changed significantly.';}
+  else if(!st&&/^[A-Z][A-Z0-9]{3}$/.test(t)){st=t;k='stn';d=`Station identifier: ${t}. Look it up in the Chart Supplement.`;}
+  else if(m=t.match(/^(\d{2})(\d{2})(\d{2})Z$/)){k='time';d=`Observed on day ${+m[1]} of the month at ${m[2]}:${m[3]} Zulu (UTC). Eastern time is UTC−5 in winter and UTC−4 in summer, so that's ${((+m[2]+19)%24)}:${m[3]} EST.`;}
+  else if(t==='AUTO'){k='type';d='Fully automated report, with no human observer.';}
+  else if(t==='COR'){k='type';d='Corrected report.';}
+  else if(m=t.match(/^(\d{3}|VRB)(\d{2,3})(G(\d{2,3}))?KT$/)){k='wind';
+   d=t==='00000KT'?'Wind calm.':`Wind ${m[1]==='VRB'?'variable in direction':'from '+m[1]+'° true'} at ${+m[2]} knots${m[4]?', gusting to '+(+m[4])+' knots':''}.`;}
+  else if(m=t.match(/^(\d{3})V(\d{3})$/)){k='wind';d=`Wind direction varying between ${m[1]}° and ${m[2]}°.`;}
+  else if(m=t.match(/^(M)?(\d+ )?(\d+)(\/(\d+))?SM$/)){k='vis';const v=(m[2]?+m[2]:0)+(m[5]?+m[3]/+m[5]:+m[3]);vis=v;d=`Visibility ${m[1]?'less than ':''}${t.replace('SM','')} statute mile${v===1?'':'s'}.`;}
+  else if(/^R\d{2}[LRC]?\/.+FT$/.test(t)){k='vis';d='Runway visual range: how far down this runway you can see, in feet.';}
+  else if(t==='CLR'||t==='SKC'){k='sky';d=t==='CLR'?'No clouds below 12,000 ft detected (automated station).':'Sky clear.';}
+  else if(m=t.match(/^(FEW|SCT|BKN|OVC|VV)(\d{3})(CB|TCU)?$/)){k='sky';const h=+m[2]*100;if((m[1]==='BKN'||m[1]==='OVC'||m[1]==='VV')&&ceil===null)ceil=h;
+   d=`${COV[m[1]]} at ${fmt(h)} ft AGL${m[3]==='CB'?', cumulonimbus (thunderstorm cloud)':m[3]==='TCU'?', towering cumulus':''}.${(m[1]==='BKN'||m[1]==='OVC'||m[1]==='VV')&&ceil===h?' This is the ceiling: the lowest broken, overcast or obscured layer.':''}`;}
+  else if(m=t.match(/^(M?\d{2})\/(M?\d{2})?$/)){k='tmp';const T=+m[1].replace('M','-'),D=m[2]?+m[2].replace('M','-'):null;
+   d=`Temperature ${T} °C (${c2f(T)} °F)${D!==null?`, dew point ${D} °C (${c2f(D)} °F). Spread ${T-D} °C, so cloud bases around ${fmt((T-D)/2.5*1000)} ft AGL${T-D<=2?', and fog is possible':''}`:''}.`;}
+  else if(m=t.match(/^A(\d{2})(\d{2})$/)){k='alt';d=`Altimeter setting ${m[1]}.${m[2]} inches of mercury. Set this in your altimeter's Kollsman window.`;}
+  else if(m=t.match(/^(-|\+|VC)?(MI|PR|BC|DR|BL|SH|TS|FZ)?((?:DZ|RA|SN|SG|IC|PL|GR|GS|UP|BR|FG|FU|VA|DU|SA|HZ|PY|PO|SQ|FC|SS|DS)*)$/)){if(m[2]||m[3]){k='wx';
+   const ph=(m[3].match(/../g)||[]).map(p=>PH[p]);d=(m[1]==='-'?'Light ':m[1]==='+'?'Heavy ':m[1]==='VC'?'In the vicinity: ':'Moderate ')+(m[2]?DESC[m[2]]+(ph.length?' with ':''):'')+ph.join(' and ')+'.';
+   if(!m[1]&&!(m[3]&&/RA|SN|DZ|PL|GR|GS|SG|IC|UP/.test(m[3])))d=d.replace('Moderate ','');d=d.charAt(0).toUpperCase()+d.slice(1);}}
+  if(k==='x')d='Not decoded here. Check the full key at aviationweather.gov.';
+  out.push({t,k,d});}
+ let cat='VFR';const c=ceil===null?99999:ceil,v=vis===null?99:vis;
+ if(c<500||v<1)cat='LIFR';else if(c<1000||v<3)cat='IFR';else if(c<=3000||v<=5)cat='MVFR';
+ return{out,cat,ceil,vis};
+}
+let cur=null;
+function showM(s){const r=parse(s);cur=r;
+ $('mxT').innerHTML=r.out.map((o,i)=>`<button type="button" class="k-${o.k}" data-i="${i}" aria-pressed="${i===0}">${esc(o.t)}</button>`).join('');
+ pickTok(r.out.findIndex(o=>o.k==='wind')>=0?r.out.findIndex(o=>o.k==='wind'):0);
+ const CAT={VFR:'Ceiling above 3,000 ft and visibility over 5 SM.',MVFR:'Ceiling 1,000 to 3,000 ft or visibility 3 to 5 SM. Legal VFR in most airspace, but marginal.',IFR:'Ceiling 500 to under 1,000 ft or visibility 1 to under 3 SM. Not VFR weather.',LIFR:'Ceiling under 500 ft or visibility under 1 SM.'};
+ $('mxS').innerHTML=`<div class="lab" style="margin:0"><span class="cat ${r.cat}">${r.cat}</span><p>${CAT[r.cat]}</p><ul class="facts"><li><span>Ceiling</span><span>${r.ceil===null?'None reported':fmt(r.ceil)+' ft AGL'}</span></li><li><span>Visibility</span><span>${r.vis===null?'Not reported':r.vis+' SM'}</span></li></ul><p class="note">Colored underlines: blue wind, green visibility, red weather, gold clouds, pink temperature and pressure.</p></div>`;}
+function pickTok(i){if(!cur||i<0)return;$('mxT').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.i===i));const o=cur.out[i];
+ $('mxD').innerHTML=`<h3>${esc(o.t.length>24?o.t.slice(0,24)+'…':o.t)}</h3><p style="font-size:18px">${esc(o.d)}</p>`;}
+$('mxT').addEventListener('click',e=>{const b=e.target.closest('button');if(b)pickTok(+b.dataset.i)});
+$('mxP').innerHTML=PRE.map((p,i)=>`<button type="button" data-v="${i}" aria-pressed="${i===1}">${p[0]}</button>`).join('');
+seg('mxP',v=>{$('mxIn').value=PRE[v][1];showM(PRE[v][1])});
+$('mxIn').addEventListener('input',()=>{$('mxP').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed','false'));if($('mxIn').value.trim())showM($('mxIn').value)});
+$('mxIn').value=PRE[1][1];showM(PRE[1][1]);
+
+/* ---------- density altitude ---------- */
+const DP=[[30,29.98,34],[30,30.22,8],[5400,30.05,32]];
+seg('daP',v=>{const p=DP[v];$('daE').value=p[0];$('daA').value=p[1];$('daT').value=p[2];da()});
+function da(){const E=+$('daE').value,A=+$('daA').value,T=+$('daT').value;
+ $('daEO').textContent=fmt(E)+' ft';$('daAO').textContent=A.toFixed(2)+' inHg';$('daTO').textContent=`${T} °C (${c2f(T)} °F)`;
+ const PA=E+(29.92-A)*1000,ISA=15-2*PA/1000,DA=PA+120*(T-ISA),mx=Math.max(8000,DA,PA,E)*1.05;
+ const row=(n,v,h)=>`<div class="bar${h?' hot':''}"><span>${n}</span><i style="width:${Math.max(1,100*Math.max(v,0)/mx)}%"></i><b>${fmt(v)} ft</b></div>`;
+ $('daB').innerHTML=row('Field elevation',E)+row('Pressure altitude',PA)+row('Density altitude',DA,1);
+ const d=DA-E,bad=DA>3000;
+ $('daV').innerHTML=`<div class="verdict ${DA-E>2000?'bad':DA-E>500?'warn':'ok'}">Standard temperature here is ${ISA.toFixed(0)} °C, and it's ${Math.abs(T-ISA).toFixed(0)} °C ${T>=ISA?'warmer':'colder'}.<span>The airplane performs as if the field were ${d>=0?fmt(d)+' ft higher':fmt(-d)+' ft lower'} than it is. ${d>1500?'Expect a longer takeoff roll, a slower climb and less engine power. Check the takeoff and climb charts in your POH.':d<0?'Dense air: shorter takeoff and better climb than standard.':'Performance close to standard.'}</span></div>`;}
+['daE','daA','daT'].forEach(i=>$(i).addEventListener('input',da));da();
+
+/* ---------- cloud base / carb ice ---------- */
+function cb(){let T=+$('cbT').value,D=+$('cbD').value;if(D>T){D=T;$('cbD').value=T;}
+ $('cbTO').textContent=`${T} °C (${c2f(T)} °F)`;$('cbDO').textContent=`${D} °C (${c2f(D)} °F)`;
+ const sp=T-D,base=sp/2.5*1000,RH=100*Math.exp(17.625*D/(243.04+D))/Math.exp(17.625*T/(243.04+T));
+ const Tf=c2f(T);let risk,rc;
+ if(Tf>=20&&Tf<=70&&RH>=80){risk='High risk of carburetor ice, even at cruise power. Use carb heat as your POH directs and watch for a drop in RPM.';rc='bad'}
+ else if(Tf<=100&&Tf>=10&&RH>=50){risk='Carburetor ice is possible, especially at low power settings like a descent. Apply carb heat before reducing power.';rc='warn'}
+ else{risk='Carburetor ice is unlikely in these conditions.';rc='ok'}
+ const by=150-Math.min(base,6000)/6000*130;
+ $('cbS').innerHTML=`<rect x="0" y="150" width="320" height="30" class="gr"/><path d="M0,${by} L320,${by}" class="lm dash"/>
+ <g style="fill:var(--cloud)"><ellipse cx="90" cy="${by-12}" rx="60" ry="16"/><circle cx="70" cy="${by-24}" r="20"/><circle cx="105" cy="${by-30}" r="24"/><ellipse cx="240" cy="${by-12}" rx="55" ry="14"/><circle cx="250" cy="${by-26}" r="20"/></g>
+ <text x="316" y="${Math.min(by+18,145)}" text-anchor="end" class="b tm h">${base>6000?'above 6,000':'about '+fmt(Math.round(base/100)*100)} ft AGL</text>`;
+ $('cbV').innerHTML=`<div class="read"><div><span>Spread</span><b>${sp} °C</b></div><div><span>Cloud base</span><b>${fmt(Math.round(base/100)*100)} ft</b></div><div><span>Relative humidity</span><b>${Math.round(RH)}%</b></div></div>
+ ${sp<=2?'<div class="verdict warn">Spread 2 °C or less<span>Fog, mist or very low clouds are likely, especially as the air cools after sunset.</span></div>':''}
+ <div class="verdict ${rc}">Carburetor ice<span>${risk}</span></div>`;}
+['cbT','cbD'].forEach(i=>$(i).addEventListener('input',cb));cb();
+
+/* ---------- altimeter ---------- */
+function al(){const K=+$('alK').value,L=+$('alL').value,I=+$('alI').value;
+ $('alKO').textContent=K.toFixed(2);$('alLO').textContent=L.toFixed(2);$('alIO').textContent=fmt(I)+' ft';
+ const tru=I-(K-L)*1000,diff=tru-I,y=a=>220-a/6000*200;
+ $('alS').innerHTML=`<path d="M0,220 L120,215 L200,200 L260,${y(1800)} L300,${y(2100)} L340,${y(1900)} L420,205 L420,240 L0,240Z" class="gr"/>
+ <text x="300" y="${y(2100)+20}" text-anchor="middle" class="m h" style="font-size:13px">ridge 2,100 ft</text>
+ <path d="M0,${y(I)} L420,${y(I)}" class="lm dash"/><text x="6" y="${y(I)-6}" class="m h" style="font-size:13px">where you think you are: ${fmt(I)} ft</text>
+ <path d="M30,${y(I)} C150,${y(I)} 220,${y(tru)} 400,${y(tru)}" class="lg"/>
+ <use href="#side" x="378" y="${y(tru)-11}" width="44" height="22" class="${tru<2400?'pb':'pm'}"/>
+ <text x="410" y="${y(tru)+(diff<0?26:-14)}" text-anchor="end" class="b tm h">really ${fmt(tru)} ft MSL</text>`;
+ $('alV').innerHTML=Math.abs(diff)<5?'<div class="verdict ok">Setting matches local pressure<span>Indicated and true altitude agree.</span></div>':
+ `<div class="verdict ${diff<0?'bad':'ok'}">${diff<0?'You are '+fmt(-diff)+' ft lower than the altimeter shows':'You are '+fmt(diff)+' ft higher than the altimeter shows'}<span>${diff<0?'Your window holds higher pressure than the air around you: you flew from high to low. ':'You flew from low pressure toward high. '}${tru<2400?'That ridge is now too close.':''} Reset to the local setting from ATIS, AWOS or ATC whenever you get one.</span></div>`;}
+['alK','alL','alI'].forEach(i=>$(i).addEventListener('input',al));al();
+
+/* ---------- thunderstorm ---------- */
+const TS=[['Cumulus stage','Warm, moist air rises in strong updrafts and the cloud builds quickly. No rain reaches the ground yet. Updrafts can be so strong that you can\'t outclimb them.',0],
+['Mature stage','Rain starts falling from the base, which marks the start of this stage. Updrafts and downdrafts sit side by side, giving the worst turbulence, hail, lightning and wind shear. Gust fronts can reach miles ahead of the storm.',1],
+['Dissipating stage','Downdrafts take over and the storm rains itself out. The anvil top spreads and the cell weakens, but strong downdrafts and outflow winds remain.',2]];
+seg('tsP',v=>ts(+v));
+function ts(i){const s=TS[i],up=i<2,dn=i>0;
+ const cloud=i===0?'M90,190 Q80,120 120,100 Q130,60 170,70 Q210,60 220,110 Q250,130 240,190Z':i===1?'M70,190 Q60,120 100,100 Q110,50 150,40 L150,30 Q80,22 60,26 L270,26 Q240,22 170,30 L170,40 Q220,50 230,100 Q260,120 250,190Z':'M90,190 Q100,140 130,120 Q140,70 160,50 L60,30 L290,30 L180,50 Q200,80 210,120 Q235,140 230,190Z';
+ $('tsS').innerHTML=`<rect x="0" y="210" width="320" height="30" class="gr"/><path d="${cloud}" class="cl"/>
+ ${up?'<path d="M130,200 L130,90" class="ls" marker-end="url(#as)"/><path d="M160,200 L160,70" class="ls" marker-end="url(#as)"/>':''}
+ ${dn?`<path d="M${i===1?200:150},90 L${i===1?200:150},205" class="lb" marker-end="url(#ab)"/><path d="M${i===1?220:180},110 L${i===1?220:180},205" class="lb" marker-end="url(#ab)"/>${[0,1,2,3,4,5].map(k=>`<path d="M${(i===1?188:120)+k*9},195 l-3,12" class="lm"/>`).join('')}`:''}
+ ${dn?`<path d="M${i===1?225:185},205 L${i===1?300:280},205" class="lb" marker-end="url(#ab)"/><text x="${i===1?300:280}" y="200" text-anchor="end" class="tb h" style="font-size:13px">gust front</text>`:''}
+ <text x="8" y="20" class="b h">${s[0]}</text><text x="8" y="40" class="m h" style="font-size:13px">${up&&dn?'blue up, red down':up?'blue: updrafts':'red: downdrafts'}</text>`;
+ $('tsV').innerHTML=`<h3>${s[0]}</h3><p>${s[1]}</p><p class="note">Stay at least 20 NM from any severe thunderstorm, and never fly under one or between two close cells.</p>`;}
+ts(0);
+
+/* ---------- quiz ---------- */
+makeQuiz($('qz'),[
+{q:'A METAR shows <b>BKN008 OVC020</b>. What is the ceiling?',o:['800 ft MSL','800 ft AGL','2,000 ft AGL','8,000 ft AGL'],a:1,w:'The ceiling is the lowest broken or overcast layer. Cloud heights in a METAR are in hundreds of feet above ground level.'},
+{q:'In a METAR, <b>+TSRA</b> means:',o:['Thunderstorm in the vicinity with rain','Thunderstorm with heavy rain','Light rain, thunderstorm ended','Towering cumulus and rain'],a:1,w:'The + means heavy, TS is thunderstorm, RA is rain. A minus would mean light, and VC means in the vicinity.'},
+{q:'<b>VV002</b> in a METAR means:',o:['Visibility 2 SM','Variable winds at 2 knots','Sky obscured, vertical visibility 200 ft','Vertical speed 200 fpm'],a:2,w:'VV is vertical visibility into an obscuration like fog. It counts as the ceiling, here 200 ft.'},
+{q:'In <b>27015G27KT</b>, the wind is:',o:['From 270° at 15 knots, gusting to 27 knots','From 270° magnetic at 15 knots','From 150° at 27 knots','Toward 270° at 15 knots'],a:0,w:'METAR winds are the direction they come from, in degrees true, then speed, then gusts after the G.'},
+{q:'Which combination gives the highest density altitude?',o:['Low elevation, high pressure, low temperature','High elevation, low pressure, high temperature, high humidity','High elevation, high pressure, low humidity','Low temperature, low humidity'],a:1,w:'Anything that makes the air thinner raises density altitude: height, heat, low pressure and humidity.'},
+{q:'What is the effect of high density altitude on airplane performance?',o:['Shorter takeoff roll','Longer takeoff roll and slower climb','Better climb rate','Lower true airspeed on approach'],a:1,w:'Thin air means less lift, less propeller thrust and less engine power, so takeoffs get longer and climbs get slower.'},
+{q:'The temperature is 85 °F and the dew point is 63 °F. About where are the bases of cumulus clouds?',o:['3,000 ft AGL','5,000 ft AGL','6,500 ft AGL','8,000 ft AGL'],a:1,w:'Spread 22 °F ÷ 4.4 °F per 1,000 ft = about 5,000 ft AGL.'},
+{q:'What marks the start of the mature stage of a thunderstorm?',o:['The appearance of an anvil top','Precipitation beginning to fall from the cloud base','Strong updrafts only','Lightning in the cloud'],a:1,w:'Rain reaching the base starts the mature stage, with updrafts and downdrafts side by side.'},
+{q:'The dissipating stage of a thunderstorm is mostly:',o:['Updrafts','Downdrafts','Rapid growth','Equal updrafts and downdrafts'],a:1,w:'Cumulus is updrafts, mature is both, dissipating is downdrafts.'},
+{q:'What are the conditions needed to form a thunderstorm?',o:['High humidity, lifting force and unstable conditions','High humidity, high temperature and cumulus clouds','A cold front and low pressure','Stable air and a strong wind'],a:0,w:'Moisture, instability and a lifting force. All three must be there.'},
+{q:'Stable air is usually marked by:',o:['Cumuliform clouds and showery rain','Stratiform clouds and continuous precipitation','Good visibility and turbulence','Thunderstorms'],a:1,w:'Stable air spreads out in layers: stratus, smooth air, poor visibility, steady rain.'},
+{q:'Radiation fog is most likely to form:',o:['On clear, calm nights with humid air','When moist air blows over cold water','Along a warm front','On windy, cloudy nights'],a:0,w:'The ground radiates heat away on a clear night and cools the air above it to its dew point. Wind mixes it away, so calm nights are best.'},
+{q:'You fly from an area of high pressure into low pressure without resetting the altimeter. The altimeter will read:',o:['Lower than your actual altitude','Higher than your actual altitude','Your actual altitude','Zero'],a:1,w:'High to low, look out below. You are lower than the altimeter says.'},
+{q:'Carburetor ice is most likely when:',o:['Temperatures are between 20 °F and 70 °F and humidity is high','The air is below 0 °F and dry','The temperature is over 100 °F','Only in visible moisture below freezing'],a:0,w:'Fuel evaporation and the venturi can drop the carburetor temperature by up to about 70 °F, so ice forms on warm, humid days too.'},
+{q:'Structural icing on the airframe requires:',o:['Visible moisture and the airframe at or below freezing','Temperatures below −20 °C','Cumulus clouds','Clear air and freezing temperatures'],a:0,w:'Both are needed: water to freeze, and a cold enough surface to freeze it on.'}
+]);
+
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>

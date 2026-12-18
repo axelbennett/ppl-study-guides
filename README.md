@@ -14,6 +14,10 @@ Open `index.html` in a browser, or browse the guides below. Each guide is a self
 | Aerodynamics | [guides/aerodynamics](guides/aerodynamics/) |
 | Missed quiz questions, explained | [guides/missed-quiz-1](guides/missed-quiz-1/) |
 | Missed quiz questions, set 2 | [guides/missed-quiz-2](guides/missed-quiz-2/) |
+| Airspace and VFR minimums | [guides/airspace](guides/airspace/) |
+| Weather for pilots | [guides/weather](guides/weather/) |
+| Weight, balance and trip planning | [guides/weight-and-planning](guides/weight-and-planning/) |
+| Instruments, rules and your body | [guides/instruments-and-rules](guides/instruments-and-rules/) |
 
 ## Viewing as a website
 

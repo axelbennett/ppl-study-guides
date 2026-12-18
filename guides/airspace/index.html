@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Airspace and VFR minimums</title>
+<meta name="claude:search" content="An interactive private pilot lesson on US airspace. Tap classes A through G on a cross-section to see entry, equipment and weather rules, move an airplane around a cloud to test VFR cloud clearance, name sectional chart symbols, decode tower light gun signals, then take a scored written-test style quiz. Dark glass-cockpit style like a flight display.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#e9f1f9,#07131e);--panel:light-dark(#ffffff,#0e2030);--panel2:light-dark(#f3f7fc,#132a3e);
+--ink:light-dark(#0a1a29,#e5effa);--mute:light-dark(#4b6074,#90a8bf);--line:light-dark(#c9d8e7,#1f3a52);
+--sky:light-dark(#0a64bd,#55b4ff);--skyf:light-dark(#d7e9fb,#103552);--mag:light-dark(#c3127f,#ff4fb6);--magf:light-dark(#fbe1f0,#3a1030);
+--ok:light-dark(#137a3c,#4fdc8c);--okf:light-dark(#dff3e6,#0f3322);--bad:light-dark(#b3261e,#ff6b62);--badf:light-dark(#fbe3e1,#3a1513);
+--warn:light-dark(#9a6200,#ffc14d);--warnf:light-dark(#fdf0d6,#33270d);--rw:light-dark(#59656f,#3d4a57);--grass:light-dark(#d4e6c8,#14301f);
+--cloud:light-dark(#ffffff,#3a5068)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,h4{font-family:"Chakra Petch",Inter,sans-serif;line-height:1.08;margin:0}
+h1{font-size:clamp(34px,6vw,50px);font-weight:700}
+h2{font-size:clamp(26px,4vw,36px);font-weight:700}
+h3{font-size:20px;font-weight:600;line-height:1.25}
+p{margin:.55em 0}
+a{color:var(--sky)}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--mag);outline-offset:2px}
+.wrap{max-width:980px;margin:0 auto;padding:0 16px}
+html{scroll-padding-top:72px}
+.top{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-block:8px}
+.top a{flex:none;text-decoration:none;color:var(--mute);padding:10px 12px;border-radius:8px;font-size:15px;font-weight:500;min-height:44px;display:flex;align-items:center;background:var(--panel2)}
+.top a.qz{background:var(--mag);color:#fff}
+.hero{background:linear-gradient(180deg,var(--skyf),var(--bg))}
+.hero .wrap{padding-block:30px 10px}
+.lead{font-size:18px;color:var(--mute);max-width:44em}
+section{padding:26px 0 6px}
+section>.wrap>h2{margin-bottom:6px}
+.sub{color:var(--mute);margin-top:0;max-width:46em}
+.lab{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;margin:16px 0;box-shadow:0 20px 50px -34px color-mix(in srgb,var(--sky) 60%,transparent)}
+.lab>h3{margin-bottom:4px}
+.split{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;align-items:start}
+.fig{background:var(--panel2);border-radius:12px;padding:10px;margin:10px 0}
+.fig svg{display:block;width:100%;height:auto}
+.ctl{display:grid;gap:12px;margin:10px 0}
+.ctl label{display:grid;gap:4px;font-size:15px;color:var(--mute)}
+.ctl label b{color:var(--ink);font-family:"Chakra Petch";font-size:17px}
+.ctl .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr));gap:10px}
+input[type=range]{width:100%;accent-color:var(--mag);min-height:32px}
+input[type=number],input[type=text],input[type=date],select{font-size:16px;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);min-height:44px;width:100%}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{border:1px solid var(--line);background:var(--panel2);border-radius:10px;padding:9px 12px;min-height:44px;font-size:15px;font-weight:500}
+.seg button[aria-pressed=true]{background:var(--sky);border-color:var(--sky);color:light-dark(#fff,#04121d)}
+.btn{border:1px solid var(--mag);background:var(--mag);color:#fff;padding:11px 18px;border-radius:10px;font-weight:600;min-height:44px}
+.btn.ghost{background:transparent;color:var(--mag)}
+.read{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,120px),1fr));gap:8px;margin:10px 0}
+.read div{background:var(--panel2);border-radius:10px;padding:8px 10px}
+.read span{display:block;font-size:13px;color:var(--mute)}
+.read b{font:600 22px "Chakra Petch",sans-serif}
+.verdict{border-radius:12px;padding:10px 14px;font-weight:600;margin:10px 0;border:1px solid}
+.verdict.ok{background:var(--okf);border-color:var(--ok);color:var(--ok)}
+.verdict.bad{background:var(--badf);border-color:var(--bad);color:var(--bad)}
+.verdict.warn{background:var(--warnf);border-color:var(--warn);color:var(--warn)}
+.verdict span{display:block;font-weight:400;color:var(--ink);font-size:15px}
+.rule{border-left:4px solid var(--sky);padding:6px 12px;background:var(--skyf);border-radius:0 10px 10px 0;font-weight:600;margin:12px 0}
+.hook{border:1px solid var(--warn);background:var(--warnf);border-radius:12px;padding:10px 14px;margin:12px 0}
+.hook h4{margin:0 0 2px;font:600 17px "Chakra Petch",sans-serif;color:var(--warn)}
+.hook p{margin:.3em 0}
+.note{font-size:14px;color:var(--mute)}
+.facts{margin:8px 0;padding:0;list-style:none;display:grid;gap:6px}
+.facts li{display:grid;grid-template-columns:9em minmax(0,1fr);gap:10px;border-bottom:1px solid var(--line);padding:6px 0;font-size:15px}
+.facts li>span:first-child{color:var(--mute)}
+@media(max-width:480px){.facts li{grid-template-columns:1fr;gap:0}}
+.bars{display:grid;gap:6px;margin:10px 0}
+.bar{display:grid;grid-template-columns:7.5em minmax(0,1fr) 5.5em;gap:8px;align-items:center;font-size:14px}
+.bar i{display:block;height:16px;border-radius:4px;background:var(--sky);transition:width .3s}
+.bar.hot i{background:var(--mag)}
+.bar b{font-family:"Chakra Petch";text-align:end}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px;margin:10px 0}
+.steps>div{background:var(--panel2);border-radius:12px;padding:10px 12px}
+.steps h4{font-size:17px;margin-bottom:4px}
+.flash{display:grid;gap:10px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px 16px;margin:16px 0}
+.qn{font-size:14px;color:var(--mute);font-weight:500}
+.card h3{margin:4px 0 12px}
+.opts{display:grid;gap:8px;margin:0 0 10px;padding:0;list-style:none}
+.opt{width:100%;text-align:start;border:1px solid var(--line);background:var(--panel2);border-radius:10px;padding:11px 12px;min-height:44px;font-size:16px;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}
+.opt span{flex:1 1 14em}
+.opt em{display:none;font-style:normal;font-size:13px;font-weight:600;padding:2px 8px;border-radius:20px;flex:none}
+.done .opt,.reveal .opt{cursor:default}
+.done .opt[data-ok],.reveal .opt[data-ok]{border-color:var(--ok);background:var(--okf)}
+.done .opt[data-ok] em,.reveal .opt[data-ok] em{display:inline;background:var(--ok);color:light-dark(#fff,#04121d)}
+.done .opt.pick:not([data-ok]){border-color:var(--bad);background:var(--badf)}
+.done .opt.pick:not([data-ok]) em{display:inline;background:var(--bad);color:light-dark(#fff,#04121d)}
+.exp{display:none;border-top:1px solid var(--line);padding-top:8px}
+.done .exp,.reveal .exp{display:block}
+.card:not(.done) .opts::after{content:"Tap your answer to check it";font-size:14px;color:var(--mute)}
+.reveal .card:not(.done) .opts::after{content:none}
+#score{font:600 20px "Chakra Petch",sans-serif;color:var(--mag);margin:.4em 0}
+.qbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+footer{padding:20px 0 40px;color:var(--mute);font-size:14px}
+svg text{font:14px Inter,sans-serif;fill:var(--ink)}
+svg .h{paint-order:stroke;stroke:var(--panel2);stroke-width:5px;stroke-linejoin:round}
+svg .m{fill:var(--mute)} svg .b{font-weight:600} svg .tm{fill:var(--mag)} svg .ts{fill:var(--sky)} svg .tb{fill:var(--bad)} svg .to{fill:var(--ok)} svg .tw{fill:var(--warn)}
+svg .ln{stroke:var(--ink);fill:none;stroke-width:2}
+svg .lm{stroke:var(--mute);fill:none;stroke-width:1.5}
+svg .ls{stroke:var(--sky);fill:none;stroke-width:2.5}
+svg .lg{stroke:var(--mag);fill:none;stroke-width:3}
+svg .lb{stroke:var(--bad);fill:none;stroke-width:2.5}
+svg .dash{stroke-dasharray:6 5}
+svg .rw{fill:var(--rw)} svg .gr{fill:var(--grass)} svg .pl{fill:var(--ink)} svg .pm{fill:var(--mag)} svg .pb{fill:var(--bad)} svg .cl{fill:var(--cloud);stroke:var(--mute);stroke-width:1.2}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<marker id="as" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" style="fill:var(--sky)"/></marker>
+<marker id="am" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" style="fill:var(--mag)"/></marker>
+<marker id="ab" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" style="fill:var(--bad)"/></marker>
+<marker id="ak" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" style="fill:var(--ink)"/></marker>
+<symbol id="side" viewBox="-20 -10 40 20"><path d="M-18,-1 L9,-3 Q18,-2 18,0.5 L9,2.5 L-18,1.2Z M-18,-1 L-16.5,-8.5 L-13,-8.5 L-10,-2Z M-4,-0.5 L7,-0.8 L6,1.6 L-4,1.2Z"/></symbol>
+<symbol id="top" viewBox="-20 -20 40 40"><path d="M0,-18 Q2,-17 2,-12 L2,-6 L18,-4 L18,0 L2,1 L1,11 L7,13 L7,16 L0,15 L-7,16 L-7,13 L-1,11 L-2,1 L-18,0 L-18,-4 L-2,-6 L-2,-12 Q-2,-17 0,-18Z"/></symbol>
+</defs></svg>
+<nav class="top" aria-label="Sections"><div class="wrap">
+<a href="#explore">Airspace explorer</a><a href="#clouds">Cloud clearance</a><a href="#chart">Sectional symbols</a><a href="#light">Light gun</a><a href="#local">Around Mims</a><a class="qz" href="#quiz">Quiz me first</a>
+</div></nav>
+<header class="hero"><div class="wrap">
+<h1>Airspace and VFR minimums</h1>
+<p class="lead">Tap any block of airspace to see what it takes to get in, what you need on board, and how far you stay from clouds. Then test the cloud-clearance numbers with an airplane you move yourself.</p>
+<div class="lab" id="explore">
+<div class="fig" style="margin-top:0"><svg id="as" style="max-width:860px;margin:0 auto" viewBox="0 0 800 350" role="img" aria-label="Cross-section of US airspace classes from the ground to above 18,000 feet. Tap a class to see its rules.">
+<g id="asz"></g>
+</svg></div>
+<div id="asd" aria-live="polite"></div>
+</div>
+</div></header>
+<main>
+<section id="clouds"><div class="wrap">
+<h2>Cloud clearance checker</h2>
+<p class="sub">Pick the airspace, then move the airplane. The dashed box is the space you must stay outside of. The page tells you if the flight is legal and why.</p>
+<div class="lab">
+<div class="split">
+<div>
+<div class="fig" style="margin-top:0"><svg id="cc" viewBox="0 0 420 300" role="img" aria-label="Airplane position relative to a cloud and its required clearance box"></svg></div>
+<div id="ccv" aria-live="polite"></div>
+</div>
+<div class="ctl">
+<label>Airspace<select id="ccA"><option value="B">Class B</option><option value="C">Class C</option><option value="D">Class D</option><option value="E" selected>Class E</option><option value="G">Class G</option></select></label>
+<div class="seg" id="ccDN" role="group" aria-label="Day or night"><button type="button" data-v="day" aria-pressed="true">Day</button><button type="button" data-v="night" aria-pressed="false">Night</button></div>
+<label>Altitude <b id="ccAltO"></b><input id="ccAlt" type="range" min="500" max="14500" step="500" value="3500"></label>
+<p class="note" style="margin:-6px 0 0">Field elevation is near sea level here, so AGL and MSL are about the same.</p>
+<label>Flight visibility <b id="ccVisO"></b><input id="ccVis" type="range" min="0.5" max="10" step="0.5" value="5"></label>
+<label>Airplane above or below the cloud <b id="ccVO"></b><input id="ccV" type="range" min="-1500" max="1500" step="100" value="-600"></label>
+<label>Sideways distance from the cloud <b id="ccHO"></b><input id="ccH" type="range" min="0" max="6000" step="250" value="1000"></label>
+</div>
+</div>
+<div class="hook"><h4>Memory hook: "3-152"</h4><p>Most airspace you will fly in below 10,000 feet is 3 miles visibility, 1,000 above, 500 below, 2,000 horizontal. Class B is the odd one: 3 miles and simply clear of clouds. Class G close to the ground in daytime is 1 mile and clear of clouds.</p></div>
+</div>
+</div></section>
+
+<section id="chart"><div class="wrap">
+<h2>Sectional symbol trainer</h2>
+<p class="sub">Each card shows a symbol the way it looks on the sectional. Name it, then read why.</p>
+<div class="lab">
+<div class="split">
+<div class="fig" style="margin-top:0"><svg id="sym" viewBox="0 0 300 200" role="img" aria-label="Sectional chart symbol"></svg></div>
+<div>
+<p class="qn" id="symN"></p>
+<ul class="opts" id="symO"></ul>
+<p id="symW" aria-live="polite"></p>
+<div class="qbar"><button class="btn" id="symNext" type="button">Next symbol</button><span class="note" id="symS"></span></div>
+</div>
+</div>
+</div>
+</div></section>
+
+<section id="light"><div class="wrap">
+<h2>Light gun signals</h2>
+<p class="sub">If your radio dies at a towered airport, the tower aims a light at you. The same color can mean different things in the air and on the ground.</p>
+<div class="lab">
+<div class="split">
+<div>
+<div class="fig" style="margin-top:0"><svg viewBox="0 0 300 200" role="img" aria-label="Control tower aiming a light gun"><rect x="0" y="170" width="300" height="30" class="gr"/><path d="M60,170 L70,80 L110,80 L120,170Z" style="fill:var(--rw)"/><path d="M52,80 L128,80 L120,50 L60,50Z" style="fill:var(--panel)" stroke="var(--mute)"/><path d="M58,48 L122,48 L118,40 L62,40Z" style="fill:var(--rw)"/><circle id="lgDot" cx="96" cy="65" r="9" fill="#2ecc71"/><path id="lgBeam" d="M100,62 L300,20 L300,110Z" fill="#2ecc71" opacity=".22"/><use href="#side" x="220" y="48" width="60" height="30" class="pl"/></svg></div>
+<div class="seg" id="lgW" role="group" aria-label="Where you are"><button type="button" data-v="air" aria-pressed="true">In the air</button><button type="button" data-v="gnd" aria-pressed="false">On the ground</button></div>
+</div>
+<div>
+<div class="seg" id="lgS" role="group" aria-label="Signal" style="margin-bottom:10px"></div>
+<div id="lgOut" aria-live="polite"></div>
+</div>
+</div>
+<div class="hook"><h4>Memory hook</h4><p>Steady green is the strongest "go": cleared to land or cleared for takeoff. Flashing green is "come on in" (return for landing) or "get moving" (taxi). Red means stop or don't land. Flashing white only happens on the ground: go back to where you started.</p></div>
+</div>
+</div></section>
+
+<section id="local"><div class="wrap">
+<h2>Around Mims</h2>
+<p class="sub">A quick look at the airspace you'll see on the sectional near home. Always check the current chart and NOTAMs before you fly, because things here change with launches.</p>
+<div class="steps">
+<div><h4>Space Coast Regional (TIX)</h4><p>Towered field in Titusville, Class D when the tower is open. Call the tower and hear your call sign back before you enter.</p></div>
+<div><h4>Orlando Class B</h4><p>To the west. You need a clearance ("cleared into the Class Bravo") and, as a student, a specific endorsement from your instructor for it.</p></div>
+<div><h4>Melbourne and Daytona Class C</h4><p>Melbourne (MLB) to the south and Daytona Beach (DAB) to the north. Two-way radio contact with approach before you enter.</p></div>
+<div><h4>The Cape</h4><p>Restricted areas sit over Kennedy Space Center and Cape Canaveral, and launches bring temporary flight restrictions. Check NOTAMs and TFRs every flight.</p></div>
+</div>
+</div></section>
+
+<section id="quiz"><div class="wrap">
+<h2>Check yourself</h2>
+<p class="sub">Written-test style questions on everything above. Tap an answer to check it.</p>
+<div class="qbar"><button class="btn ghost" id="qshow" type="button" aria-pressed="false">Show all answers</button><button class="btn ghost" id="qreset" type="button">Start over</button></div>
+<p id="score" aria-live="polite"></p>
+<div id="qz"></div>
+</div></section>
+</main>
+<footer><div class="wrap">A study aid built from 14 CFR 91.155, 91.117, AIM chapter 3 and the Pilot's Handbook of Aeronautical Knowledge. Your instructor, the current regulations and the current sectional chart have the final word.</div></footer>
+<style>
+#as .z{cursor:pointer;stroke-width:1.5;transition:opacity .2s}
+#as .z:hover{opacity:.85}
+#as .z.on{stroke-width:3.5}
+.zA{fill:var(--rw);fill-opacity:.35;stroke:var(--rw)}
+.zB{fill:var(--sky);fill-opacity:.28;stroke:var(--sky)}
+.zC{fill:var(--mag);fill-opacity:.22;stroke:var(--mag)}
+.zD{fill:var(--sky);fill-opacity:.14;stroke:var(--sky);stroke-dasharray:7 5}
+.zE{fill:var(--panel2);stroke:var(--line)}
+.zG{fill:var(--warn);fill-opacity:.2;stroke:var(--warn)}
+#as text{pointer-events:none}
+@keyframes fl{0%,49%{opacity:1}50%,100%{opacity:.1}}
+@keyframes rg{0%,49%{fill:#e5484d}50%,100%{fill:#2ecc71}}
+.fl{animation:fl .8s infinite}.rg{animation:rg 1.2s infinite}
+</style>
+<script>
+window.makeQuiz=function(el,qs,key){
+  const esc=s=>s;
+  el.innerHTML=qs.map((q,i)=>`<article class="card" id="q${i+1}"><div class="qn">Question ${i+1} of ${qs.length}</div><h3>${q.q}</h3><ul class="opts">${q.o.map((o,j)=>`<li><button class="opt" type="button"${j===q.a?' data-ok':''}><span>${o}</span><em>${j===q.a?'Correct':'Your pick'}</em></button></li>`).join('')}</ul><div class="exp"><p>${q.w}</p></div></article>`).join('');
+  const score=document.getElementById('score'),cards=[...el.querySelectorAll('.card')];
+  const tally=()=>{const d=cards.filter(c=>c.classList.contains('done')),r=d.filter(c=>c.querySelector('.pick[data-ok]')).length;
+    score.textContent=d.length?`${r} of ${d.length} right`+(d.length===cards.length?` · ${Math.round(100*r/cards.length)}% (the FAA knowledge test passes at 70%)`:''):'';};
+  el.addEventListener('click',e=>{const o=e.target.closest('.opt');if(!o||el.classList.contains('reveal'))return;const c=o.closest('.card');if(c.classList.contains('done'))return;o.classList.add('pick');c.classList.add('done');tally();});
+  const show=document.getElementById('qshow'),reset=document.getElementById('qreset');
+  show.addEventListener('click',()=>{const on=!el.classList.contains('reveal');el.classList.toggle('reveal',on);show.setAttribute('aria-pressed',on);show.textContent=on?'Hide answers, quiz me':'Show all answers';});
+  reset.addEventListener('click',()=>{cards.forEach(c=>{c.classList.remove('done');c.querySelectorAll('.pick').forEach(p=>p.classList.remove('pick'))});el.classList.remove('reveal');show.setAttribute('aria-pressed','false');show.textContent='Show all answers';tally();});
+};
+window.seg=function(id,cb){const el=document.getElementById(id);el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;el.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));cb(b.dataset.v);});return()=>el.querySelector('[aria-pressed=true]')?.dataset.v;};
+</script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const fmt=n=>n.toLocaleString('en-US');
+/* ---------- explorer ---------- */
+const Y=a=>a<=10000?330-a*0.022:110-(a-10000)*0.00875;
+const Z={
+A:{n:'Class A',pts:`0,10 800,10 800,${Y(18000)} 0,${Y(18000)}`,lx:400,ly:30,
+ f:[['Where','18,000 ft MSL up to FL600, over the whole country.'],['To enter','IFR flight plan and clearance. No VFR flight at all.'],['Equipment','IFR-equipped airplane, Mode C transponder, ADS-B Out. Altimeter set to 29.92.'],['VFR weather','None. VFR flight is not allowed here.']]},
+E:{n:'Class E',pts:`0,${Y(18000)} 800,${Y(18000)} 800,330 0,330`,lx:560,ly:160,
+ f:[['Where','Controlled airspace that isn\'t A, B, C or D. Usually starts at 1,200 ft AGL, at 700 ft AGL near many airports (magenta shading), or at the surface (dashed magenta line). Goes up to, but not including, 18,000 MSL.'],['To enter','Nothing for VFR. No call needed.'],['Equipment','No special equipment. ADS-B Out above 10,000 MSL (except within 2,500 ft of the ground).'],['VFR weather','Below 10,000 MSL: 3 SM, 500 below, 1,000 above, 2,000 horizontal. At or above 10,000 MSL: 5 SM, 1,000 below, 1,000 above, 1 SM horizontal.'],['Also','In a Class E surface area you need a 1,000 ft ceiling and 3 SM to take off, land or enter the pattern, unless you get special VFR.']]},
+G:{n:'Class G',pts:`0,${Y(1200)} 690,${Y(1200)} 690,${Y(700)} 800,${Y(700)} 800,330 0,330`,lx:300,ly:322,
+ f:[['Where','Uncontrolled airspace, mostly from the ground up to where Class E starts (700 or 1,200 ft AGL).'],['To enter','Nothing. No ATC service.'],['Equipment','None required by the airspace.'],['VFR weather','At or below 1,200 AGL: day 1 SM and clear of clouds; night 3 SM, 500 below, 1,000 above, 2,000 horizontal. Above 1,200 AGL and below 10,000 MSL: day 1 SM, night 3 SM, both with 500/1,000/2,000.'],['Also','Night exception: in a traffic pattern within half a mile of the runway, 1 SM and clear of clouds is allowed.']]},
+B:{n:'Class B',pts:'30,110 290,110 290,198 250,198 250,264 210,264 210,330 110,330 110,264 70,264 70,198 30,198',lx:160,ly:160,
+ f:[['Where','Around the busiest airports, like Orlando International. Surface to 10,000 MSL, stacked like an upside-down wedding cake.'],['To enter','An ATC clearance. You must hear "cleared into the Class Bravo airspace".'],['Equipment','Two-way radio, Mode C transponder and ADS-B Out. Mode C and ADS-B are also needed within 30 NM of the primary airport (the Mode C veil).'],['VFR weather','3 SM and clear of clouds.'],['Also','Student pilots need an instructor endorsement for the specific Class B. Speed limit 200 kt under a shelf or in a VFR corridor.']]},
+C:{n:'Class C',pts:`350,${Y(4000)} 520,${Y(4000)} 520,${Y(1200)} 470,${Y(1200)} 470,330 400,330 400,${Y(1200)} 350,${Y(1200)}`,lx:435,ly:268,
+ f:[['Where','Busy towered airports with radar approach control, like Melbourne and Daytona Beach. Usually a 5 NM core from the surface to 4,000 ft AGL and a 10 NM shelf from 1,200 to 4,000 ft AGL.'],['To enter','Two-way radio communication established. If ATC answers with your call sign, even "N123AB, standby", you may enter. "Aircraft calling, standby" means stay out.'],['Equipment','Two-way radio, Mode C transponder and ADS-B Out (also above the Class C up to 10,000 MSL).'],['VFR weather','3 SM, 500 below, 1,000 above, 2,000 horizontal.'],['Also','Speed limit 200 kt at or below 2,500 ft AGL within 4 NM of the primary airport.']]},
+D:{n:'Class D',pts:`575,${Y(2500)} 645,${Y(2500)} 645,330 575,330`,lx:610,ly:300,
+ f:[['Where','Towered airports without radar approach control, like Space Coast Regional. Usually the surface to 2,500 ft AGL, about 4 NM around the field. Dashed blue line on the chart.'],['To enter','Two-way radio communication established, the same rule as Class C.'],['Equipment','Two-way radio.'],['VFR weather','3 SM, 500 below, 1,000 above, 2,000 horizontal. A 1,000 ft ceiling to operate in the surface area.'],['Also','Speed limit 200 kt at or below 2,500 ft AGL within 4 NM. When the tower closes it usually becomes Class E or G: check the Chart Supplement.']]}
+};
+const g=$('asz');
+g.innerHTML=['E','G','B','C','D','A'].map(k=>`<polygon class="z z${k}" data-k="${k}" points="${Z[k].pts}" tabindex="0" role="button" aria-label="${Z[k].n}"/>`).join('')+
+`<path d="M0,${Y(10000)} L800,${Y(10000)}" class="lm dash"/>`+
+[[160,'towered'],[435,'towered'],[610,'towered'],[745,'no tower']].map(([x])=>`<rect x="${x-18}" y="326" width="36" height="5" class="rw"/>`).join('')+
+Object.entries(Z).map(([k,z])=>`<text x="${z.lx}" y="${z.ly}" text-anchor="middle" class="b h" style="font-size:${k==='G'?13:16}px">${z.n}</text>`).join('')+
+`<text x="796" y="${Y(18000)+16}" text-anchor="end" class="m h" style="font-size:13px">18,000 MSL</text><text x="796" y="${Y(10000)-6}" text-anchor="end" class="m h" style="font-size:13px">10,000 MSL</text><text x="222" y="${Y(1200)-6}" class="m h" style="font-size:13px">1,200 AGL</text><text x="796" y="${Y(700)-6}" text-anchor="end" class="m h" style="font-size:13px">700 AGL</text><text x="745" y="345" text-anchor="middle" class="m" style="font-size:12px">no tower</text><text x="160" y="345" text-anchor="middle" class="m" style="font-size:12px">major airport</text>`;
+const pick=k=>{g.querySelectorAll('.z').forEach(p=>p.classList.toggle('on',p.dataset.k===k));const z=Z[k];
+ $('asd').innerHTML=`<h3>${z.n}</h3><ul class="facts">${z.f.map(([a,b])=>`<li><span>${a}</span><span>${b}</span></li>`).join('')}</ul>`;};
+g.addEventListener('click',e=>{const p=e.target.closest('.z');if(p)pick(p.dataset.k)});
+g.addEventListener('keydown',e=>{const p=e.target.closest('.z');if(p&&(e.key==='Enter'||e.key===' ')){e.preventDefault();pick(p.dataset.k)}});
+pick('C');
+
+/* ---------- cloud clearance ---------- */
+const getDN=seg('ccDN',()=>cc());
+const tops={B:10000,C:4000,D:2500};
+function mins(c,alt,night){
+ if(c==='B')return{v:3,clr:1};
+ if(c==='C'||c==='D')return{v:3,b:500,a:1000,h:2000};
+ if(c==='E')return alt<10000?{v:3,b:500,a:1000,h:2000}:{v:5,b:1000,a:1000,h:5280};
+ if(alt<=1200)return night?{v:3,b:500,a:1000,h:2000}:{v:1,clr:1};
+ if(alt<10000)return{v:night?3:1,b:500,a:1000,h:2000};
+ return{v:5,b:1000,a:1000,h:5280};
+}
+function cc(){
+ let c=$('ccA').value;const alt=+$('ccAlt').value,vis=+$('ccVis').value,v=+$('ccV').value,h=+$('ccH').value,night=getDN()==='night';
+ $('ccAltO').textContent=fmt(alt)+' ft';$('ccVisO').textContent=vis+' SM';
+ $('ccVO').textContent=v<0?fmt(-v)+' ft below the base':v>0?fmt(v)+' ft above the top':'level with the cloud';
+ $('ccHO').textContent=h>=5280?(h/5280).toFixed(2)+' SM ('+fmt(h)+' ft)':fmt(h)+' ft';
+ let note='';
+ if(tops[c]&&alt>tops[c]){note=`You're above the top of ${c==='B'?'Class B (10,000 MSL)':c==='C'?'Class C (about 4,000 AGL)':'Class D (about 2,500 AGL)'}, so you're in Class E now. `;c='E';}
+ const m=mins(c,alt,night);const why=[];let ok=true;
+ if(vis<m.v){ok=false;why.push(`Visibility ${vis} SM is below the ${m.v} SM you need.`)}
+ const inCloud=v===0&&h===0;
+ if(m.clr){if(inCloud){ok=false;why.push('You are in the cloud. Here you only need to stay clear of clouds, but you still can\'t be in one.')}}
+ else{const side=h>=m.h,under=v<0&&-v>=m.b,over=v>0&&v>=m.a;
+  if(!(side||under||over)){ok=false;
+   if(v<0)why.push(`Only ${fmt(-v)} ft below the cloud and ${fmt(h)} ft to the side. You need ${fmt(m.b)} ft below or ${m.h===5280?'1 SM':fmt(m.h)+' ft'} to the side.`);
+   else if(v>0)why.push(`Only ${fmt(v)} ft above the cloud and ${fmt(h)} ft to the side. You need ${fmt(m.a)} ft above or ${m.h===5280?'1 SM':fmt(m.h)+' ft'} to the side.`);
+   else why.push(`You're level with the cloud, so the only way to be legal is ${m.h===5280?'1 SM':fmt(m.h)+' ft'} to the side.`);}}
+ const req=m.clr?`${m.v} SM, clear of clouds`:`${m.v} SM, ${fmt(m.b)} below, ${fmt(m.a)} above, ${m.h===5280?'1 SM':fmt(m.h)} horizontal`;
+ $('ccv').innerHTML=`<div class="verdict ${ok?'ok':'bad'}">${ok?'Legal VFR':'Not legal VFR'}<span>${note}Class ${c} ${night?'at night':'by day'} at ${fmt(alt)} ft needs ${req}. ${why.join(' ')}</span></div>`;
+ // drawing
+ const sy=0.0667,sx=0.0417,bx0=240,bx1=360,top=110,base=170;
+ let box='';
+ if(!m.clr){const x0=Math.max(4,bx0-m.h*sx),x1=Math.min(416,bx1+m.h*sx),y0=Math.max(4,top-m.a*sy),y1=Math.min(296,base+m.b*sy);
+  box=`<rect x="${x0}" y="${y0}" width="${x1-x0}" height="${y1-y0}" rx="6" style="fill:var(--bad);fill-opacity:.08;stroke:var(--bad);stroke-width:1.5;stroke-dasharray:6 5"/>
+  <text x="${(bx0+bx1)/2}" y="${y0+16}" text-anchor="middle" class="tb h" style="font-size:13px">${fmt(m.a)} ft above</text>
+  <text x="${(bx0+bx1)/2}" y="${y1-6}" text-anchor="middle" class="tb h" style="font-size:13px">${fmt(m.b)} ft below</text>
+  <text x="${x0+6}" y="${(top+base)/2+5}" class="tb h" style="font-size:13px">${m.h===5280?'1 SM':fmt(m.h)+' ft'}</text>`;}
+ const px=262-h*sx,py=v<0?base+(-v)*sy:v>0?top-v*sy:(top+base)/2;
+ $('cc').innerHTML=box+`<g style="fill:var(--cloud);stroke:none"><ellipse cx="300" cy="150" rx="62" ry="22"/><circle cx="270" cy="135" r="24"/><circle cx="305" cy="128" r="28"/><circle cx="336" cy="140" r="20"/></g>
+ <use href="#side" x="${px-22}" y="${py-11}" width="44" height="22" class="${ok?'pm':'pb'}"/>
+ <text x="300" y="155" text-anchor="middle" class="m" style="font-size:13px">cloud</text>`;
+}
+['ccA','ccAlt','ccVis','ccV','ccH'].forEach(i=>$(i).addEventListener('input',cc));cc();
+
+/* ---------- sectional symbols ---------- */
+const SY=[
+{s:`<path d="M10,190 A170,170 0 0 1 290,40" fill="none" stroke="#1f6fd6" stroke-width="6"/><text x="150" y="110" text-anchor="middle" style="fill:#1f6fd6;font:700 22px Inter">100</text><path d="M128,118 L172,118" stroke="#1f6fd6" stroke-width="2"/><text x="150" y="140" text-anchor="middle" style="fill:#1f6fd6;font:700 22px Inter">SFC</text>`,o:['Class B boundary, surface to 10,000 MSL','Class C boundary, surface to 10,000 MSL','Class D boundary, ceiling 10,000 AGL','Military operations area'],a:0,w:'Solid blue lines are Class B. The numbers are in hundreds of feet MSL: top 100 means 10,000 MSL, bottom SFC means the surface.'},
+{s:`<path d="M10,190 A170,170 0 0 1 290,40" fill="none" stroke="#c3127f" stroke-width="6"/><text x="150" y="110" text-anchor="middle" style="fill:#c3127f;font:700 22px Inter">41</text><path d="M128,118 L172,118" stroke="#c3127f" stroke-width="2"/><text x="150" y="140" text-anchor="middle" style="fill:#c3127f;font:700 22px Inter">12</text>`,o:['Class E starting at 1,200 AGL','Class C shelf from 1,200 to 4,100 MSL','Class B shelf from 1,200 to 4,100 MSL','Restricted area from 1,200 to 4,100 MSL'],a:1,w:'Solid magenta lines are Class C. 41 over 12 means the shelf runs from 1,200 ft MSL up to 4,100 ft MSL.'},
+{s:`<circle cx="150" cy="100" r="80" fill="none" stroke="#1f6fd6" stroke-width="3" stroke-dasharray="12 8"/><rect x="120" y="80" width="60" height="38" fill="none" stroke="#1f6fd6" stroke-width="2" stroke-dasharray="5 4"/><text x="150" y="107" text-anchor="middle" style="fill:#1f6fd6;font:700 22px Inter">25</text>`,o:['Class E surface area','Class D, ceiling 2,500 ft MSL','Class C, ceiling 2,500 ft AGL','Alert area'],a:1,w:'A dashed blue line is Class D. The number in the dashed box is its ceiling in hundreds of feet MSL, so 25 means 2,500 MSL.'},
+{s:`<circle cx="150" cy="100" r="80" fill="none" stroke="#c3127f" stroke-width="3" stroke-dasharray="12 8"/><circle cx="150" cy="100" r="6" fill="#c3127f"/>`,o:['Class D','Class C core','Class E starting at the surface','Class G'],a:2,w:'A dashed magenta line means Class E goes all the way to the surface, usually around an airport with an instrument approach but no tower.'},
+{s:`<defs><radialGradient id="vm"><stop offset="72%" stop-color="#c3127f" stop-opacity="0"/><stop offset="100%" stop-color="#c3127f" stop-opacity=".55"/></radialGradient></defs><circle cx="150" cy="100" r="85" fill="url(#vm)"/><circle cx="150" cy="100" r="6" fill="#c3127f"/>`,o:['Class E starts at 700 ft AGL inside the shading','Class E starts at 1,200 ft AGL inside the shading','Class G goes up to 14,500 MSL','A parachute jumping area'],a:0,w:'The fuzzy magenta band (vignette) marks where Class E drops down to 700 ft AGL. Outside it, Class E usually starts at 1,200 ft AGL.'},
+{s:`<path d="M20,60 Q150,20 280,60" fill="none" stroke="#1f6fd6" stroke-width="18" stroke-opacity=".35"/><path d="M20,60 Q150,20 280,60" fill="none" stroke="#1f6fd6" stroke-width="2" transform="translate(0,-8)"/><text x="150" y="130" text-anchor="middle" style="fill:#4b6074;font:500 15px Inter">soft side faces Class G</text>`,o:['Class B shelf','Class E begins at 1,200 ft AGL on the shaded side, and higher beyond','Restricted area','Class E surface extension'],a:1,w:'The fuzzy blue vignette marks a change in the Class E floor. On the shaded side Class E starts at 1,200 ft AGL. Beyond the sharp edge the floor is higher, often 14,500 MSL.'},
+{s:`<circle cx="150" cy="90" r="32" fill="#1f6fd6"/><rect x="146" y="64" width="8" height="52" fill="#fff" transform="rotate(30 150 90)"/><path d="M150,52 L150,48 M150,128 L150,132 M112,90 L108,90 M188,90 L192,90" stroke="#1f6fd6" stroke-width="5"/><text x="150" y="160" text-anchor="middle" style="fill:#1f6fd6;font:600 15px Inter">CT - 118.9 ★ ⓒ</text>`,o:['An airport without a tower','A private airport','An airport with a control tower','A military airport'],a:2,w:'Blue airport symbols mean a control tower. CT gives the tower frequency. The star means a rotating beacon, and the C in a circle marks the CTAF to use when the tower is closed.'},
+{s:`<circle cx="150" cy="90" r="32" fill="#c3127f"/><rect x="146" y="64" width="8" height="52" fill="#fff" transform="rotate(-40 150 90)"/><path d="M150,52 L150,48 M150,128 L150,132 M112,90 L108,90 M188,90 L192,90" stroke="#c3127f" stroke-width="5"/><text x="150" y="160" text-anchor="middle" style="fill:#c3127f;font:600 15px Inter">122.8 ⓒ</text>`,o:['A towered airport','A non-towered airport, with 122.8 as its CTAF','A seaplane base','A heliport'],a:1,w:'Magenta airport symbols mean no control tower. Use the CTAF (the C in a circle) to announce your position.'},
+{s:`<path d="M20,170 L60,40 L240,40 L280,170" fill="none" stroke="#1f6fd6" stroke-width="3"/>${Array.from({length:20},(_,i)=>`<path d="M${60+i*9},42 l6,12" stroke="#1f6fd6" stroke-width="2"/>`).join('')}<text x="150" y="110" text-anchor="middle" style="fill:#1f6fd6;font:700 20px Inter">R-0000</text>`,o:['Restricted area','Military operations area','Warning area','Class B boundary'],a:0,w:'Blue hatched borders are prohibited, restricted and warning areas; the letter tells you which (R for restricted). Don\'t enter a restricted area when it is active without permission from the controlling agency. MOAs use magenta hatching.'},
+{s:`<path d="M140,150 L150,90 L160,150" fill="none" stroke="#1a2b3c" stroke-width="3"/><circle cx="150" cy="84" r="4" fill="#1a2b3c"/><path d="M150,74 l0,-10 M140,78 l-7,-7 M160,78 l7,-7" stroke="#1a2b3c" stroke-width="2"/><text x="185" y="110" style="fill:#1a2b3c;font:700 20px Inter">1049</text><text x="185" y="136" style="fill:#1a2b3c;font:500 18px Inter">(1013)</text>`,o:['The tower is 1,049 ft tall','The top is 1,049 ft MSL and the tower is 1,013 ft tall above the ground','The top is 1,013 ft MSL','Minimum altitude to fly over it is 1,049 ft'],a:1,w:'A lighted obstruction. The bold number is the top in feet MSL. The number in parentheses is the height above the ground (AGL).'}
+];
+let si=0,sr=0,sd=0;
+function showSym(){const s=SY[si];$('sym').innerHTML=`<rect width="300" height="200" rx="8" fill="#f6f2e6"/>`+s.s;
+ $('symN').textContent=`Symbol ${si+1} of ${SY.length}`;$('symW').textContent='';
+ $('symO').innerHTML=s.o.map((o,j)=>`<li><button class="opt" type="button"${j===s.a?' data-ok':''}><span>${o}</span><em>${j===s.a?'Correct':'Your pick'}</em></button></li>`).join('');$('symO').parentElement.classList.remove('done');}
+$('symO').addEventListener('click',e=>{const o=e.target.closest('.opt'),box=$('symO').parentElement;if(!o||box.classList.contains('done'))return;o.classList.add('pick');box.classList.add('done');sd++;if(o.hasAttribute('data-ok'))sr++;$('symW').textContent=SY[si].w;$('symS').textContent=`${sr} of ${sd} right`;});
+$('symNext').addEventListener('click',()=>{si=(si+1)%SY.length;showSym()});showSym();
+
+/* ---------- light gun ---------- */
+const LG=[['Steady green','#2ecc71','','Cleared to land.','Cleared for takeoff.'],['Flashing green','#2ecc71','fl','Return for landing (a steady green will follow).','Cleared to taxi.'],['Steady red','#e5484d','','Give way to other aircraft and keep circling.','Stop.'],['Flashing red','#e5484d','fl','Airport unsafe. Do not land.','Taxi clear of the runway in use.'],['Flashing white','#f4f4f4','fl','Not used in the air.','Return to your starting point on the airport.'],['Alternating red and green','#e5484d','rg','Exercise extreme caution.','Exercise extreme caution.']];
+let li=0;const getW=seg('lgW',()=>lg());
+$('lgS').innerHTML=LG.map((l,i)=>`<button type="button" data-v="${i}" aria-pressed="${i===0}">${l[0]}</button>`).join('');
+seg('lgS',v=>{li=+v;lg()});
+function lg(){const l=LG[li],air=getW()==='air';['lgDot','lgBeam'].forEach(id=>{const e=$(id);e.setAttribute('fill',l[1]);e.setAttribute('class',l[2]);});
+ $('lgOut').innerHTML=`<div class="verdict ${li<2||li===4&&!air?'ok':li===5?'warn':'bad'}">${l[0]} ${air?'in the air':'on the ground'}<span style="font-size:18px;font-weight:600">${air?l[3]:l[4]}</span></div><p class="note">${air?'On the ground':'In the air'} the same signal means: ${air?l[4]:l[3]}</p>`;}
+lg();
+
+/* ---------- quiz ---------- */
+makeQuiz($('qz'),[
+{q:'What are the basic VFR weather minimums in Class C airspace?',o:['1 SM visibility and clear of clouds','3 SM, 500 ft below, 1,000 ft above, 2,000 ft horizontal','3 SM and clear of clouds','5 SM, 1,000 ft below, 1,000 ft above, 1 SM horizontal'],a:1,w:'Class C and D share the standard 3-152 numbers. "3 SM and clear of clouds" is Class B.'},
+{q:'You are flying at 1,000 ft AGL in Class G airspace in the daytime. What is the minimum flight visibility?',o:['1 SM, clear of clouds','3 SM, clear of clouds','1 SM, 500 below, 1,000 above, 2,000 horizontal','3 SM, 500 below, 1,000 above, 2,000 horizontal'],a:0,w:'Class G at or below 1,200 AGL in daytime is the most relaxed rule in the book: 1 SM and clear of clouds.'},
+{q:'The VFR minimums in Class E at or above 10,000 ft MSL are:',o:['3 SM, 500 below, 1,000 above, 2,000 horizontal','5 SM, 1,000 below, 1,000 above, 1 SM horizontal','5 SM, 500 below, 1,000 above, 2,000 horizontal','3 SM, clear of clouds'],a:1,w:'Above 10,000 MSL you fly faster and meet faster traffic, so everything grows: 5 SM and 1,000/1,000/1 SM.'},
+{q:'You call Class C approach. The controller answers "N123AB, standby." What can you do?',o:['Stay outside until you hear "cleared into the Class C"','Enter the Class C, because two-way communication is established','Squawk 7600 and enter','Enter only if you also have a clearance number'],a:1,w:'For Class C and D, the controller saying your call sign is enough. "Aircraft calling, standby" would not be, because it doesn\'t name you.'},
+{q:'What do you need to enter Class B airspace?',o:['Two-way radio communication only','An ATC clearance','A filed flight plan','Nothing, if you stay below 3,000 ft'],a:1,w:'Class B is the one where you need to actually hear "cleared into the Class Bravo airspace".'},
+{q:'Unless ATC says otherwise, the maximum speed at or below 2,500 ft AGL within 4 NM of the primary airport of Class C or D airspace is:',o:['156 kt','200 kt','230 kt','250 kt'],a:1,w:'200 kt near Class C and D airports, 200 kt under a Class B shelf, and 250 kt anywhere below 10,000 MSL.'},
+{q:'While on the ground at a towered airport you see a flashing white light from the tower. It means:',o:['Cleared to taxi','Exercise extreme caution','Return to your starting point on the airport','Taxi clear of the runway in use'],a:2,w:'Flashing white is only used on the ground: go back to where you started.'},
+{q:'In flight, you get a steady red light from the tower. It means:',o:['Airport unsafe, do not land','Give way to other aircraft and continue circling','Return for landing','Exercise extreme caution'],a:1,w:'Steady red in the air means give way and keep circling. Flashing red in the air means the airport is unsafe.'},
+{q:'Without special VFR, you may not enter the traffic pattern in a Class D surface area when the ceiling is less than:',o:['500 ft','1,000 ft','1,500 ft','3,000 ft'],a:1,w:'Basic VFR in a surface area of B, C, D or E needs a ceiling of at least 1,000 ft and 3 SM ground visibility.'},
+{q:'On a sectional, a magenta vignette (fuzzy shaded band) around an airport means:',o:['Class E starts at 1,200 ft AGL','Class E starts at 700 ft AGL','Class D starts at the surface','The airport has no services'],a:1,w:'Magenta shading: Class E down to 700 AGL. Blue shading: Class E at 1,200 AGL.'},
+{q:'An obstruction on the chart is labeled 1049 with (1013) under it. The (1013) is:',o:['The height of the top above mean sea level','The height of the obstruction above ground level','The minimum safe altitude nearby','The elevation of the ground'],a:1,w:'Bold is MSL, parentheses are AGL.'},
+{q:'What does a special VFR clearance require during the day?',o:['1 SM flight visibility and clear of clouds','3 SM and clear of clouds','1 SM, 500 below, 1,000 above','An instrument rating'],a:0,w:'Special VFR lets you operate in a surface area below basic VFR: 1 SM and clear of clouds, with a clearance. At night it also needs an instrument rating and an IFR-equipped airplane.'},
+{q:'Class A airspace begins at:',o:['14,500 ft MSL','18,000 ft MSL','10,000 ft MSL','12,500 ft MSL'],a:1,w:'Class A starts at 18,000 MSL and goes up to FL600. It is IFR only.'},
+{q:'As a student pilot, the minimum visibility you may fly solo in during the day is:',o:['1 SM','3 SM','5 SM','Whatever the airspace requires'],a:1,w:'14 CFR 61.89: a student pilot may not act as pilot in command with less than 3 SM flight or surface visibility by day, or 5 SM at night, or without visual reference to the surface. Your instructor may set higher personal limits.'}
+]);
+
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>

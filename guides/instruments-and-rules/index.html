@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Instruments, rules and you</title>
+<meta name="claude:search" content="An interactive private pilot lesson on instruments, regulations and aeromedical factors. Block the pitot tube or static port and watch the airspeed, altimeter and VSI react, see magnetic compass turning and acceleration errors, sort preflight situations into go or no-go, check medical, flight review and passenger currency dates, and explore approach illusions, then take a scored quiz. Dark glass-cockpit style like a flight display.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#e9f1f9,#07131e);--panel:light-dark(#ffffff,#0e2030);--panel2:light-dark(#f3f7fc,#132a3e);
+--ink:light-dark(#0a1a29,#e5effa);--mute:light-dark(#4b6074,#90a8bf);--line:light-dark(#c9d8e7,#1f3a52);
+--sky:light-dark(#0a64bd,#55b4ff);--skyf:light-dark(#d7e9fb,#103552);--mag:light-dark(#c3127f,#ff4fb6);--magf:light-dark(#fbe1f0,#3a1030);
+--ok:light-dark(#137a3c,#4fdc8c);--okf:light-dark(#dff3e6,#0f3322);--bad:light-dark(#b3261e,#ff6b62);--badf:light-dark(#fbe3e1,#3a1513);
+--warn:light-dark(#9a6200,#ffc14d);--warnf:light-dark(#fdf0d6,#33270d);--rw:light-dark(#59656f,#3d4a57);--grass:light-dark(#d4e6c8,#14301f);
+--cloud:light-dark(#ffffff,#3a5068)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,h4{font-family:"Chakra Petch",Inter,sans-serif;line-height:1.08;margin:0}
+h1{font-size:clamp(34px,6vw,50px);font-weight:700}
+h2{font-size:clamp(26px,4vw,36px);font-weight:700}
+h3{font-size:20px;font-weight:600;line-height:1.25}
+p{margin:.55em 0}
+a{color:var(--sky)}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--mag);outline-offset:2px}
+.wrap{max-width:980px;margin:0 auto;padding:0 16px}
+html{scroll-padding-top:72px}
+.top{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-block:8px}
+.top a{flex:none;text-decoration:none;color:var(--mute);padding:10px 12px;border-radius:8px;font-size:15px;font-weight:500;min-height:44px;display:flex;align-items:center;background:var(--panel2)}
+.top a.qz{background:var(--mag);color:#fff}
+.hero{background:linear-gradient(180deg,var(--skyf),var(--bg))}
+.hero .wrap{padding-block:30px 10px}
+.lead{font-size:18px;color:var(--mute);max-width:44em}
+section{padding:26px 0 6px}
+section>.wrap>h2{margin-bottom:6px}
+.sub{color:var(--mute);margin-top:0;max-width:46em}
+.lab{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;margin:16px 0;box-shadow:0 20px 50px -34px color-mix(in srgb,var(--sky) 60%,transparent)}
+.lab>h3{margin-bottom:4px}
+.split{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;align-items:start}
+.fig{background:var(--panel2);border-radius:12px;padding:10px;margin:10px 0}
+.fig svg{display:block;width:100%;height:auto}
+.ctl{display:grid;gap:12px;margin:10px 0}
+.ctl label{display:grid;gap:4px;font-size:15px;color:var(--mute)}
+.ctl label b{color:var(--ink);font-family:"Chakra Petch";font-size:17px}
+.ctl .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr));gap:10px}
+input[type=range]{width:100%;accent-color:var(--mag);min-height:32px}
+input[type=number],input[type=text],input[type=date],select{font-size:16px;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);min-height:44px;width:100%}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{border:1px solid var(--line);background:var(--panel2);border-radius:10px;padding:9px 12px;min-height:44px;font-size:15px;font-weight:500}
+.seg button[aria-pressed=true]{background:var(--sky);border-color:var(--sky);color:light-dark(#fff,#04121d)}
+.btn{border:1px solid var(--mag);background:var(--mag);color:#fff;padding:11px 18px;border-radius:10px;font-weight:600;min-height:44px}
+.btn.ghost{background:transparent;color:var(--mag)}
+.read{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,120px),1fr));gap:8px;margin:10px 0}
+.read div{background:var(--panel2);border-radius:10px;padding:8px 10px}
+.read span{display:block;font-size:13px;color:var(--mute)}
+.read b{font:600 22px "Chakra Petch",sans-serif}
+.verdict{border-radius:12px;padding:10px 14px;font-weight:600;margin:10px 0;border:1px solid}
+.verdict.ok{background:var(--okf);border-color:var(--ok);color:var(--ok)}
+.verdict.bad{background:var(--badf);border-color:var(--bad);color:var(--bad)}
+.verdict.warn{background:var(--warnf);border-color:var(--warn);color:var(--warn)}
+.verdict span{display:block;font-weight:400;color:var(--ink);font-size:15px}
+.rule{border-left:4px solid var(--sky);padding:6px 12px;background:var(--skyf);border-radius:0 10px 10px 0;font-weight:600;margin:12px 0}
+.hook{border:1px solid var(--warn);background:var(--warnf);border-radius:12px;padding:10px 14px;margin:12px 0}
+.hook h4{margin:0 0 2px;font:600 17px "Chakra Petch",sans-serif;color:var(--warn)}
+.hook p{margin:.3em 0}
+.note{font-size:14px;color:var(--mute)}
+.facts{margin:8px 0;padding:0;list-style:none;display:grid;gap:6px}
+.facts li{display:grid;grid-template-columns:9em minmax(0,1fr);gap:10px;border-bottom:1px solid var(--line);padding:6px 0;font-size:15px}
+.facts li>span:first-child{color:var(--mute)}
+@media(max-width:480px){.facts li{grid-template-columns:1fr;gap:0}}
+.bars{display:grid;gap:6px;margin:10px 0}
+.bar{display:grid;grid-template-columns:7.5em minmax(0,1fr) 5.5em;gap:8px;align-items:center;font-size:14px}
+.bar i{display:block;height:16px;border-radius:4px;background:var(--sky);transition:width .3s}
+.bar.hot i{background:var(--mag)}
+.bar b{font-family:"Chakra Petch";text-align:end}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px;margin:10px 0}
+.steps>div{background:var(--panel2);border-radius:12px;padding:10px 12px}
+.steps h4{font-size:17px;margin-bottom:4px}
+.flash{display:grid;gap:10px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px 16px;margin:16px 0}
+.qn{font-size:14px;color:var(--mute);font-weight:500}
+.card h3{margin:4px 0 12px}
+.opts{display:grid;gap:8px;margin:0 0 10px;padding:0;list-style:none}
+.opt{width:100%;text-align:start;border:1px solid var(--line);background:var(--panel2);border-radius:10px;padding:11px 12px;min-height:44px;font-size:16px;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}
+.opt span{flex:1 1 14em}
+.opt em{display:none;font-style:normal;font-size:13px;font-weight:600;padding:2px 8px;border-radius:20px;flex:none}
+.done .opt,.reveal .opt{cursor:default}
+.done .opt[data-ok],.reveal .opt[data-ok]{border-color:var(--ok);background:var(--okf)}
+.done .opt[data-ok] em,.reveal .opt[data-ok] em{display:inline;background:var(--ok);color:light-dark(#fff,#04121d)}
+.done .opt.pick:not([data-ok]){border-color:var(--bad);background:var(--badf)}
+.done .opt.pick:not([data-ok]) em{display:inline;background:var(--bad);color:light-dark(#fff,#04121d)}
+.exp{display:none;border-top:1px solid var(--line);padding-top:8px}
+.done .exp,.reveal .exp{display:block}
+.card:not(.done) .opts::after{content:"Tap your answer to check it";font-size:14px;color:var(--mute)}
+.reveal .card:not(.done) .opts::after{content:none}
+#score{font:600 20px "Chakra Petch",sans-serif;color:var(--mag);margin:.4em 0}
+.qbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+footer{padding:20px 0 40px;color:var(--mute);font-size:14px}
+svg text{font:14px Inter,sans-serif;fill:var(--ink)}
+svg .h{paint-order:stroke;stroke:var(--panel2);stroke-width:5px;stroke-linejoin:round}
+svg .m{fill:var(--mute)} svg .b{font-weight:600} svg .tm{fill:var(--mag)} svg .ts{fill:var(--sky)} svg .tb{fill:var(--bad)} svg .to{fill:var(--ok)} svg .tw{fill:var(--warn)}
+svg .ln{stroke:var(--ink);fill:none;stroke-width:2}
+svg .lm{stroke:var(--mute);fill:none;stroke-width:1.5}
+svg .ls{stroke:var(--sky);fill:none;stroke-width:2.5}
+svg .lg{stroke:var(--mag);fill:none;stroke-width:3}
+svg .lb{stroke:var(--bad);fill:none;stroke-width:2.5}
+svg .dash{stroke-dasharray:6 5}
+svg .rw{fill:var(--rw)} svg .gr{fill:var(--grass)} svg .pl{fill:var(--ink)} svg .pm{fill:var(--mag)} svg .pb{fill:var(--bad)} svg .cl{fill:var(--cloud);stroke:var(--mute);stroke-width:1.2}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<marker id="as" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" style="fill:var(--sky)"/></marker>
+<marker id="am" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" style="fill:var(--mag)"/></marker>
+<marker id="ab" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" style="fill:var(--bad)"/></marker>
+<marker id="ak" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" style="fill:var(--ink)"/></marker>
+<symbol id="side" viewBox="-20 -10 40 20"><path d="M-18,-1 L9,-3 Q18,-2 18,0.5 L9,2.5 L-18,1.2Z M-18,-1 L-16.5,-8.5 L-13,-8.5 L-10,-2Z M-4,-0.5 L7,-0.8 L6,1.6 L-4,1.2Z"/></symbol>
+<symbol id="top" viewBox="-20 -20 40 40"><path d="M0,-18 Q2,-17 2,-12 L2,-6 L18,-4 L18,0 L2,1 L1,11 L7,13 L7,16 L0,15 L-7,16 L-7,13 L-1,11 L-2,1 L-18,0 L-18,-4 L-2,-6 L-2,-12 Q-2,-17 0,-18Z"/></symbol>
+</defs></svg>
+<nav class="top" aria-label="Sections"><div class="wrap">
+<a href="#pitot">Pitot-static</a><a href="#compass">Compass errors</a><a href="#gonogo">Go or no-go</a><a href="#dates">Currency dates</a><a href="#body">Your body</a><a class="qz" href="#quiz">Quiz me first</a>
+</div></nav>
+<header class="hero"><div class="wrap">
+<h1>Instruments, rules and your body</h1>
+<p class="lead">Block a pitot tube or static port and watch the panel lie to you. Then sort airplanes into go or no-go, check your own currency dates, and learn the illusions that trick pilots on approach.</p>
+<div class="lab" id="pitot">
+<div class="seg" id="psF" role="group" aria-label="Failure"><button type="button" data-v="ok" aria-pressed="true">Everything normal</button><button type="button" data-v="pitot" aria-pressed="false">Pitot tube iced, drain open</button><button type="button" data-v="pitotd" aria-pressed="false">Pitot and drain hole blocked</button><button type="button" data-v="static" aria-pressed="false">Static port blocked</button><button type="button" data-v="alt" aria-pressed="false">Alternate static on</button></div>
+<div class="split" style="margin-top:12px">
+<div class="fig" style="margin-top:0"><svg id="psS" viewBox="0 0 480 300" role="img" aria-label="Pitot-static system with airspeed indicator, altimeter and vertical speed indicator"></svg></div>
+<div>
+<div class="seg" id="psP" role="group" aria-label="What the airplane does next"><button type="button" data-v="climb" aria-pressed="true">Climb to 4,000</button><button type="button" data-v="level" aria-pressed="false">Stay level</button><button type="button" data-v="desc" aria-pressed="false">Descend to 2,000</button></div>
+<p class="note">The failure happens at 3,000 ft and 110 kt. Then the airplane does what you pick here.</p>
+<div id="psV" aria-live="polite"></div>
+</div>
+</div>
+</div>
+</div></header>
+<main>
+<section id="compass"><div class="wrap">
+<h2>Magnetic compass errors</h2>
+<p class="sub">The compass card hangs on a pivot and dips toward magnetic north, so speed changes and turns swing it the wrong way. These are the northern hemisphere rules.</p>
+<div class="lab">
+<div class="split">
+<div class="fig" style="margin-top:0"><svg id="cpS" viewBox="0 0 320 320" role="img" aria-label="Compass rose comparing real heading with what the compass shows"></svg></div>
+<div class="ctl">
+<div class="seg" id="cpH" role="group" aria-label="Heading"><button type="button" data-v="0" aria-pressed="true">North</button><button type="button" data-v="90" aria-pressed="false">East</button><button type="button" data-v="180" aria-pressed="false">South</button><button type="button" data-v="270" aria-pressed="false">West</button></div>
+<div class="seg" id="cpA" role="group" aria-label="What you do"><button type="button" data-v="acc" aria-pressed="true">Speed up</button><button type="button" data-v="dec" aria-pressed="false">Slow down</button><button type="button" data-v="tr" aria-pressed="false">Start a right turn</button><button type="button" data-v="tl" aria-pressed="false">Start a left turn</button></div>
+<div id="cpV" aria-live="polite"></div>
+</div>
+</div>
+<div class="hook"><h4>Memory hooks: ANDS and UNOS</h4><p>ANDS: Accelerate North, Decelerate South, on east or west headings. UNOS: Undershoot North, Overshoot South when you roll out of a turn. Near Mims, at about 28° north, roll out roughly 28° before north and 28° past south, plus your normal roll-out lead.</p></div>
+</div>
+</div></section>
+
+<section id="gonogo"><div class="wrap">
+<h2>Go or no-go</h2>
+<p class="sub">Each card is a preflight situation. Decide if you can fly, then read the rule. The mnemonics below sum them up.</p>
+<div class="lab">
+<p class="qn" id="ggN"></p>
+<h3 id="ggQ" style="min-height:3.2em"></h3>
+<div class="seg" id="ggB"><button type="button" class="btn" data-v="1" style="background:var(--ok);border-color:var(--ok)">Go</button><button type="button" class="btn" data-v="0" style="background:var(--bad);border-color:var(--bad)">No-go</button></div>
+<div id="ggV" aria-live="polite"></div>
+<div class="qbar"><button class="btn ghost" id="ggNext" type="button">Next situation</button><span class="note" id="ggS"></span></div>
+</div>
+<div class="steps">
+<div><h4>ARROW: documents on board</h4><p>Airworthiness certificate, Registration, Radio station license (only for flights outside the US), Operating limitations (POH, placards, markings), Weight and balance.</p></div>
+<div><h4>AV1ATE: inspections</h4><p>Annual every 12 calendar months, VOR check 30 days (IFR only), 100-hour if used for hire or flight instruction for hire, Altimeter and static system 24 months (IFR), Transponder 24 calendar months, ELT 12 calendar months.</p></div>
+<div><h4>ATOMATOFLAMES: day VFR equipment</h4><p>Airspeed indicator, Tachometer, Oil pressure, Manifold pressure (if equipped), Altimeter, Temperature gauge (liquid-cooled), Oil temperature, Fuel gauge for each tank, Landing gear position (retractable), Anticollision lights (certified after March 11, 1996), Magnetic compass, ELT, Seat belts.</p></div>
+<div><h4>FLAPS: add for night</h4><p>Fuses (spares) or circuit breakers, Landing light (if for hire), Anticollision lights, Position lights, Source of electricity.</p></div>
+</div>
+</div></section>
+
+<section id="dates"><div class="wrap">
+<h2>Currency dates</h2>
+<p class="sub">Enter your own dates to see what's current today. Calendar months run to the end of the month.</p>
+<div class="lab">
+<div class="split">
+<div class="ctl">
+<div class="seg" id="dtAge" role="group" aria-label="Age at medical exam"><button type="button" data-v="u40" aria-pressed="true">Under 40 at the exam</button><button type="button" data-v="o40" aria-pressed="false">40 or older</button></div>
+<label>Date of medical exam<input type="date" id="dtM"></label>
+<label>Last flight review (or checkride)<input type="date" id="dtF"></label>
+<label>Third most recent takeoff and landing<input type="date" id="dtL"></label>
+<label>Third most recent night full-stop landing<input type="date" id="dtN"></label>
+</div>
+<div id="dtV" aria-live="polite"></div>
+</div>
+<p class="note">Sample dates are filled in to start. As a student you fly on your instructor's endorsements; passenger and night currency start to matter once you hold your certificate.</p>
+</div>
+</div></section>
+
+<section id="body"><div class="wrap">
+<h2>Your body is part of the airplane</h2>
+<p class="sub">Run IMSAFE before every flight, then learn how your eyes fool you on final.</p>
+<div class="lab">
+<div class="split">
+<div>
+<h3>IMSAFE checklist</h3>
+<div class="ctl" id="imL"></div>
+<div id="imV" aria-live="polite"></div>
+</div>
+<div>
+<h3>Approach illusions</h3>
+<div class="seg" id="ilP" role="group" aria-label="Situation"></div>
+<div class="fig"><svg id="ilS" viewBox="0 0 320 170" role="img" aria-label="Runway as seen on final approach"></svg></div>
+<div id="ilV" aria-live="polite"></div>
+</div>
+</div>
+</div>
+<div class="steps">
+<div><h4>Hypoxic hypoxia</h4><p>Not enough oxygen at altitude. Above 12,500 ft MSL for more than 30 minutes the crew must use oxygen.</p></div>
+<div><h4>Hypemic hypoxia</h4><p>Blood can't carry oxygen, most often from carbon monoxide from a leaking exhaust heater. Turn the heat off and open the vents.</p></div>
+<div><h4>Stagnant hypoxia</h4><p>Blood isn't flowing well, such as during high G loads or cold.</p></div>
+<div><h4>Histotoxic hypoxia</h4><p>Cells can't use the oxygen, from alcohol or drugs.</p></div>
+<div><h4>Hyperventilation</h4><p>Breathing too fast, often from stress. Tingling and lightheadedness. Slow your breathing, or talk out loud.</p></div>
+<div><h4>Spatial disorientation</h4><p>In clouds or a dark night your inner ear lies: the leans, the graveyard spiral, a false climb when you speed up. Trust the instruments.</p></div>
+</div>
+</div></section>
+
+<section id="quiz"><div class="wrap">
+<h2>Check yourself</h2>
+<p class="sub">Written-test style questions on everything above. Tap an answer to check it.</p>
+<div class="qbar"><button class="btn ghost" id="qshow" type="button" aria-pressed="false">Show all answers</button><button class="btn ghost" id="qreset" type="button">Start over</button></div>
+<p id="score" aria-live="polite"></p>
+<div id="qz"></div>
+</div></section>
+</main>
+<footer><div class="wrap">A study aid built from the Pilot's Handbook of Aeronautical Knowledge, 14 CFR 61.23, 61.56, 61.57, 91.17, 91.205, 91.207, 91.409, 91.411 and 91.413. Check the current regulations and your instructor before relying on any date.</div></footer>
+<style>
+#imL label{display:flex;gap:10px;align-items:center;font-size:16px;color:var(--ink);min-height:44px;background:var(--panel2);border-radius:10px;padding:6px 12px}
+#imL input{width:22px;height:22px;accent-color:var(--ok)}
+#ggB .btn{min-width:7em}
+</style>
+<script>
+window.makeQuiz=function(el,qs,key){
+  const esc=s=>s;
+  el.innerHTML=qs.map((q,i)=>`<article class="card" id="q${i+1}"><div class="qn">Question ${i+1} of ${qs.length}</div><h3>${q.q}</h3><ul class="opts">${q.o.map((o,j)=>`<li><button class="opt" type="button"${j===q.a?' data-ok':''}><span>${o}</span><em>${j===q.a?'Correct':'Your pick'}</em></button></li>`).join('')}</ul><div class="exp"><p>${q.w}</p></div></article>`).join('');
+  const score=document.getElementById('score'),cards=[...el.querySelectorAll('.card')];
+  const tally=()=>{const d=cards.filter(c=>c.classList.contains('done')),r=d.filter(c=>c.querySelector('.pick[data-ok]')).length;
+    score.textContent=d.length?`${r} of ${d.length} right`+(d.length===cards.length?` · ${Math.round(100*r/cards.length)}% (the FAA knowledge test passes at 70%)`:''):'';};
+  el.addEventListener('click',e=>{const o=e.target.closest('.opt');if(!o||el.classList.contains('reveal'))return;const c=o.closest('.card');if(c.classList.contains('done'))return;o.classList.add('pick');c.classList.add('done');tally();});
+  const show=document.getElementById('qshow'),reset=document.getElementById('qreset');
+  show.addEventListener('click',()=>{const on=!el.classList.contains('reveal');el.classList.toggle('reveal',on);show.setAttribute('aria-pressed',on);show.textContent=on?'Hide answers, quiz me':'Show all answers';});
+  reset.addEventListener('click',()=>{cards.forEach(c=>{c.classList.remove('done');c.querySelectorAll('.pick').forEach(p=>p.classList.remove('pick'))});el.classList.remove('reveal');show.setAttribute('aria-pressed','false');show.textContent='Show all answers';tally();});
+};
+window.seg=function(id,cb){const el=document.getElementById(id);el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;el.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));cb(b.dataset.v);});return()=>el.querySelector('[aria-pressed=true]')?.dataset.v;};
+</script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const fmt=n=>Math.round(n).toLocaleString('en-US');
+/* ---------- pitot static ---------- */
+const getF=seg('psF',()=>ps()),getP=seg('psP',()=>ps());
+const ACT={climb:{alt:4000,ias:90,vsi:500},level:{alt:3000,ias:110,vsi:0},desc:{alt:2000,ias:120,vsi:-500}};
+const WHY={ok:'All three instruments agree with what the airplane is really doing.',
+pitot:'Ram air can\'t get in, and the trapped pressure leaks out the drain hole until it matches static pressure. The airspeed drops to zero. The altimeter and VSI use only static pressure, so they still work.',
+pitotd:'Pressure is trapped in the airspeed line. In a climb the outside static pressure drops, so the airspeed rises like an altimeter. In a descent it falls. It ignores your real speed.',
+static:'Static pressure is trapped at 3,000 ft. The altimeter freezes and the VSI reads zero. The airspeed indicator reads low in a climb and high in a descent, which is the dangerous one: you could overspeed while it looks normal.',
+alt:'Air in the cabin is at slightly lower pressure than outside, because air flowing past the airplane lowers it. So the altimeter reads a little high, the airspeed reads a little fast, and the VSI briefly shows a climb when you switch it on.'};
+function read(f,p){const a=ACT[p];
+ if(f==='pitot')return{ias:0,alt:a.alt,vsi:a.vsi};
+ if(f==='pitotd')return{ias:110+(a.alt-3000)*0.025,alt:a.alt,vsi:a.vsi};
+ if(f==='static')return{ias:a.ias+(a.alt-3000)*0.015,alt:3000,vsi:0};
+ if(f==='alt')return{ias:a.ias+5,alt:a.alt+60,vsi:a.vsi};
+ return{...a};}
+function dial(cx,cy,ang,lab,val,bad){return `<circle cx="${cx}" cy="${cy}" r="52" style="fill:#101820;stroke:var(--mute);stroke-width:3"/>${Array.from({length:12},(_,i)=>`<path d="M${cx+44*Math.sin(i*Math.PI/6)},${cy-44*Math.cos(i*Math.PI/6)} L${cx+50*Math.sin(i*Math.PI/6)},${cy-50*Math.cos(i*Math.PI/6)}" stroke="#cfd8e3" stroke-width="2"/>`).join('')}
+ <path d="M${cx},${cy} L${cx+40*Math.sin(ang)},${cy-40*Math.cos(ang)}" stroke="${bad?'#ff6b62':'#fff'}" stroke-width="4" stroke-linecap="round"/><circle cx="${cx}" cy="${cy}" r="4" fill="#fff"/>
+ <text x="${cx}" y="${cy+24}" text-anchor="middle" style="fill:#cfd8e3;font-size:12px">${lab}</text><text x="${cx}" y="${cy+78}" text-anchor="middle" class="b ${bad?'tb':''}" style="font-size:16px">${val}</text>`;}
+function ps(){const f=getF(),p=getP(),a=ACT[p],r=read(f,p);
+ const bi=Math.abs(r.ias-a.ias)>2,ba=Math.abs(r.alt-a.alt)>20,bv=Math.abs(r.vsi-a.vsi)>50;
+ const pitotBlk=f==='pitot'||f==='pitotd',statBlk=f==='static';
+ $('psS').innerHTML=`<path d="M20,70 L130,70 L130,140" style="fill:none;stroke:var(--sky);stroke-width:4"/>
+ <path d="M8,64 L40,64 L40,76 L8,76Z" style="fill:var(--rw)"/>${pitotBlk?'<circle cx="10" cy="70" r="9" style="fill:#cfe8ff;stroke:var(--bad);stroke-width:3"/>':''}${f==='pitotd'?'<circle cx="34" cy="80" r="6" style="fill:var(--bad)"/>':''}
+ <text x="8" y="54" class="b ts h">pitot tube</text>${f==='pitotd'||f==='pitot'?`<text x="44" y="98" class="tb h" style="font-size:13px">${f==='pitotd'?'drain blocked':'drain open'}</text>`:''}
+ <path d="M462,70 L400,70 M400,70 L400,40 L150,40 L150,140 M260,40 L260,140 M370,40 L370,140" style="fill:none;stroke:var(--mag);stroke-width:3"/>
+ <rect x="456" y="60" width="18" height="20" rx="4" style="fill:var(--rw)"/>${statBlk?'<circle cx="466" cy="70" r="11" style="fill:none;stroke:var(--bad);stroke-width:3"/>':''}
+ <text x="474" y="100" text-anchor="end" class="b tm h">static port</text>
+ ${f==='alt'?'<path d="M400,70 L400,110 L440,110" style="fill:none;stroke:var(--warn);stroke-width:3;stroke-dasharray:5 4"/><text x="474" y="128" text-anchor="end" class="tw h" style="font-size:13px">cabin air</text>':''}
+ ${dial(140,190,(Math.max(0,r.ias)/200)*2*Math.PI,'knots',fmt(Math.max(0,r.ias))+' kt',bi)}
+ ${dial(260,190,(r.alt%1000)/1000*2*Math.PI,'feet',fmt(r.alt)+' ft',ba)}
+ ${dial(380,190,-Math.PI/2+r.vsi/2000*Math.PI,'fpm',(r.vsi>0?'+':'')+fmt(r.vsi)+' fpm',bv)}`;
+ $('psV').innerHTML=`<div class="read"><div><span>Really flying</span><b>${a.ias} kt</b></div><div><span>Really at</span><b>${fmt(a.alt)} ft</b></div><div><span>Really climbing</span><b>${a.vsi>0?'+':''}${a.vsi} fpm</b></div></div>
+ <div class="verdict ${f==='ok'?'ok':f==='alt'?'warn':'bad'}">${f==='ok'?'All normal':[bi&&'Airspeed wrong',ba&&'Altimeter wrong',bv&&'VSI wrong'].filter(Boolean).join(', ')||'Readings match right now'}<span>${WHY[f]}</span></div>`;}
+ps();
+
+/* ---------- compass ---------- */
+const getH=seg('cpH',()=>cp()),getA=seg('cpA',()=>cp());
+function cp(){const h=+getH(),a=getA();let real=h,shows=h,msg;
+ const ew=h===90||h===270;
+ if(a==='acc'||a==='dec'){
+  if(ew){const north=a==='acc';shows=h===90?(north?75:105):(north?285:255);msg=`On ${h===90?'east':'west'} the compass swings ${north?'toward north':'toward south'} as you ${a==='acc'?'speed up':'slow down'}, even though you're flying straight. ${north?'Accelerate North':'Decelerate South'}.`;}
+  else msg=`On north and south headings, speed changes cause no error. The compass holds steady.`;}
+ else{const d=a==='tr'?1:-1;real=h+15*d;
+  if(h===0){shows=-15*d;msg=`Turning from north, the compass first swings the opposite way (it lags), then catches up. Rolling out on north, stop the turn early: undershoot north.`;}
+  else if(h===180){shows=180+30*d;msg=`Turning from south, the compass swings the right way but faster than you are turning (it leads). Rolling out on south, turn past it: overshoot south.`;}
+  else{shows=real;msg=`Turning from east or west, the compass is about right. Turning errors are largest near north and south.`;}}
+ const P=(deg,r)=>[160+r*Math.sin(deg*Math.PI/180),160-r*Math.cos(deg*Math.PI/180)];
+ const lab=['N','E','S','W'].map((t,i)=>{const [x,y]=P(i*90,118);return `<text x="${x}" y="${y+5}" text-anchor="middle" class="b">${t}</text>`}).join('');
+ const ticks=Array.from({length:36},(_,i)=>{const [x1,y1]=P(i*10,100),[x2,y2]=P(i*10,i%3?94:88);return `<path d="M${x1},${y1} L${x2},${y2}" class="lm"/>`}).join('');
+ const [rx,ry]=P(real,100),[sx,sy]=P(shows,100);
+ $('cpS').innerHTML=`<circle cx="160" cy="160" r="100" style="fill:var(--panel);stroke:var(--line);stroke-width:2"/>${ticks}${lab}
+ <path d="M160,160 L${rx},${ry}" class="ln" marker-end="url(#ak)"/><path d="M160,160 L${sx},${sy}" class="lg dash" marker-end="url(#am)"/>
+ <use href="#top" x="146" y="146" width="28" height="28" class="pl" transform="rotate(${real} 160 160)"/>
+ <text x="10" y="300" class="b h">solid: real heading</text><text x="310" y="300" text-anchor="end" class="b tm h">dashed: compass shows</text>`;
+ $('cpV').innerHTML=`<div class="read"><div><span>Real heading</span><b>${String(((real%360)+360)%360).padStart(3,'0')}°</b></div><div><span>Compass shows</span><b>${String(((shows%360)+360)%360).padStart(3,'0')}°</b></div></div><p>${msg}</p>`;}
+cp();
+
+/* ---------- go / no-go ---------- */
+const GG=[
+['The last annual inspection was signed off 13 calendar months ago.',0,'An annual is good for 12 calendar months, so it ran out at the end of last month. The airplane is not airworthy until it is inspected.'],
+['Your flight school rents this airplane for instruction. The last 100-hour inspection was 104 flight hours ago.',0,'The 100-hour may only be exceeded by up to 10 hours to fly to a place where the inspection can be done, not to keep training.'],
+['The ELT battery has been used for 45 cumulative minutes and is within its expiration date.',1,'ELT batteries must be replaced after more than 1 cumulative hour of use or at 50% of their useful life. 45 minutes is fine.'],
+['There is no radio station license on board. You are flying from Titusville to Ocala.',1,'The radio station license is only needed for flights outside the United States.'],
+['You can\'t find the registration certificate anywhere in the airplane.',0,'The R in ARROW. Registration must be on board for every flight.'],
+['The transponder was last inspected 22 calendar months ago.',1,'Transponder checks are good for 24 calendar months.'],
+['The left fuel gauge is dead on a day VFR flight. The right one works.',0,'ATOMATOFLAMES needs a fuel gauge for each tank.'],
+['The red rotating beacon (anticollision light) is out. The airplane was built in 2005. Day VFR.',0,'Anticollision lights are required day and night on airplanes certified after March 11, 1996.'],
+['One position light is burned out. You\'re flying only in daylight, and it has been placarded inoperative.',1,'Position lights are only required at night (FLAPS). Under 91.213(d) you can fly with it placarded inoperative if it isn\'t required for the flight.'],
+['You took an over-the-counter allergy pill this morning that warns it may cause drowsiness.',0,'The M in IMSAFE. Don\'t fly on any medication that can affect alertness. When in doubt, ask an aviation medical examiner.'],
+['You had two beers 10 hours ago and feel completely normal.',1,'Legal minimum is 8 hours from bottle to throttle and a blood alcohol level under 0.04%. Many pilots set their own limit at 12 or 24 hours.'],
+['Your flight review was 25 calendar months ago. You want to fly solo as a certificated private pilot.',0,'A flight review is required every 24 calendar months to act as pilot in command.']];
+let gi=0,gr=0,gd=0,ans=false;
+function gg(){$('ggN').textContent=`Situation ${gi+1} of ${GG.length}`;$('ggQ').textContent=GG[gi][0];$('ggV').innerHTML='';ans=false;}
+$('ggB').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||ans)return;ans=true;const ok=+b.dataset.v===GG[gi][1];gd++;if(ok)gr++;
+ $('ggV').innerHTML=`<div class="verdict ${ok?'ok':'bad'}">${ok?'Right':'Not quite'}: ${GG[gi][1]?'Go':'No-go'}<span>${GG[gi][2]}</span></div>`;$('ggS').textContent=`${gr} of ${gd} right`;});
+$('ggNext').addEventListener('click',()=>{gi=(gi+1)%GG.length;gg()});gg();
+
+/* ---------- dates ---------- */
+const pad2=n=>String(n).padStart(2,'0'),iso=d=>`${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}`;
+const parse=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||'');return m?new Date(+m[1],+m[2]-1,+m[3]):null};
+const today=new Date();today.setHours(0,0,0,0);
+const addM=(d,n)=>new Date(d.getFullYear(),d.getMonth()+n+1,0);
+const addD=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
+const shift=(m,dd)=>iso(addD(new Date(today.getFullYear(),today.getMonth()+m,today.getDate()),dd));
+if(!$('dtM').value)$('dtM').value=shift(-30,0);if(!$('dtF').value)$('dtF').value=shift(-22,0);if(!$('dtL').value)$('dtL').value=shift(0,-75);if(!$('dtN').value)$('dtN').value=shift(0,-120);
+const getAge=seg('dtAge',()=>dt());
+const nice=d=>d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+function dt(){const rows=[];const o40=getAge()==='o40';
+ const add=(name,base,exp,rule)=>{if(!base){rows.push(`<div class="verdict warn">${name}<span>Enter a date.</span></div>`);return;}
+  const left=Math.round((exp-today)/864e5),ok=left>=0;
+  rows.push(`<div class="verdict ${!ok?'bad':left<45?'warn':'ok'}">${name}: ${ok?'current':'expired'}<span>${ok?'Good through':'Ran out on'} ${nice(exp)}${ok?`, ${fmt(left)} days from today`:''}. ${rule}</span></div>`);};
+ const M=parse($('dtM').value),F=parse($('dtF').value),L=parse($('dtL').value),N=parse($('dtN').value);
+ add('Third-class medical',M,M&&addM(M,o40?24:60),o40?'24 calendar months when you were 40 or older at the exam.':'60 calendar months when you were under 40 at the exam.');
+ add('Flight review',F,F&&addM(F,24),'24 calendar months. A new certificate or rating counts as one.');
+ add('Carry passengers by day',L,L&&addD(L,90),'3 takeoffs and landings in the last 90 days, in the same category and class.');
+ add('Carry passengers at night',N,N&&addD(N,90),'3 takeoffs and full-stop landings in the last 90 days, between 1 hour after sunset and 1 hour before sunrise.');
+ $('dtV').innerHTML=rows.join('');}
+['dtM','dtF','dtL','dtN'].forEach(i=>$(i).addEventListener('input',dt));dt();
+
+/* ---------- IMSAFE ---------- */
+const IM=[['Illness','Do I have any symptoms?'],['Medication','Am I taking anything that could affect me?'],['Stress','Am I under pressure from work, family or money?'],['Alcohol','At least 8 hours, and under 0.04%?'],['Fatigue','Did I sleep well?'],['Emotion','Am I upset or distracted?']];
+$('imL').innerHTML=IM.map((m,i)=>`<label><input type="checkbox" id="im${i}"><span><b>${m[0]}</b> · ${m[1]}</span></label>`).join('');
+function im(){const n=IM.filter((_,i)=>$('im'+i).checked).length;$('imV').innerHTML=n===IM.length?'<div class="verdict ok">Fit to fly<span>All six checked. Now preflight the airplane.</span></div>':`<p class="note">${n} of 6 checked. Tick each one you can honestly say is fine.</p>`;}
+$('imL').addEventListener('change',im);im();
+
+/* ---------- illusions ---------- */
+const IL=[['Narrow runway',0.6,1,'Looks higher than you are','You tend to fly a low approach and may land short or hit obstacles.'],
+['Wide runway',1.5,1,'Looks lower than you are','You tend to fly a high approach and land long or flare too high.'],
+['Upsloping runway',1,1.3,'Looks higher than you are','You tend to fly a low approach.'],
+['Downsloping runway',1,0.75,'Looks lower than you are','You tend to fly a high approach.'],
+['Rain on the windscreen',1,1,'Looks higher than you are','Water bends the light. You tend to fly a low approach.'],
+['Haze',1,1,'Looks farther away than it is','You may fly low and late, or misjudge the flare.'],
+['Dark night over water',1,1,'Looks higher than you are (black hole)','With no lights below, you tend to fly a low approach. Common approaching Florida coastal runways at night: use the VASI or PAPI.']];
+$('ilP').innerHTML=IL.map((l,i)=>`<button type="button" data-v="${i}" aria-pressed="${i===0}">${l[0]}</button>`).join('');
+seg('ilP',v=>il(+v));
+function il(i){const l=IL[i],w=l[1],len=l[2];const bw=70*w,tw=18*w,ty=120-60*len;
+ const sky=i===6?'#0b1020':i===5?'#c9d3da':'var(--skyf)',grd=i===6?'#0b1020':'var(--grass)';
+ $('ilS').innerHTML=`<rect width="320" height="70" style="fill:${sky}"/><rect y="70" width="320" height="100" style="fill:${grd}"/>
+ <path d="M${160-tw},${ty} L${160+tw},${ty} L${160+bw},170 L${160-bw},170Z" class="rw"/><path d="M160,${ty+6} L160,166" stroke="#fff" stroke-width="2" stroke-dasharray="8 8"/>
+ ${i===6?`<path d="M${160-tw},${ty} L${160+tw},${ty} L${160+bw},170 L${160-bw},170Z" fill="none" stroke="#ffd27a" stroke-width="2" stroke-dasharray="2 6"/>`:''}
+ ${i===4?Array.from({length:14},(_,k)=>`<circle cx="${20+k*22}" cy="${30+(k*37)%120}" r="${3+k%3}" style="fill:#9fc6ff;opacity:.6"/>`).join(''):''}
+ ${i===5?'<rect width="320" height="170" style="fill:#e8eef2;opacity:.45"/>':''}`;
+ $('ilV').innerHTML=`<div class="verdict warn">${l[3]}<span>${l[4]}</span></div>`;}
+il(0);
+
+/* ---------- quiz ---------- */
+makeQuiz($('qz'),[
+{q:'The pitot tube and its drain hole both become blocked. As you climb, the airspeed indicator will:',o:['Decrease','Increase','Stay the same','Drop to zero'],a:1,w:'Trapped pitot pressure stays the same while static pressure falls, so the difference, and the reading, goes up. It acts like an altimeter.'},
+{q:'If the static port ices over, the altimeter will:',o:['Read zero','Stay at the altitude where it was blocked','Read higher in a climb','Read lower in a descent'],a:1,w:'The altimeter only measures static pressure. With it trapped, the altimeter freezes and the VSI reads zero.'},
+{q:'With the alternate static source in use (inside the cabin), the altimeter and airspeed will usually read:',o:['Lower than normal','Higher than normal','Exactly normal','Zero'],a:1,w:'Cabin pressure is a bit lower than outside, so both read slightly high, and the VSI shows a brief climb when you switch.'},
+{q:'In the northern hemisphere, if you accelerate on an easterly heading, the magnetic compass shows:',o:['A turn toward south','A turn toward north','No change','A turn toward west'],a:1,w:'ANDS: accelerate north, decelerate south.'},
+{q:'You start a right turn from a north heading. The compass initially:',o:['Shows a turn to the right, faster than you\'re turning','Shows a turn to the left','Shows no change at all','Shows a turn to the south'],a:1,w:'From north the compass lags and briefly swings the opposite way. From south it leads.'},
+{q:'Which document is NOT required on board for a flight within the US?',o:['Airworthiness certificate','Registration certificate','Radio station license','Operating limitations'],a:2,w:'The radio station license is only needed when flying outside the US.'},
+{q:'An ELT battery must be replaced when it has been used for more than:',o:['30 cumulative minutes','1 cumulative hour, or at 50% of its useful life','2 cumulative hours','6 months'],a:1,w:'91.207: more than 1 cumulative hour, or when 50% of its useful life has passed.'},
+{q:'An airplane may not be flown unless it has had an annual inspection within the preceding:',o:['12 calendar months','24 calendar months','100 hours','90 days'],a:0,w:'The annual is good for 12 calendar months. The 100-hour is added only for airplanes used for hire.'},
+{q:'The transponder must have been inspected within the preceding:',o:['12 calendar months','24 calendar months','30 days','36 calendar months'],a:1,w:'91.413: 24 calendar months.'},
+{q:'To act as pilot in command, you must have completed a flight review within the preceding:',o:['12 calendar months','24 calendar months','36 calendar months','90 days'],a:1,w:'61.56: 24 calendar months.'},
+{q:'To carry passengers, you must have made at least three takeoffs and landings within the preceding:',o:['30 days','60 days','90 days','6 calendar months'],a:2,w:'61.57: 3 in the last 90 days in the same category and class. At night they must be to a full stop.'},
+{q:'To carry passengers at night, the three landings must be:',o:['At any time after sunset','To a full stop, between 1 hour after sunset and 1 hour before sunrise','Touch-and-goes during civil twilight','At a towered airport'],a:1,w:'Night passenger currency counts only full-stop landings in the period from 1 hour after sunset to 1 hour before sunrise.'},
+{q:'No person may act as a crewmember within how many hours after drinking alcohol?',o:['4 hours','8 hours','12 hours','24 hours'],a:1,w:'91.17: 8 hours bottle to throttle, and a blood alcohol level under 0.04%.'},
+{q:'Carbon monoxide from a faulty cabin heater causes which kind of hypoxia?',o:['Hypoxic','Hypemic','Stagnant','Histotoxic'],a:1,w:'CO latches onto your blood in place of oxygen, so the blood can\'t carry it: hypemic.'},
+{q:'A narrower-than-usual runway can create the illusion that the airplane is:',o:['Lower than it is, leading to a high approach','Higher than it is, leading to a low approach','Farther away than it is','Closer than it is'],a:1,w:'A narrow runway looks like a normal one seen from higher up, so you descend too low.'},
+{q:'The best way to treat hyperventilation is to:',o:['Breathe faster and deeper','Slow your breathing rate, breathe into a bag, or talk out loud','Descend immediately','Use supplemental oxygen at full flow'],a:1,w:'Hyperventilation is too much CO2 blown off. Slowing your breathing brings it back.'},
+{q:'A third-class medical issued to a pilot under 40 is valid for private pilot privileges for:',o:['12 calendar months','24 calendar months','36 calendar months','60 calendar months'],a:3,w:'61.23: under 40 at the exam, 60 calendar months. 40 or older, 24 calendar months.'}
+]);
+
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
