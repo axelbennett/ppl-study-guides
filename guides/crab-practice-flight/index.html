@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en" style="color-scheme:dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Crab practice flight</title>
+<meta name="claude:search" content="Top-down flying game for student pilots to practice crabbing into a crosswind. Hold left or right to steer a small airplane along a road, through hidden wind, down final approach or around a rectangular course while a coach gives tips. Shows nose and path lines and a score after each run. Green aerial farmland look; a crosswind simulator or wind correction trainer.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap">
+<style>
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;background:#143f26;color:#fff;font:16px/1.4 Overpass,Arial,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none}
+#app{height:100%;max-width:820px;margin:auto;padding:8px 16px 12px;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto auto auto;gap:8px}
+button{font:600 15px/1.15 Overpass,Arial,sans-serif;min-height:44px;padding:6px 10px;border-radius:8px;border:2px solid #8fc09d;background:transparent;color:#fff;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid #fff;outline-offset:1px}button[aria-pressed=true]{background:#fff;border-color:#fff;color:#143f26}
+header{display:flex;gap:6px;align-items:center}h1{font-size:21px;line-height:1.05;margin:0 auto 0 0;font-weight:800}
+#modes{display:grid;grid-template-columns:.8fr 1.25fr .8fr 1.15fr;gap:6px}#modes button{padding:6px 3px}
+#view{position:relative;border-radius:10px;overflow:hidden;background:#5f9f48}canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#card{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;padding:16px;background:rgba(12,40,23,.8);text-align:center;overflow:auto}#card[hidden]{display:none}
+#card h2{font-size:28px;line-height:1.1;margin:0 0 8px;font-weight:800;text-wrap:balance}#card p{margin:0 0 14px;max-width:36ch;font-size:17px;white-space:pre-line}
+#card div{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}#go{background:#f2c230;border-color:#f2c230;color:#143f26;padding:8px 22px;font-size:18px;min-height:50px}
+#hud{display:grid;grid-template-columns:repeat(3,1fr);text-align:center}#hud span{font-size:14px;display:block;line-height:1.2}#hud b{font-size:20px;line-height:1.2;font-variant-numeric:tabular-nums}
+#tip{margin:0;text-align:center;font-weight:800;font-size:18px;line-height:1.25;min-height:2.5em;display:grid;place-content:center}
+#steer{display:grid;grid-template-columns:1fr 1fr;gap:12px}#steer button{min-height:72px;font-size:22px;font-weight:800;background:#1f6b3d;touch-action:none;-webkit-touch-callout:none}
+#steer button.on{background:#fff;color:#143f26}#steer button.hint{border-color:#f2c230;box-shadow:0 0 0 3px #f2c230}
+</style></head><body><main id="app">
+<header><h1>Crab practice</h1><button id="coach" aria-pressed="true">Coach</button><button id="slow" aria-pressed="false">Slow</button><button id="pause">Pause</button></header>
+<div id="modes" role="group" aria-label="Choose a flight"><button id="m0">Road</button><button id="m1">Hidden wind</button><button id="m2">Final</button><button id="m3">Rectangle</button></div>
+<div id="view"><canvas id="c" role="img" aria-label="Airplane seen from above over farmland"></canvas><div id="card"><h2 id="ct"></h2><p id="cp"></p><div><button id="go">Start</button><button id="nw">New wind</button></div></div></div>
+<div id="hud"><div><span>Nose</span><b id="h0">0°</b></div><div><span>Path</span><b id="h1">0°</b></div><div><span>Off the line</span><b id="h2">0 ft</b></div></div>
+<p id="tip" aria-live="off"></p>
+<div id="steer"><button id="L">← Left</button><button id="R">Right →</button></div>
+</main><script>{
+const $=i=>document.getElementById(i),D=Math.PI/180,sin=a=>Math.sin(a*D),cos=a=>Math.cos(a*D),norm=a=>((a+540)%360+360)%360-180,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),rnd=(a,b)=>a+Math.random()*(b-a);
+const V=30,KT=V/90,FT=5,RATE=36,LEN=1050,X=125,Y=165; // 90 kt airspeed, 1 unit = 5 ft
+const M=[{n:'Road',t:'Follow the road',p:'The wind will push you sideways. Turn the nose a little into it until the white path line runs straight up the road.\n\nHold Left or Right, then let go.'},
+{n:'Hidden wind',t:'Find the wind yourself',p:'No wind arrows this time, and the wind changes halfway. Watch which way you drift, then point the nose the other way.'},
+{n:'Final',t:'Line up with the runway',p:'You start off to one side. Get onto the centerline, then hold a crab all the way to the runway.'},
+{n:'Rectangle',t:'Fly around the field',p:'Make left turns around the field. Crab on base and crosswind. Keep the nose straight on upwind and downwind.'}];
+const legs=[{x:-X,y:Y,c:180,l:2*Y,n:'Downwind'},{x:-X,y:-Y,c:90,l:2*X,n:'Base'},{x:X,y:-Y,c:0,l:2*Y,n:'Upwind'},{x:X,y:Y,c:270,l:2*X,n:'Crosswind'}];
+let mode=0,S,wind,wind2,run=false,paused=false,done=false,coach=true,slow=false,best={};
+try{best=JSON.parse(localStorage.getItem('crab-best'))||{}}catch(e){}
+const key={L:false,R:false};
+const newWind=()=>{const side=Math.random()<.5?1:-1,mk=(s,a,b)=>({f:s*rnd(70,110),k:Math.round(rnd(a,b))});
+if(mode===3){wind={f:0,k:Math.round(rnd(12,20))};wind2=null}else{wind=mk(side,12,24);wind2=mode===1?mk(Math.random()<.7?-side:side,10,24):null}};
+const W=()=>wind2&&S.y>LEN/2?wind2:wind;
+const need=(c,w=W())=>Math.asin(w.k/90*sin(norm(w.f-c)))/D;
+const lane=()=>{if(mode<3)return{c:0,off:S.x,rem:LEN-S.y};const l=legs[Math.min(S.leg,3)],dx=S.x-l.x,dy=S.y-l.y;return{c:l.c,off:dx*cos(l.c)-dy*sin(l.c),rem:l.l-(dx*sin(l.c)+dy*cos(l.c))}};
+const vel=()=>{const w=W();return[V*sin(S.h)-w.k*KT*sin(w.f),V*cos(S.h)-w.k*KT*cos(w.f)]};
+const reset=()=>{S={x:0,y:0,h:0,r:0,t:0,leg:0,good:0,tot:0,crab:0,cn:0,trail:[],prev:null};if(mode===2)S.x=(Math.random()<.5?-1:1)*55;if(mode===3){S.x=-X;S.y=110;S.h=180}
+run=false;paused=false;done=false;$('pause').textContent='Pause';hint(0);$('tip').textContent='';hud();card(M[mode].t,M[mode].p+(best[mode]!=null?`\n\nYour best: ${best[mode]}%`:''),'Start',false)};
+const card=(t,p,g,n)=>{$('ct').textContent=t;$('cp').textContent=p;$('go').textContent=g;$('nw').hidden=!n;$('nw').style.display=n?'':'none';$('card').hidden=false};
+const pick=i=>{mode=i;M.forEach((_,k)=>$('m'+k).setAttribute('aria-pressed',k===i));newWind();reset()};
+const hint=d=>{$('L').classList.toggle('hint',d<0);$('R').classList.toggle('hint',d>0)};
+const deg=a=>{a=Math.round(a);return Math.abs(a)+'°'+(a?a>0?' right':' left':'')};
+const hud=()=>{const l=lane(),[vx,vy]=vel(),o=Math.round(l.off*FT/10)*10;$('h0').textContent=deg(norm(S.h-l.c));$('h1').textContent=deg(norm(Math.atan2(vx,vy)/D-l.c));$('h2').textContent=Math.abs(o)+' ft'+(o?o>0?' right':' left':'')};
+let last='';
+const advise=()=>{if(!coach){hint(0);$('tip').textContent='';return}
+const l=lane(),[vx,vy]=vel(),cr=vx*cos(l.c)-vy*sin(l.c),al=vx*sin(l.c)+vy*cos(l.c),side=v=>v>0?'right':'left';
+if(mode===3&&S.leg<4&&l.rem<46*Math.max(.6,al/V)){const nx=legs[(S.leg+1)%4],n=need(nx.c),a=Math.abs(Math.round(n));hint(-1);$('tip').textContent=`Turn left to ${nx.n.toLowerCase()}. `+(a<2?'Roll out with the nose straight.':`Roll out with the nose ${a}° ${side(n)}, into the wind.`);return}
+const want=need(l.c)+clamp(-l.off*.7,-28,28),d=norm(want-norm(S.h-l.c)),lim=last==='hold'?6:3;
+if(Math.abs(d)<lim){last='hold';hint(0);const k=norm(S.h-l.c);$('tip').textContent=Math.abs(l.off)>15?'Good. Hold that and come back to the line.':Math.abs(k)>3?`Hold it. Nose ${side(k)}, path straight. That's a crab.`:'Hold it. Nose and path both straight.';return}
+last='turn';const why=Math.abs(cr)>1.5&&(cr>0)===(d<0)?`Drifting ${side(cr)}.`:Math.abs(l.off)>15&&(l.off>0)===(d<0)?`You're ${side(l.off)} of the line.`:'Too much correction.';
+if(mode===1){hint(0);$('tip').textContent=why+' Which way do you turn?'}else{hint(d);$('tip').textContent=`${why} Turn ${side(d)}${Math.abs(d)<10?' a little':''}.`}};
+const ringOff=()=>{const r=45,qx=Math.abs(S.x)-X+r,qy=Math.abs(S.y)-Y+r;return Math.hypot(Math.max(qx,0),Math.max(qy,0))+Math.min(Math.max(qx,qy),0)-r};
+const finish=lost=>{run=false;done=true;hint(0);$('tip').textContent='';const pc=S.tot?Math.round(100*S.good/S.tot):0,a=S.cn?S.crab/S.cn:0;
+if(lost){card('The wind carried you away',`Wind from the ${sin(W().f)>0?'right':'left'} pushes you ${sin(W().f)>0?'left':'right'}. Start correcting early, with small turns.`.replace(/^.*$/s,m=>mode===3?'Begin each turn a little before the corner, then set your crab as you roll out.':m),'Try again',true);return}
+const isBest=best[mode]==null||pc>best[mode];if(isBest){best[mode]=pc;try{localStorage.setItem('crab-best',JSON.stringify(best))}catch(e){}}
+let p;const say=w=>`${w.k} knots from the ${sin(w.f)>0?'right':'left'} needed about ${deg(need(0,w))}`;
+if(mode===3)p=`On base and crosswind, the ${wind.k} knot wind needed a crab of about ${Math.abs(Math.round(need(90)))}°, always toward the wind.`;
+else if(mode===1)p=`First, ${say(wind)}. Then ${say(wind2)}.`;
+else p=`The wind was ${wind.k} knots from the ${sin(wind.f)>0?'right':'left'}. It needed about ${deg(need(0,wind))}. You averaged ${deg(a)}.`;
+if(mode===2)p=(Math.abs(S.x)<12?'You reached the runway lined up. ':`You arrived ${Math.round(Math.abs(S.x)*FT)} ft ${S.x>0?'right':'left'} of the centerline. `)+p+'\n\nIn the airplane, you also straighten the nose before touchdown. Practice that part with your instructor.';
+card(`${pc}% on the line`,p+(isBest?'\n\nYour best so far.':`\n\nYour best: ${best[mode]}%`),'Same wind again',true)};
+let tt=0;
+const step=dt=>{const k=(key.R?1:0)-(key.L?1:0);S.r+=(k*RATE-S.r)*Math.min(1,dt*6);S.h=norm(S.h+S.r*dt);const[vx,vy]=vel();S.x+=vx*dt;S.y+=vy*dt;S.t+=dt;
+if(!S.trail.length||Math.hypot(S.x-S.trail.at(-1)[0],S.y-S.trail.at(-1)[1])>7){S.trail.push([S.x,S.y]);if(S.trail.length>400)S.trail.shift()}
+const l=lane();
+if(mode===3){S.tot+=dt;if(Math.abs(ringOff())<16)S.good+=dt;const nx=legs[(S.leg+1)%4];if(l.rem<0||(l.rem<75&&Math.abs(norm(S.h-nx.c))<35)){S.leg++;if(S.leg>3){S.leg=3;hud();return finish()}}
+if(Math.abs(S.x)>215||Math.abs(S.y)>255||S.t>120)return finish(true)}
+else{if(S.y>(mode===2?400:130)){S.tot+=dt;if(Math.abs(S.x)<14)S.good+=dt}if(S.y>LEN/2){S.crab+=S.h*dt;S.cn+=dt}
+if(S.y>=LEN){hud();return finish()}if(Math.abs(S.x)>125||S.y<-60||S.t>110)return finish(true)}
+tt+=dt;if(tt>.25){tt=0;hud();advise()}};
+// drawing
+const cv=$('c'),g=cv.getContext('2d');let cw=0,ch=0;const size=()=>{const r=cv.getBoundingClientRect(),q=Math.min(2,devicePixelRatio||1);cw=r.width;ch=r.height;cv.width=cw*q;cv.height=ch*q;g.setTransform(q,0,0,q,0,0)};
+const hash=(a,b)=>{const s=Math.sin(a*127.1+b*311.7)*43758.5453;return s-Math.floor(s)},COL=['#6ba84c','#5b9a45','#7bb356','#d9bd4c','#4f8f43','#c8ab45'];
+const plane=(x,y,h,b,s)=>{const body=()=>{g.beginPath();g.moveTo(0,-27);g.quadraticCurveTo(6,-25,6,-16);g.lineTo(6,-12);g.lineTo(36,-12);g.lineTo(35,-2);g.lineTo(6,-2);g.lineTo(4,15);g.lineTo(15,15);g.lineTo(16,22);g.lineTo(-16,22);g.lineTo(-15,15);g.lineTo(-4,15);g.lineTo(-6,-2);g.lineTo(-35,-2);g.lineTo(-36,-12);g.lineTo(-6,-12);g.lineTo(-6,-16);g.quadraticCurveTo(-6,-25,0,-27);g.closePath()};
+g.save();g.translate(x+9*s,y+13*s);g.rotate(h*D);g.scale(s*cos(b),s);body();g.fillStyle='rgba(15,40,20,.35)';g.fill();g.restore();
+g.save();g.translate(x,y);g.rotate(h*D);g.scale(s*cos(b),s);body();g.fillStyle='#fff';g.fill();g.lineWidth=1.6;g.strokeStyle='#13261c';g.stroke();g.fillStyle='#c8381a';g.fillRect(27,-12,8,10);g.fillRect(-35,-12,8,10);g.fillRect(-1.3,10,2.6,12);g.fillStyle='#13261c';g.beginPath();g.ellipse(0,-12,4,4.5,0,0,7);g.fill();g.fillStyle='rgba(19,38,28,.35)';g.beginPath();g.ellipse(0,-28,13,2,0,0,7);g.fill();g.restore()};
+const text=(t,x,y,z=15,al='center',col='#fff')=>{g.font=`800 ${z}px Overpass,Arial,sans-serif`;g.textAlign=al;g.lineWidth=4;g.lineJoin='round';g.strokeStyle='rgba(16,48,28,.85)';g.strokeText(t,x,y);g.fillStyle=col;g.fillText(t,x,y)};
+let wt=0;
+const draw=()=>{const rect=mode===3,s=rect?Math.min(cw/360,ch/450):Math.min(cw/230,ch/270),cy=rect?0:S.y+(ch*.2)/s,PX=x=>cw/2+x*s,PY=y=>ch/2-(y-cy)*s;
+g.fillStyle='#5f9f48';g.fillRect(0,0,cw,ch);const gx=120,gy=150,y0=Math.floor((cy-ch/2/s)/gy)-1,y1=Math.ceil((cy+ch/2/s)/gy)+1,xn=Math.ceil(cw/2/s/gx)+1;
+if(!rect)for(let j=y0;j<=y1;j++)for(let i=-xn;i<xn;i++){const c=COL[Math.floor(hash(i,j)*6)];g.fillStyle=c;g.fillRect(PX(i*gx),PY((j+1)*gy),gx*s+1,gy*s+1);
+if(hash(i+9,j)>.55){g.strokeStyle='rgba(20,60,25,.16)';g.lineWidth=2;g.beginPath();for(let q=10;q<gx;q+=12){g.moveTo(PX(i*gx+q),PY(j*gy));g.lineTo(PX(i*gx+q),PY((j+1)*gy))}g.stroke()}
+for(let t=0;t<4;t++){const tx=i*gx+14+hash(i*7+t,j)*(gx-28),ty=j*gy+hash(i,j*5+t)*gy;if(Math.abs(tx)<26)continue;g.fillStyle='rgba(15,40,20,.3)';g.beginPath();g.arc(PX(tx)+4,PY(ty)+5,6*s,0,7);g.fill();g.fillStyle='#2f6b35';g.beginPath();g.arc(PX(tx),PY(ty),6*s,0,7);g.fill()}}
+if(rect){g.fillStyle='#4f8f43';g.beginPath();g.moveTo(0,0);g.lineTo(cw*.4,0);g.lineTo(0,ch*.4);g.fill();g.fillStyle='#7bb356';g.beginPath();g.moveTo(cw,ch);g.lineTo(cw*.5,ch);g.lineTo(cw,ch*.4);g.fill();
+const a=X-42,b=Y-42;g.fillStyle='#d9bd4c';g.fillRect(PX(-a),PY(b),2*a*s,2*b*s);g.strokeStyle='#bd9f37';g.lineWidth=3;g.beginPath();for(let q=-a+10;q<a;q+=14){g.moveTo(PX(q),PY(b));g.lineTo(PX(q),PY(-b))}g.stroke();
+g.strokeStyle='rgba(255,255,255,.85)';g.lineWidth=3;g.setLineDash([10,8]);g.beginPath();g.roundRect(PX(-X),PY(Y),2*X*s,2*Y*s,45*s);g.stroke();g.setLineDash([]);
+text('Crosswind',PX(0),PY(b-20));text('Base',PX(0),PY(-b+10));[[-1,'Downwind'],[1,'Upwind']].forEach(([q,t])=>{g.save();g.translate(PX(q*(a-14)),PY(0));g.rotate(q*Math.PI/2);text(t,0,5);g.restore()})}
+else if(mode===2){g.fillStyle='#5f9f48';g.fillRect(PX(-30),0,60*s,ch);g.strokeStyle='rgba(255,255,255,.85)';g.lineWidth=3;g.setLineDash([10,10]);g.lineDashOffset=-cy*s;g.beginPath();g.moveTo(cw/2,Math.max(-20,PY(LEN)));g.lineTo(cw/2,ch);g.stroke();g.setLineDash([]);
+g.fillStyle='#3b4147';g.fillRect(PX(-16),PY(LEN+420),32*s,420*s);g.fillStyle='#fff';for(let q=-12;q<=9;q+=6)g.fillRect(PX(q),PY(LEN+24),3.4*s,18*s);for(let q=60;q<420;q+=30)g.fillRect(PX(-1),PY(LEN+q+15),2*s,15*s)}
+else{g.fillStyle='#7d8a5a';g.fillRect(PX(-17),0,34*s,ch);g.fillStyle='#555b5f';g.fillRect(PX(-12),0,24*s,ch);g.strokeStyle='#f2c230';g.lineWidth=3;g.setLineDash([14*s,10*s]);g.lineDashOffset=-cy*s;g.beginPath();g.moveTo(cw/2,0);g.lineTo(cw/2,ch);g.stroke();g.setLineDash([]);g.lineDashOffset=0}
+g.lineDashOffset=0;
+const w=W();if(mode!==1||done){const ux=-sin(w.f),uy=cos(w.f);g.strokeStyle='rgba(255,255,255,.45)';g.lineWidth=2.5;g.lineCap='round';g.beginPath();for(let i=0;i<14;i++){const sp=w.k*5,px=((hash(i,3)*cw+ux*sp*wt)%cw+cw)%cw,py=((hash(i,8)*ch+uy*sp*wt)%ch+ch)%ch;g.moveTo(px,py);g.lineTo(px-ux*22,py-uy*22)}g.stroke();
+const bx=sin(w.f)>-.1?cw-46:46,by=48;g.save();g.translate(bx,by);g.rotate(Math.atan2(uy,ux));g.strokeStyle='#13261c';g.lineWidth=11;const ar=()=>{g.beginPath();g.moveTo(-22,0);g.lineTo(20,0);g.moveTo(8,-11);g.lineTo(20,0);g.lineTo(8,11);g.lineJoin='round';g.stroke()};ar();g.strokeStyle='#f2c230';g.lineWidth=6;ar();g.restore();text(w.k+' kt',bx,by+42)}
+else text('Wind: ?',cw-12,26,16,'right');
+g.fillStyle='#fff';S.trail.forEach(([x,y])=>{g.beginPath();g.arc(PX(x),PY(y),2.4,0,7);g.fill()});
+const x=PX(S.x),y=PY(S.y),ps=s*(rect?.8:.66);if(coach){const[vx,vy]=vel(),q=Math.hypot(vx,vy),ll=(rect?58:78)*s;const line=(a,b,c,z)=>{g.lineCap='round';g.strokeStyle='rgba(16,48,28,.7)';g.lineWidth=z+3;g.beginPath();g.moveTo(x,y);g.lineTo(x+a,y+b);g.stroke();g.strokeStyle=c;g.lineWidth=z;g.stroke()};
+const nx=sin(S.h),ny=-cos(S.h);line(vx/q*ll,-vy/q*ll,'#fff',4);line(nx*ll*.8,ny*ll*.8,'#f2c230',4);const r=norm(S.h-Math.atan2(vx,vy)/D)>=0?1:-1;
+const px=-ny*r*26,py=nx*r*26;text('Nose',x+nx*ll*.8+px,y+ny*ll*.8+py+5,14,'center','#ffd95c');text('Path',x+vx/q*ll-px,y-vy/q*ll-py+5,14)}
+plane(x,y,S.h,S.r*.9,ps)};
+let pt=0;const loop=t=>{const dt=Math.min(.05,(t-pt)/1000||0);pt=t;if(run&&!paused){wt+=dt;step(dt*(slow?.55:1))}draw();requestAnimationFrame(loop)};
+const start=()=>{if(paused){paused=false;$('pause').textContent='Pause';$('card').hidden=true;return}if(done)reset();run=true;$('card').hidden=true;advise()};
+const halt=()=>{if(!run||paused)return;paused=true;key.L=key.R=false;$('L').classList.remove('on');$('R').classList.remove('on');$('pause').textContent='Resume';card('Paused','','Resume',false)};
+M.forEach((_,i)=>$('m'+i).onclick=()=>pick(i));$('go').onclick=start;$('nw').onclick=()=>{newWind();reset();start()};$('pause').onclick=()=>paused?start():halt();
+$('coach').onclick=()=>{coach=!coach;$('coach').setAttribute('aria-pressed',coach);if(run)advise()};$('slow').onclick=()=>{slow=!slow;$('slow').setAttribute('aria-pressed',slow)};
+const hold=(k,v)=>{key[k]=v;$(k).classList.toggle('on',v)};
+for(const k of['L','R']){const b=$(k);b.onpointerdown=e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch(_){}hold(k,true)};b.onpointerup=b.onpointercancel=b.onlostpointercapture=()=>hold(k,false);b.oncontextmenu=e=>e.preventDefault()}
+const kk={ArrowLeft:'L',ArrowRight:'R',a:'L',d:'R'};addEventListener('keydown',e=>{if(kk[e.key]){e.preventDefault();hold(kk[e.key],true)}else if(e.key==='p')paused?start():halt()});addEventListener('keyup',e=>{if(kk[e.key])hold(kk[e.key],false)});
+addEventListener('blur',halt);document.addEventListener('visibilitychange',()=>{if(document.hidden)halt()});
+const ro=new ResizeObserver(size);ro.observe($('view'));size();pick(0);requestAnimationFrame(loop);
+}</script></body></html>

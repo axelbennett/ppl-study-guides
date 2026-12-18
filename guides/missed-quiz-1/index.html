@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Missed quiz questions, explained</title>
+<meta name="claude:search" content="A visual review of fourteen missed private pilot quiz questions, each with a diagram, the correct answer, and why the other choices are wrong. Covers ground reference maneuvers, stabilized approaches, crosswind takeoffs, wing washout, stall recovery, load factor, wake turbulence, CTAF and UNICOM calls, mixture and EGT leaning, and flaps. Includes a quiz-me mode that hides answers until tapped. Dark glass-cockpit style like a flight display.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#e9f1f9,#07131e);--panel:light-dark(#ffffff,#0e2030);--panel2:light-dark(#f3f7fc,#132a3e);
+--ink:light-dark(#0a1a29,#e5effa);--mute:light-dark(#4b6074,#90a8bf);--line:light-dark(#c9d8e7,#1f3a52);
+--sky:light-dark(#0a64bd,#55b4ff);--skyf:light-dark(#d7e9fb,#103552);--mag:light-dark(#c3127f,#ff4fb6);--magf:light-dark(#fbe1f0,#3a1030);
+--ok:light-dark(#137a3c,#4fdc8c);--okf:light-dark(#dff3e6,#0f3322);--bad:light-dark(#b3261e,#ff6b62);--badf:light-dark(#fbe3e1,#3a1513);
+--warn:light-dark(#9a6200,#ffc14d);--rw:light-dark(#59656f,#3d4a57);--grass:light-dark(#d4e6c8,#14301f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Chakra Petch",Inter,sans-serif;line-height:1.08;margin:0}
+h1{font-size:clamp(34px,6vw,50px);font-weight:700}
+h2{font-size:clamp(26px,4vw,36px);font-weight:700}
+h3{font-size:20px;font-weight:600;line-height:1.25}
+p{margin:.55em 0}
+a{color:var(--sky)}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--mag);outline-offset:2px}
+.wrap{max-width:820px;margin:0 auto;padding:0 16px}
+html{scroll-padding-top:72px}
+.top{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-block:8px}
+.top a{flex:none;text-decoration:none;color:var(--mute);padding:10px 12px;border-radius:8px;font-size:15px;font-weight:500;min-height:44px;display:flex;align-items:center;background:var(--panel2)}
+.hero{background:linear-gradient(180deg,var(--skyf),var(--bg))}
+.hero .wrap{padding-block:30px 20px}
+.lead{font-size:18px;color:var(--mute)}
+.mix{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:18px}
+.mix h3{font-size:17px;margin-bottom:10px}
+.row{display:grid;grid-template-columns:9.5em minmax(0,1fr) 1.5em;gap:10px;align-items:center;font-size:15px;padding:5px 0;text-decoration:none;color:var(--ink)}
+.row i{display:block;height:14px;border-radius:7px;background:var(--mag)}
+.row b{font-family:"Chakra Petch";font-size:18px;text-align:end}
+.btn{border:1px solid var(--mag);background:var(--mag);color:#fff;padding:11px 18px;border-radius:10px;font-weight:600;min-height:44px;margin-top:16px}
+.btn[aria-pressed=true]{background:transparent;color:var(--mag)}
+.hint{font-size:14px;color:var(--mute);margin:.6em 0 0}
+section{padding:26px 0 6px}
+section>.wrap>h2{margin-bottom:6px}
+section>.wrap>p.sub{color:var(--mute);margin-top:0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px 16px;margin:16px 0;box-shadow:0 20px 50px -34px color-mix(in srgb,var(--sky) 60%,transparent)}
+.qn{font-size:14px;color:var(--mute);font-weight:500}
+.card h3{margin:4px 0 12px}
+.opts{display:grid;gap:8px;margin:0 0 14px;padding:0;list-style:none}
+.opt{width:100%;text-align:start;border:1px solid var(--line);background:var(--panel2);border-radius:10px;padding:11px 12px;min-height:44px;font-size:16px;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;cursor:default}
+.opt span{flex:1 1 14em}
+.opt em{font-style:normal;font-size:13px;font-weight:600;padding:2px 8px;border-radius:20px;flex:none}
+.opt.ok{border-color:var(--ok);background:var(--okf)}
+.opt.ok em{background:var(--ok);color:light-dark(#fff,#04121d)}
+.opt.you{border-color:var(--bad);background:var(--badf)}
+.opt.you em{background:var(--bad);color:light-dark(#fff,#04121d)}
+.fig{background:var(--panel2);border-radius:12px;padding:10px;margin:0 0 12px}
+.fig svg{display:block;width:100%;height:auto;max-width:560px;margin:0 auto}
+.rule{border-left:4px solid var(--sky);padding:6px 12px;background:var(--skyf);border-radius:0 10px 10px 0;font-weight:600;margin:12px 0}
+.wrong{margin:12px 0 0;padding:0;list-style:none;display:grid;gap:8px}
+.wrong li{border-left:3px solid var(--bad);padding:2px 0 2px 12px}
+.wrong b{color:var(--bad);font-weight:600}
+.calls{margin:10px 0 0;padding:0;list-style:none;display:grid;gap:6px;counter-reset:c}
+.calls li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;align-items:start}
+.calls li::before{counter-increment:c;content:counter(c);width:26px;height:26px;border-radius:50%;background:var(--mag);color:#fff;font:600 14px/26px Inter;text-align:center}
+.calls q{font-style:italic;quotes:"\201C" "\201D"}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.two div{border-radius:12px;padding:12px;background:var(--panel)}
+.two h4{margin:0 0 4px;font:600 18px "Chakra Petch",sans-serif}
+.bars{display:grid;gap:6px}
+.bar{display:grid;grid-template-columns:4.2em minmax(0,1fr) 3.4em;gap:8px;align-items:center;font-size:14px}
+.bar i{display:block;height:16px;border-radius:4px;background:var(--sky)}
+.bar.hot i{background:var(--bad)}
+.bar b{font-family:"Chakra Petch";text-align:end}
+.note{font-size:14px;color:var(--mute)}
+.seq{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.st{display:grid;gap:2px;text-align:center;font-size:14px;align-content:start}
+.st svg{max-width:110px}.st span{color:var(--mute);line-height:1.3}.st b.hm{color:var(--mag)}
+.st i{display:block;height:8px;border-radius:4px;background:var(--line);margin-top:6px}.st u{display:block;height:100%;border-radius:4px;background:var(--sky)}
+.seq::after{content:"Blue bar: throttle";grid-column:1/-1;font-size:13px;color:var(--mute);text-align:center}
+.quiz .card:not(.done) .opt{cursor:pointer}
+.quiz .card:not(.done) .opt{border-color:var(--line);background:var(--panel2)}
+.quiz .card:not(.done) .opt em,.quiz .card:not(.done) .exp{display:none}
+.quiz .card:not(.done) .opts::after{content:"Tap your answer to check it";font-size:14px;color:var(--mute)}
+.quiz .card:not(.done) .opt.pick{border-color:var(--sky);background:var(--skyf)}
+.card.done .opt.pick:not(.ok){border-color:var(--bad);background:var(--badf)}
+footer{padding:20px 0 40px;color:var(--mute);font-size:14px}
+svg text{font:14px Inter,sans-serif;fill:var(--ink)}
+svg .m{fill:var(--mute)} svg .b{font-weight:600} svg .tm{fill:var(--mag)} svg .ts{fill:var(--sky)} svg .tb{fill:var(--bad)} svg .to{fill:var(--ok)}
+svg .ln{stroke:var(--ink);fill:none;stroke-width:2}
+svg .lm{stroke:var(--mute);fill:none;stroke-width:1.5}
+svg .ls{stroke:var(--sky);fill:none;stroke-width:2.5}
+svg .lg{stroke:var(--mag);fill:none;stroke-width:2.5}
+svg .lb{stroke:var(--bad);fill:none;stroke-width:2.5}
+svg .dash{stroke-dasharray:6 5}
+svg .rw{fill:var(--rw)} svg .gr{fill:var(--grass)} svg .pl{fill:var(--ink)} svg .pm{fill:var(--mag)}
+svg .fk{fill:var(--panel)}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<marker id="ak" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" style="fill:var(--ink)"/></marker>
+<marker id="as" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" style="fill:var(--sky)"/></marker>
+<marker id="am" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" style="fill:var(--mag)"/></marker>
+<symbol id="side" viewBox="-20 -10 40 20"><path d="M-18,-1 L9,-3 Q18,-2 18,0.5 L9,2.5 L-18,1.2Z M-18,-1 L-16.5,-8.5 L-13,-8.5 L-10,-2Z M-4,-0.5 L7,-0.8 L6,1.6 L-4,1.2Z"/></symbol>
+<symbol id="top" viewBox="-20 -20 40 40"><path d="M0,-18 Q2,-17 2,-12 L2,-6 L18,-4 L18,0 L2,1 L1,11 L7,13 L7,16 L0,15 L-7,16 L-7,13 L-1,11 L-2,1 L-18,0 L-18,-4 L-2,-6 L-2,-12 Q-2,-17 0,-18Z"/></symbol>
+</defs></svg>
+
+<nav class="top" aria-label="Sections"><div class="wrap">
+<a href="#stalls">Stalls and wings</a><a href="#takeoff">Takeoff and landing</a><a href="#airport">Airport and radio</a><a href="#engine">Engine</a><a href="#maneuvers">Maneuvers</a>
+</div></nav>
+
+<header class="hero"><div class="wrap">
+<h1>Your 14 missed questions, explained</h1>
+<p class="lead">Each one gets a picture, the rule to remember, and why the answer you picked doesn't work. Most of the misses come down to stalls and wings, so start there.</p>
+<div class="mix">
+<h3>Where the misses cluster</h3>
+<a class="row" href="#stalls"><span>Stalls and wings</span><i style="width:100%"></i><b>5</b></a>
+<a class="row" href="#takeoff"><span>Takeoff and landing</span><i style="width:60%"></i><b>3</b></a>
+<a class="row" href="#airport"><span>Airport and radio</span><i style="width:60%"></i><b>3</b></a>
+<a class="row" href="#engine"><span>Engine mixture</span><i style="width:40%"></i><b>2</b></a>
+<a class="row" href="#maneuvers"><span>Maneuvers</span><i style="width:20%"></i><b>1</b></a>
+</div>
+<button class="btn" id="qbtn" type="button" aria-pressed="false">Quiz me first</button>
+<p class="hint">Quiz mode hides the answers. Tap a choice to check yourself and open the explanation.</p>
+</div></header>
+
+<main>
+<!-- ============ STALLS ============ -->
+<section id="stalls"><div class="wrap">
+<h2>Stalls and wings</h2>
+<p class="sub">One idea runs through all five: a wing stalls when its angle of attack passes the critical angle, at any speed or attitude.</p>
+
+<article class="card" id="q4">
+<div class="qn">Question 4</div>
+<h3>How does an airplane's wing design prevent a completely stalled condition?</h3>
+<ul class="opts">
+<li><button class="opt" type="button"><span>The smoothness of its surface helps prevent a stall.</span></button></li>
+<li><button class="opt ok" type="button"><span>The wing is twisted from root to tip, allowing the tip to have a lower angle of attack.</span><em>Correct</em></button></li>
+<li><button class="opt you" type="button"><span>It has a high-speed airfoil design at the wing tip.</span><em>Your answer</em></button></li>
+</ul>
+<div class="exp">
+<div class="fig"><svg viewBox="0 0 340 215" role="img" aria-label="Top view of a wing with the stall starting at the root while the tip keeps flying, plus root and tip airfoil sections showing the tip at a lower angle of attack">
+<path d="M20,30 L320,48 L320,74 L20,96Z" class="fk" style="stroke:var(--ink);stroke-width:1.5"/>
+<path d="M20,30 L140,37 L140,86 L20,96Z" style="fill:var(--bad);opacity:.35"/>
+<path d="M230,43 L320,48 L320,74 L230,79Z" style="fill:var(--ok);opacity:.3"/>
+<path d="M240,73 L318,69" style="stroke:var(--ink);stroke-width:1.5"/>
+<text x="80" y="66" text-anchor="middle" class="b tb">Stalls first</text>
+<text x="275" y="64" text-anchor="middle" class="b to">Still flying</text>
+<text x="20" y="20" class="m">Root (fuselage)</text>
+<text x="320" y="20" text-anchor="end" class="m">Tip, with aileron</text>
+<g transform="translate(40,160) rotate(-14)"><path d="M0,0 C8,-9 40,-9 70,0 C40,3 8,4 0,0Z" class="pl"/><path d="M-8,0 L80,0" class="lm dash"/></g>
+<g transform="translate(220,160) rotate(-6)"><path d="M0,0 C8,-9 40,-9 70,0 C40,3 8,4 0,0Z" class="pl"/><path d="M-8,0 L80,0" class="lm dash"/></g>
+<path d="M10,182 L100,182" class="ls" marker-end="url(#as)"/><path d="M190,182 L280,182" class="ls" marker-end="url(#as)"/>
+<text x="10" y="205">Root: higher angle</text>
+<text x="190" y="205">Tip: lower angle</text>
+<text x="105" y="186" class="ts">wind</text><text x="285" y="186" class="ts">wind</text>
+</svg></div>
+<p class="rule">Washout: the wing is twisted so the tip meets the air at a lower angle than the root. The root reaches the critical angle first, so the tips and their ailerons keep working.</p>
+<p>That gives you a gentle stall: buffet from the root hits the tail as a warning, the nose drops, and you still have roll control instead of a wing suddenly falling off.</p>
+<ul class="wrong">
+<li><b>High-speed airfoil at the tip.</b> The trick is a lower angle of attack at the tip, not a speed-optimized shape. Some wings do use a different tip airfoil that stalls at a higher angle, but that is about stall angle, not high speed.</li>
+<li><b>Smooth surface.</b> Smoothness cuts drag, but every wing still stalls at its critical angle. Roughness like frost makes it stall earlier; smoothness does not choose which part stalls first.</li>
+</ul>
+</div>
+</article>
+
+<article class="card" id="q10">
+<div class="qn">Question 10</div>
+<h3>Power-off stall recovery is made:</h3>
+<ul class="opts">
+<li><button class="opt" type="button"><span>By maintaining the nose attitude and adding full power.</span></button></li>
+<li><button class="opt ok" type="button"><span>By lowering the nose and simultaneously adding full power.</span><em>Correct</em></button></li>
+<li><button class="opt you" type="button"><span>By lowering the nose and retarding the throttle to idle.</span><em>Your answer</em></button></li>
+</ul>
+<div class="exp">
+<div class="fig seq" role="img" aria-label="Power-off stall recovery: stalled nose high at idle, nose lowered with full power, then a climb"><div class="st"><svg viewBox="-30 -22 60 44" aria-hidden="true"><path d="M-30,6 L30,6" class="lm dash"/><use href="#side" x="-24" y="-12" width="48" height="24" transform="rotate(-18)" class="pl"/></svg><b>1. Stalled</b><span>idle, landing setup</span><i><u style="width:8%"></u></i></div><div class="st"><svg viewBox="-30 -22 60 44" aria-hidden="true"><path d="M-30,6 L30,6" class="lm dash"/><use href="#side" x="-24" y="-12" width="48" height="24" transform="rotate(3)" class="pm"/></svg><b class="hm">2. Recover</b><span>nose down and full power at once</span><i><u style="width:100%"></u></i></div><div class="st"><svg viewBox="-30 -22 60 44" aria-hidden="true"><path d="M-30,6 L30,6" class="lm dash"/><use href="#side" x="-24" y="-12" width="48" height="24" transform="rotate(-8)" class="pl"/></svg><b>3. Climb</b><span>Vy, flaps up in steps</span><i><u style="width:100%"></u></i></div></div>
+<p class="rule">Every stall recovery starts with lower angle of attack. In a power-off stall you are already at idle, so you add full power at the same moment to stop the sink.</p>
+<p>Power-off stalls simulate the approach to landing: low, slow, flaps out, throttle back. Down there, altitude is the thing you can't afford to lose.</p>
+<ul class="wrong">
+<li><b>Lower the nose and go to idle.</b> The throttle is already at idle in this stall. Leaving it there means the only way to get flying speed back is by diving, which burns the altitude you don't have on approach.</li>
+<li><b>Keep the nose attitude and add power.</b> Holding the nose up keeps the angle of attack above critical, so the wing stays stalled no matter how much power you add.</li>
+</ul>
+</div>
+</article>
+
+<article class="card" id="q12">
+<div class="qn">Question 12</div>
+<h3>To recover from a power-on stall:</h3>
+<ul class="opts">
+<li><button class="opt you" type="button"><span>Add full power and lower the pitch attitude.</span><em>Your answer</em></button></li>
+<li><button class="opt" type="button"><span>Add full power and climb.</span></button></li>
+<li><button class="opt ok" type="button"><span>Lower the pitch attitude to slightly below level flight.</span><em>Correct</em></button></li>
+</ul>
+<div class="exp">
+<div class="fig seq" role="img" aria-label="Power-on stall recovery: stalled nose high at climb power, pitch lowered slightly below the horizon, then back to a climb"><div class="st"><svg viewBox="-30 -22 60 44" aria-hidden="true"><path d="M-30,6 L30,6" class="lm dash"/><use href="#side" x="-24" y="-12" width="48" height="24" transform="rotate(-24)" class="pl"/></svg><b>1. Stalled</b><span>climb power, nose high</span><i><u style="width:100%"></u></i></div><div class="st"><svg viewBox="-30 -22 60 44" aria-hidden="true"><path d="M-30,6 L30,6" class="lm dash"/><use href="#side" x="-24" y="-12" width="48" height="24" transform="rotate(5)" class="pm"/></svg><b class="hm">2. Recover</b><span>pitch just below the horizon</span><i><u style="width:100%"></u></i></div><div class="st"><svg viewBox="-30 -22 60 44" aria-hidden="true"><path d="M-30,6 L30,6" class="lm dash"/><use href="#side" x="-24" y="-12" width="48" height="24" transform="rotate(-8)" class="pl"/></svg><b>3. Climb</b><span>back to Vy</span><i><u style="width:100%"></u></i></div></div>
+<p class="rule">Power is already on in a power-on stall. The one thing that fixes it is lowering the pitch to slightly below level so the angle of attack drops below critical.</p>
+<p>Power-on stalls simulate a departure: takeoff or climb power, nose too high. Compare the power bars with question 10: there the recovery adds power because it was at idle; here it is already full.</p>
+<ul class="wrong">
+<li><b>Add full power and lower the pitch.</b> Close, and lowering the pitch is right. But power is part of the setup, not the fix, so "add full power" answers a different stall. The best answer names only the action that breaks this stall.</li>
+<li><b>Add full power and climb.</b> Climbing raises the angle of attack again and keeps you stalled, or sets up a secondary stall.</li>
+</ul>
+</div>
+</article>
+
+<article class="card" id="q11">
+<div class="qn">Question 11</div>
+<h3>The load factor on an airplane increases with:</h3>
+<ul class="opts">
+<li><button class="opt you" type="button"><span>Any moderate change in pitch attitude, increase in weight, and steep turns.</span><em>Your answer</em></button></li>
+<li><button class="opt ok" type="button"><span>Flying steep turns and making abrupt changes in airplane attitude.</span><em>Correct</em></button></li>
+<li><button class="opt" type="button"><span>Increase in weight, an increase in power, and any moderate pitch change.</span></button></li>
+</ul>
+<div class="exp">
+<div class="fig">
+<div class="bars" role="img" aria-label="Load factor in a level turn by bank angle">
+<div class="bar"><span>0°</span><i style="width:25%"></i><b>1.0 G</b></div>
+<div class="bar"><span>30°</span><i style="width:29%"></i><b>1.15 G</b></div>
+<div class="bar"><span>45°</span><i style="width:35%"></i><b>1.41 G</b></div>
+<div class="bar"><span>60°</span><i style="width:50%"></i><b>2.0 G</b></div>
+<div class="bar"><span>70°</span><i style="width:73%"></i><b>2.9 G</b></div>
+<div class="bar hot"><span>75°</span><i style="width:97%"></i><b>3.9 G</b></div>
+</div>
+<p class="note">Level turn, any airplane. Past 60° the G climbs fast; 75° passes the 3.8 G limit of a normal-category airplane. Stall speed rises with the square root of G: at 60° (2 G) a 48 kt stall speed becomes about 68 kt.</p>
+</div>
+<p class="rule">Load factor is lift divided by weight. It goes up when you ask the wing for more lift than the weight: steep turns and abrupt pull-ups or attitude changes.</p>
+<ul class="wrong">
+<li><b>Increase in weight.</b> Load factor is a ratio. A heavier airplane in straight and level flight still pulls exactly 1 G. Weight changes the stall speed, not the load factor.</li>
+<li><b>Moderate pitch change.</b> Gentle changes barely load the airplane. The key word in the right answer is "abrupt."</li>
+<li><b>Increase in power.</b> Power changes speed and climb, not G.</li>
+</ul>
+</div>
+</article>
+
+<article class="card" id="q15">
+<div class="qn">Question 15</div>
+<h3>Extending the flaps:</h3>
+<ul class="opts">
+<li><button class="opt" type="button"><span>Increases the stalling speed.</span></button></li>
+<li><button class="opt you" type="button"><span>Allows for more stable control in a slow flight condition.</span><em>Your answer</em></button></li>
+<li><button class="opt ok" type="button"><span>Lowers the stalling speed.</span><em>Correct</em></button></li>
+</ul>
+<div class="exp">
+<div class="fig">
+<svg viewBox="0 0 340 110" role="img" aria-label="An airfoil clean and with the flap deflected down, showing more camber">
+<g transform="translate(20,40)"><path d="M0,0 C8,-12 50,-14 130,-2 C60,4 10,5 0,0Z" class="pl"/></g>
+<g transform="translate(190,40)"><path d="M0,0 C8,-12 50,-14 96,-6 L128,14 L124,17 L92,3 C50,5 10,5 0,0Z" class="pm"/></g>
+<text x="85" y="80" text-anchor="middle" class="b">Clean</text>
+<text x="255" y="80" text-anchor="middle" class="b tm">Flaps down</text>
+<text x="170" y="102" text-anchor="middle" class="m">More camber = more lift at the same speed</text>
+</svg>
+<div class="bars" style="margin-top:8px">
+<div class="bar"><span>Clean</span><i style="width:80%"></i><b>48 kt</b></div>
+<div class="bar"><span>Full flap</span><i style="width:67%;background:var(--mag)"></i><b>40 kt</b></div>
+</div>
+<p class="note">Cessna 172S stall speeds from its POH (KIAS). Check the numbers for the airplane you fly.</p>
+</div>
+<p class="rule">Flaps add camber (and on many airplanes, wing area), which raises the most lift the wing can make. The wing can hold up the airplane at a lower speed, so the stall speed drops.</p>
+<p>That is why you can fly a slower, steeper approach with flaps out. They also add drag, which is useful for steepening the descent without picking up speed.</p>
+<ul class="wrong">
+<li><b>More stable control in slow flight.</b> Flaps don't make controls more stable. At slow speed the controls feel mushy because less air flows over them, flaps or not. The defining effect of flaps is the lower stall speed.</li>
+<li><b>Increases the stalling speed.</b> The reverse. Raising flaps is what raises the stall speed, which is why you bring them up in steps on a go-around.</li>
+</ul>
+</div>
+</article>
+</div></section>
+
+<!-- ============ TAKEOFF & LANDING ============ -->
+<section id="takeoff"><div class="wrap">
+<h2>Takeoff and landing</h2>
+<p class="sub">Two of these are the same crosswind climbout asked from both ends, so they share one picture.</p>
+
+<article class="card" id="q5">
+<div class="qn">Questions 5 and 6</div>
+<h3>Crosswind takeoff: what do you do right after liftoff, and once well above the runway?</h3>
+<p class="note" style="margin-top:0">Q6, immediately after liftoff:</p>
+<ul class="opts" data-pair="a">
+<li><button class="opt ok" type="button"><span>Keep the airplane in a sideslip.</span><em>Correct</em></button></li>
+<li><button class="opt" type="button"><span>Neutralize the controls for a normal takeoff.</span></button></li>
+<li><button class="opt you" type="button"><span>Allow the airplane to crab into the wind.</span><em>Your answer</em></button></li>
+</ul>
+<p class="note">Q5, established in a climb and well above the runway:</p>
+<ul class="opts" data-pair="b">
+<li><button class="opt" type="button"><span>Keep the airplane in a sideslip.</span></button></li>
+<li><button class="opt ok" type="button"><span>Allow the airplane to crab into the wind.</span><em>Correct</em></button></li>
+<li><button class="opt you" type="button"><span>Neutralize the controls for a normal takeoff.</span><em>Your answer</em></button></li>
+</ul>
+<div class="exp">
+<div class="fig"><svg viewBox="0 0 340 300" role="img" aria-label="Top view of a crosswind takeoff from the left: ground roll with aileron into the wind, sideslip just after liftoff tracking the centerline, then crabbed into the wind well above the runway">
+<rect x="120" y="150" width="56" height="148" class="rw"/>
+<path d="M148,156 L148,296" style="stroke:#fff;stroke-width:2;stroke-dasharray:10 10"/>
+<path d="M148,10 L148,150" class="lm dash"/>
+<path d="M14,120 L76,120" class="ls" marker-end="url(#as)"/><path d="M14,150 L76,150" class="ls" marker-end="url(#as)"/>
+<text x="14" y="108" class="b ts">Wind</text>
+<use href="#top" x="128" y="238" width="40" height="40" class="pl"/>
+<use href="#top" x="128" y="150" width="40" height="40" class="pm"/>
+<use href="#top" x="126" y="32" width="44" height="44" transform="rotate(-22 148 54)" class="pl"/>
+<path d="M148,170 L148,120" class="lg dash"/>
+<text x="190" y="244" class="b">1. Ground roll</text><text x="190" y="261" class="m">full aileron into wind,</text><text x="190" y="277" class="m">less as speed builds</text>
+<text x="190" y="158" class="b tm">2. Just after liftoff</text><text x="190" y="175" class="m">sideslip: upwind wing</text><text x="190" y="191" class="m">low, on centerline</text>
+<text x="190" y="44" class="b">3. Well above</text><text x="190" y="61" class="m">level the wings, turn</text><text x="190" y="77" class="m">into the wind: crab</text>
+</svg></div>
+<p class="rule">Low and close: sideslip, so the airplane points and moves straight down the runway. High and clear: crab, so you climb efficiently while the heading corrects for drift.</p>
+<p>Right after liftoff the airplane could still settle back onto the runway. In a sideslip the wheels are lined up with the direction of travel, so a touchdown doesn't slam the gear sideways. Once you are safely clear, a sideslip is cross-controlled and draggy, so you swap it for a coordinated crab.</p>
+<ul class="wrong">
+<li><b>Crab immediately after liftoff (Q6).</b> If you crab while still a few feet up and the airplane settles back, it touches down moving sideways. Crab too early also lets you drift off the centerline toward the runway edge.</li>
+<li><b>Neutralize the controls (Q5).</b> With neutral controls nothing corrects for the wind. The crab is the correction; "neutral" just means letting the airplane drift wherever the wind takes it.</li>
+<li><b>Sideslip well above the runway (Q5).</b> It works, but it is cross-controlled, uncomfortable and costs climb performance for no reason once you are clear of the ground.</li>
+</ul>
+<p class="note">Same picture in reverse on landing: crab on final, then sideslip for the touchdown.</p>
+</div>
+</article>
+
+<article class="card" id="q3">
+<div class="qn">Question 3</div>
+<h3>On final approach, one of the fixed values you should maintain is:</h3>
+<ul class="opts">
+<li><button class="opt you" type="button"><span>Your desired flap setting.</span><em>Your answer</em></button></li>
+<li><button class="opt ok" type="button"><span>The approach speed.</span><em>Correct</em></button></li>
+<li><button class="opt" type="button"><span>Your crab angle.</span></button></li>
+</ul>
+<div class="exp">
+<div class="fig"><svg viewBox="0 0 340 170" role="img" aria-label="Side view of a stabilized approach down a glidepath to the runway with the approach speed held fixed while pitch and power make corrections">
+<rect x="0" y="146" width="340" height="24" class="gr"/>
+<rect x="240" y="142" width="100" height="6" class="rw"/>
+<path d="M14,30 L262,143" class="ls dash"/>
+<use href="#side" x="40" y="37" width="60" height="30" transform="rotate(14 70 52)" class="pl"/>
+<rect x="170" y="6" width="164" height="48" rx="8" style="fill:var(--magf);stroke:var(--mag)"/>
+<text x="252" y="26" text-anchor="middle" class="b tm">Fixed: approach speed</text>
+<text x="252" y="45" text-anchor="middle" class="tm">e.g. 65 KIAS, every time</text>
+<text x="14" y="96" class="m">Varies:</text>
+<text x="14" y="113">pitch, power,</text>
+<text x="14" y="130">crab angle</text>
+<text x="262" y="132" text-anchor="middle" class="b">aim point</text>
+</svg></div>
+<p class="rule">A stabilized approach holds three things constant: the approach speed, the glidepath, and a fixed aim point. Pitch and power are what you adjust to keep them there.</p>
+<p>Use the speed your POH and instructor give you; in a Cessna 172 with full flaps that is often around 60 to 70 KIAS.</p>
+<ul class="wrong">
+<li><b>Flap setting.</b> You choose flaps, and you may add the last notch on final. It is a configuration choice, not a value you track and hold like a target speed.</li>
+<li><b>Crab angle.</b> Wind usually weakens and shifts as you descend, so the crab must keep changing to stay on the centerline, and near the ground you trade it for a sideslip.</li>
+</ul>
+</div>
+</article>
+</div></section>
+
+<!-- ============ AIRPORT & RADIO ============ -->
+<section id="airport"><div class="wrap">
+<h2>Airport and radio</h2>
+<p class="sub">Who you talk to, when you talk, and the invisible hazard behind big airplanes.</p>
+
+<article class="card" id="q7">
+<div class="qn">Question 7</div>
+<h3>Wake turbulence vortices tend to:</h3>
+<ul class="opts">
+<li><button class="opt you" type="button"><span>Climb about 400 to 500 feet per minute, and level off about 900 feet above the flight path of the generating airplane.</span><em>Your answer</em></button></li>
+<li><button class="opt" type="button"><span>Stay level behind the generating airplane.</span></button></li>
+<li><button class="opt ok" type="button"><span>Descend about 400 to 500 feet per minute, and level off about 900 feet below the flight path of the generating airplane.</span><em>Correct</em></button></li>
+</ul>
+<div class="exp">
+<div class="fig"><svg viewBox="0 0 340 200" role="img" aria-label="Side view of a large airplane trailing wake vortices that sink and level off about 900 feet below its flight path, with a small airplane safely above the path">
+<rect x="0" y="0" width="340" height="48" style="fill:var(--okf)"/>
+<text x="10" y="40" class="b to">Safe: at or above their path</text>
+<path d="M10,48 L250,48" class="ln dash"/>
+<use href="#side" x="240" y="26" width="90" height="45" class="pl"/>
+<path d="M245,54 C200,60 160,130 110,150 L20,152" class="ls dash"/>
+<g style="fill:none;stroke:var(--sky);stroke-width:2">
+<circle cx="225" cy="62" r="6"/><circle cx="188" cy="88" r="8"/><circle cx="152" cy="125" r="9"/><circle cx="100" cy="151" r="9"/><circle cx="50" cy="152" r="9"/></g>
+<path d="M18,52 L18,146" class="ln" marker-start="url(#ak)" marker-end="url(#ak)"/>
+<text x="26" y="105" class="b">~900 ft</text>
+<text x="196" y="118" class="ts b">sinks 400–500 fpm</text>
+<text x="20" y="178" class="ts">then levels off and drifts with the wind</text>
+<use href="#side" x="140" y="4" width="40" height="20" class="pm"/>
+</svg></div>
+<p class="rule">Vortices are made by the wing pushing air down to create lift, so they sink: about 400 to 500 fpm, leveling off around 900 ft below the big airplane's path.</p>
+<p>So stay at or above the flight path of a heavier airplane. Landing behind one, touch down beyond where it touched down. Departing behind one, lift off before where it rotated. Near the ground, vortices spread sideways and a light crosswind can hold one over the runway.</p>
+<ul class="wrong">
+<li><b>Climb and level off 900 ft above.</b> Backwards. Lift pushes air downward, and that is the air rolling up into the vortices, so they sink.</li>
+<li><b>Stay level.</b> They don't hold altitude; they descend until they level off well below the path.</li>
+</ul>
+</div>
+</article>
+
+<article class="card" id="q8">
+<div class="qn">Question 8</div>
+<h3>When landing at a pilot-controlled airport, it's a good idea to announce your position:</h3>
+<ul class="opts">
+<li><button class="opt ok" type="button"><span>When approaching the airport and on each leg of the pattern.</span><em>Correct</em></button></li>
+<li><button class="opt you" type="button"><span>Final only.</span><em>Your answer</em></button></li>
+<li><button class="opt" type="button"><span>Downwind only.</span></button></li>
+</ul>
+<div class="exp">
+<div class="fig"><svg viewBox="0 0 340 215" role="img" aria-label="Left-hand traffic pattern with numbered position call points: inbound, entering downwind on the 45, downwind, base, final, and clear of the runway">
+<rect x="110" y="160" width="120" height="12" class="rw"/>
+<path d="M230,166 L296,166 Q318,166 318,144 L318,82 Q318,60 296,60 L52,60 Q30,60 30,82 L30,144 Q30,166 52,166 L110,166" class="lg" marker-end="url(#am)"/>
+<path d="M312,8 L246,56" class="lg dash" marker-end="url(#am)"/>
+<g style="fill:var(--mag)"><circle cx="318" cy="16" r="11"/><circle cx="268" cy="40" r="11"/><circle cx="170" cy="60" r="11"/><circle cx="30" cy="113" r="11"/><circle cx="80" cy="166" r="11"/><circle cx="170" cy="192" r="11"/></g>
+<g style="fill:#fff;font-weight:600" text-anchor="middle"><text x="318" y="21" style="fill:#fff">1</text><text x="268" y="45" style="fill:#fff">2</text><text x="170" y="65" style="fill:#fff">3</text><text x="30" y="118" style="fill:#fff">4</text><text x="80" y="171" style="fill:#fff">5</text><text x="170" y="197" style="fill:#fff">6</text></g>
+<text x="170" y="88" text-anchor="middle" class="m">Downwind</text>
+<text x="40" y="150" class="m">Base</text>
+<text x="170" y="152" text-anchor="middle" class="m">Final → runway</text>
+</svg></div>
+<ol class="calls">
+<li><span>About 10 miles out: <q>Traffic, Cessna 123AB, ten miles east, inbound to land runway 33.</q></span></li>
+<li><span>Entering the pattern on the 45: <q>…entering left downwind runway 33.</q></span></li>
+<li><span>Midfield downwind, if busy: <q>…left downwind runway 33.</q></span></li>
+<li><span>Turning base: <q>…left base runway 33.</q></span></li>
+<li><span>Turning final: <q>…final runway 33.</q></span></li>
+<li><span>After landing: <q>…clear of runway 33.</q></span></li>
+</ol>
+<p class="note">Start and end each call with the airport name so pilots at nearby fields on the same frequency know which field you mean. Sample tail number and runway.</p>
+<p class="rule">At a non-towered field nobody is sequencing traffic for you. Calls on every leg let everyone build the same mental picture of who is where.</p>
+<ul class="wrong">
+<li><b>Final only.</b> By the time you call final, someone on a straight-in or a wide base may already be converging with you. Early calls give everyone time to sort it out.</li>
+<li><b>Downwind only.</b> Leaves out where you are on base and final, the riskiest part of the pattern for midair conflicts.</li>
+</ul>
+</div>
+</article>
+
+<article class="card" id="q9">
+<div class="qn">Question 9</div>
+<h3>If an airport has both UNICOM and CTAF frequencies and you want information about the airport or FBO services:</h3>
+<ul class="opts">
+<li><button class="opt ok" type="button"><span>Call on the UNICOM frequency.</span><em>Correct</em></button></li>
+<li><button class="opt" type="button"><span>Call the local ATC center.</span></button></li>
+<li><button class="opt you" type="button"><span>Call on the airport's CTAF frequency.</span><em>Your answer</em></button></li>
+</ul>
+<div class="exp">
+<div class="fig two">
+<div style="border:2px solid var(--sky)"><h4 style="color:var(--sky)">CTAF</h4><p style="margin:0"><b>Pilots talking to pilots.</b> Position reports and intentions in the pattern. Keep it clear for traffic.</p></div>
+<div style="border:2px solid var(--mag)"><h4 style="color:var(--mag)">UNICOM</h4><p style="margin:0"><b>A ground station at the airport</b>, usually the FBO. Fuel, parking, rental cars, a ride, airport advisories.</p></div>
+</div>
+<p class="rule">Business and services go to UNICOM. Traffic talk goes on CTAF.</p>
+<p>At many small fields the CTAF and the UNICOM are the same frequency (often 122.7, 122.8 or 123.0), and then you use that one for both. The question says the airport has separate ones, so the FBO request goes on UNICOM.</p>
+<ul class="wrong">
+<li><b>CTAF.</b> Asking about fuel or a courtesy car there clutters the frequency other pilots need for position reports.</li>
+<li><b>The ATC center.</b> Centers handle en route traffic over large areas. They don't know whether the FBO has fuel or a hangar open.</li>
+</ul>
+</div>
+</article>
+</div></section>
+
+<!-- ============ ENGINE ============ -->
+<section id="engine"><div class="wrap">
+<h2>Engine mixture</h2>
+<p class="sub">Both misses sit on the same line: too much fuel on one end, too little on the other.</p>
+
+<article class="card" id="q13">
+<div class="qn">Question 13</div>
+<h3>A mixture that is set too rich:</h3>
+<ul class="opts">
+<li><button class="opt you" type="button"><span>Will limit fuel flow to the engine.</span><em>Your answer</em></button></li>
+<li><button class="opt ok" type="button"><span>Will create spark plug fouling.</span><em>Correct</em></button></li>
+<li><button class="opt" type="button"><span>Will cause the engine to overheat.</span></button></li>
+</ul>
+<div class="exp">
+<div class="fig"><svg viewBox="0 0 340 150" role="img" aria-label="Mixture scale from too lean on the left to too rich on the right with the effects of each end">
+<defs><linearGradient id="mixg" x1="0" x2="1"><stop offset="0" style="stop-color:var(--bad)"/><stop offset=".5" style="stop-color:var(--ok)"/><stop offset="1" style="stop-color:var(--sky)"/></linearGradient></defs>
+<rect x="10" y="40" width="320" height="18" rx="9" fill="url(#mixg)"/>
+<text x="10" y="28" class="b tb">Too lean</text><text x="330" y="28" text-anchor="end" class="b ts">Too rich</text>
+<text x="170" y="28" text-anchor="middle" class="b to">Set right</text>
+<text x="10" y="82">Not enough fuel</text><text x="10" y="100" class="m">runs hot</text><text x="10" y="118" class="m">detonation</text><text x="10" y="136" class="m">rough, power loss</text>
+<text x="330" y="82" text-anchor="end">Extra fuel</text><text x="330" y="100" text-anchor="end" class="m">fouled plugs</text><text x="330" y="118" text-anchor="end" class="m">runs cool, rough</text><text x="330" y="136" text-anchor="end" class="m">wasted fuel</text>
+</svg></div>
+<p class="rule">Too rich means extra fuel that doesn't burn completely. It leaves carbon and lead deposits on the spark plugs, which fouls them and makes the engine run rough.</p>
+<p>That is why you lean on the ground during taxi and why a rough engine at a high-elevation airport is often too rich, not too lean.</p>
+<ul class="wrong">
+<li><b>Limits fuel flow.</b> The opposite. Rich means more fuel flowing per unit of air. Limiting fuel is what leaning does.</li>
+<li><b>Overheats the engine.</b> That is the too-lean end. Extra fuel actually cools the cylinders, which is why full rich is used for takeoff and climb at low altitude.</li>
+</ul>
+</div>
+</article>
+
+<article class="card" id="q14">
+<div class="qn">Question 14</div>
+<h3>For best economy, lean the mixture to peak EGT and:</h3>
+<ul class="opts">
+<li><button class="opt you" type="button"><span>Increase the peak EGT by 50 degrees.</span><em>Your answer</em></button></li>
+<li><button class="opt" type="button"><span>Reduce the peak EGT by 50 degrees.</span></button></li>
+<li><button class="opt ok" type="button"><span>Leave it set at peak EGT.</span><em>Correct</em></button></li>
+</ul>
+<div class="exp">
+<div class="fig"><svg viewBox="0 0 340 215" role="img" aria-label="Exhaust gas temperature curve rising to a peak as the mixture is leaned, with best power on the rich side and best economy at the peak">
+<path d="M30,180 L330,180 M30,180 L30,14" class="lm"/>
+<text x="36" y="200" class="m">Rich</text><text x="324" y="200" text-anchor="end" class="m">Lean →</text>
+<text x="38" y="24" class="m">EGT</text>
+<path d="M30,165 C110,150 150,60 210,60 C255,60 290,100 330,145" class="ls"/>
+<path d="M210,24 L210,52" class="lb dash"/>
+<text x="216" y="30" class="tb b">+50°: not possible</text>
+<circle cx="210" cy="60" r="7" style="fill:var(--mag)"/>
+<text x="210" y="84" text-anchor="middle" class="b tm">Best economy</text><text x="210" y="100" text-anchor="middle" class="tm">peak EGT</text>
+<circle cx="148" cy="92" r="6" style="fill:var(--ink)"/>
+<text x="140" y="122" text-anchor="end" class="b">Best power</text><text x="140" y="138" text-anchor="end" class="m">~100° rich of peak</text>
+</svg></div>
+<p class="rule">Lean until EGT peaks and leave it there. Peak EGT is the most complete burn per drop of fuel, so it gives the best range.</p>
+<p>Your POH has the final word: some engines want a set amount rich of peak, or allow lean of peak. For this quiz, peak equals best economy.</p>
+<ul class="wrong">
+<li><b>Increase peak by 50°.</b> Peak is the highest EGT the engine can reach. Leaning further makes EGT fall, not rise, so "50° above peak" doesn't exist.</li>
+<li><b>Reduce by 50°.</b> Enriching to 50° rich of peak burns more fuel and moves you toward best power, not best economy.</li>
+</ul>
+</div>
+</article>
+</div></section>
+
+<!-- ============ MANEUVERS ============ -->
+<section id="maneuvers"><div class="wrap">
+<h2>Maneuvers</h2>
+<p class="sub">Ground reference means flying a fixed path over the ground while the wind tries to push you off it.</p>
+
+<article class="card" id="q1">
+<div class="qn">Question 1</div>
+<h3>The three types of ground reference maneuvers are:</h3>
+<ul class="opts">
+<li><button class="opt" type="button"><span>Rectangular courses, straight-and-level flight, and chandelles.</span></button></li>
+<li><button class="opt ok" type="button"><span>Rectangular course, S-turns across a road, and turns around a point.</span><em>Correct</em></button></li>
+<li><button class="opt you" type="button"><span>S-turns, chandelles, and slow flight.</span><em>Your answer</em></button></li>
+</ul>
+<div class="exp">
+<div class="fig"><svg viewBox="0 0 340 198" role="img" aria-label="The three ground reference maneuvers from above: a rectangular course around a field, S-turns across a road, and a circle around a point, with wind from the left">
+<path d="M10,14 L60,14" class="ls" marker-end="url(#as)"/><text x="66" y="18" class="ts b">Wind</text>
+<rect x="24" y="58" width="62" height="56" class="gr"/>
+<rect x="12" y="44" width="86" height="84" rx="6" class="lg dash"/>
+<path d="M120,96 L222,96" style="stroke:var(--rw);stroke-width:6"/>
+<path d="M171,34 A31,31 0 0 1 171,96 A31,31 0 0 0 171,158" class="lg dash"/>
+<circle cx="285" cy="96" r="5" style="fill:var(--ink)"/>
+<circle cx="285" cy="96" r="40" class="lg dash"/>
+<g text-anchor="middle" class="b"><text x="55" y="160">Rectangular</text><text x="55" y="177">course</text>
+<text x="171" y="174">S-turns</text><text x="171" y="190" style="font-weight:400" class="m">across a road</text>
+<text x="285" y="160">Turns around</text><text x="285" y="177">a point</text></g>
+</svg></div>
+<p class="rule">Rectangular course, S-turns across a road, turns around a point. All three hold a ground track against wind drift.</p>
+<p>The trick for all three: steepest bank when your groundspeed is highest (heading downwind), shallowest when it is lowest (heading upwind).</p>
+<ul class="wrong">
+<li><b>Chandelles.</b> A climbing performance maneuver on the commercial checkride, flown by reference to the horizon, not a ground track.</li>
+<li><b>Slow flight.</b> A slow-speed handling maneuver. No ground reference involved.</li>
+<li><b>Straight-and-level.</b> One of the four fundamentals, not a ground reference maneuver.</li>
+</ul>
+</div>
+</article>
+</div></section>
+</main>
+
+<footer><div class="wrap">Built from your quiz screenshots. Numbers are typical training values; your airplane's POH and your instructor have the final word.</div></footer>
+
+<script>
+{
+  const btn = document.getElementById('qbtn');
+  const set = on => {
+    document.body.classList.toggle('quiz', on);
+    btn.setAttribute('aria-pressed', on);
+    btn.textContent = on ? 'Show all answers' : 'Quiz me first';
+    document.querySelectorAll('.card').forEach(c => { c.classList.remove('done'); c.querySelectorAll('.pick').forEach(p => p.classList.remove('pick')); });
+    try { localStorage.setItem('mqg-quiz', on ? '1' : '0'); } catch (e) {}
+  };
+  btn.addEventListener('click', () => set(!document.body.classList.contains('quiz')));
+  document.addEventListener('click', e => {
+    const o = e.target.closest('.opt');
+    if (!o || !document.body.classList.contains('quiz')) return;
+    const card = o.closest('.card');
+    if (card.classList.contains('done')) return;
+    o.classList.add('pick');
+    const lists = card.querySelectorAll('.opts');
+    const all = [...lists].every(l => l.querySelector('.pick'));
+    if (all) card.classList.add('done');
+  });
+  let saved = null;
+  try { saved = localStorage.getItem('mqg-quiz'); } catch (e) {}
+  if (saved === '1') set(true);
+}
+</script>
+</body>
+</html>

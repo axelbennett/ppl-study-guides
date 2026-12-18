@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PPL flight lab</title>
+<meta name="claude:search" content="An interactive private pilot study guide with thirteen lesson modules, from airplane basics, engines and preflight through radio calls, the traffic pattern, takeoffs, the four fundamentals, ground reference maneuvers, aerodynamics, slow flight, stalls, landings and wake turbulence. Each module has key points, a hands-on simulator such as an angle of attack wind tunnel or a turn-around-a-point animation, and a self-check quiz, plus a mixed checkride exam and a missed-question review. Dark glass-cockpit style like a flight display.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#e9f1f9,#07131e);--panel:light-dark(#ffffff,#0e2030);--panel2:light-dark(#f3f7fc,#132a3e);
+--ink:light-dark(#0a1a29,#e5effa);--mute:light-dark(#4b6074,#90a8bf);--line:light-dark(#c9d8e7,#1f3a52);
+--sky:light-dark(#0a64bd,#55b4ff);--skyf:light-dark(#d7e9fb,#103552);--mag:light-dark(#c3127f,#ff4fb6);--magf:light-dark(#fbe1f0,#3a1030);
+--earth:#8a5a2c;--ok:light-dark(#137a3c,#4fdc8c);--bad:light-dark(#b3261e,#ff6b62);--warn:light-dark(#9a6200,#ffc14d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.disp{font-family:"Chakra Petch",Inter,sans-serif;line-height:1.08;margin:0}
+h1{font-size:clamp(34px,5vw,52px);font-weight:700}
+h2{font-size:clamp(28px,3.6vw,40px);font-weight:700}
+h3{font-size:20px;font-weight:600}
+p{margin:.5em 0}
+a{color:var(--sky)}
+button,select,input{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--mag);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+.scroll{overflow-x:auto}
+/* top bar */
+.top{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:16px;min-height:60px}
+.brand{font-family:"Chakra Petch";font-weight:700;font-size:20px;text-decoration:none;color:var(--ink);display:flex;align-items:center;gap:10px;flex:none}
+.brand svg{width:28px;height:28px}
+.nav{display:flex;gap:6px;overflow-x:auto;flex:1;scrollbar-width:none}
+.nav a{flex:none;text-decoration:none;color:var(--mute);padding:10px 12px;border-radius:8px;font-size:15px;font-weight:500;min-height:44px;display:flex;align-items:center}
+.nav a[aria-current=page]{color:var(--ink);background:var(--panel2)}
+.meter{flex:none;font-size:14px;color:var(--mute);display:flex;align-items:center;gap:8px}
+.meter b{color:var(--sky);font-family:"Chakra Petch";font-size:18px}
+/* hero */
+.hero{background:linear-gradient(180deg,var(--skyf),var(--bg));border-bottom:1px solid var(--line)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:36px;align-items:center;padding-block:40px}
+.hero p.lead{font-size:18px;color:var(--mute);max-width:34em}
+.cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.btn{border:1px solid var(--line);background:var(--panel);padding:11px 18px;border-radius:10px;font-weight:600;min-height:44px;text-decoration:none;color:var(--ink);display:inline-flex;align-items:center;gap:8px}
+.btn.pri{background:var(--sky);border-color:var(--sky);color:light-dark(#fff,#04121d)}
+.btn.mag{background:var(--mag);border-color:var(--mag);color:#fff}
+.btn:disabled{opacity:.45;cursor:default}
+.stats{display:flex;gap:28px;margin-top:26px;flex-wrap:wrap}
+.stats div{font-size:14px;color:var(--mute)}
+.stats b{display:block;font-family:"Chakra Petch";font-size:34px;color:var(--ink);line-height:1}
+/* panels */
+.lab{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:0 20px 50px -30px color-mix(in srgb,var(--sky) 60%,transparent)}
+.lab h3{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap}
+.lab h3 small{font-family:Inter;font-size:13px;color:var(--mute);font-weight:400}
+.lab svg{display:block;width:100%;height:auto}
+.ctrl{display:grid;gap:12px;margin-top:12px}
+.ctrl label{display:grid;grid-template-columns:8.5em minmax(0,1fr) 4.8em;gap:10px;align-items:center;font-size:14px;color:var(--mute)}
+.ctrl output{font-family:"Chakra Petch";font-size:17px;color:var(--ink);text-align:end}
+input[type=range]{width:100%;accent-color:var(--mag);height:44px}
+.readout{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;margin-top:12px}
+.readout div{background:var(--panel2);border-radius:10px;padding:10px 12px;font-size:13px;color:var(--mute)}
+.readout b{display:block;font-family:"Chakra Petch";font-size:22px;color:var(--ink);line-height:1.15}
+.lamp{display:inline-block;padding:3px 10px;border-radius:6px;font-family:"Chakra Petch";font-weight:600;font-size:14px;border:1px solid var(--line);color:var(--mute)}
+.lamp.on{background:var(--warn);border-color:var(--warn);color:#1a1200}
+.lamp.red{background:var(--bad);border-color:var(--bad);color:#fff}
+.lamp.go{background:var(--ok);border-color:var(--ok);color:light-dark(#fff,#04121d)}
+.note{font-size:14px;color:var(--mute)}
+/* route */
+.route{padding-block:44px}
+.route header{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+.card{display:grid;grid-template-columns:52px minmax(0,1fr);gap:14px;text-decoration:none;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;min-height:118px;transition:transform .15s,border-color .15s}
+.card:hover{transform:translateY(-2px);border-color:var(--sky)}
+.card .wp{width:52px;height:52px}
+.card h3{font-size:18px;margin-bottom:4px}
+.card p{margin:0;font-size:14px;color:var(--mute)}
+.card .st{font-size:13px;margin-top:8px;font-weight:600;color:var(--mute)}
+.card .st.done{color:var(--ok)}
+.band{background:var(--panel2);border-block:1px solid var(--line);padding-block:40px}
+.band .wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:24px}
+.band b.disp{font-size:44px;color:var(--mag);display:block;line-height:1}
+/* lesson */
+.lhead{background:linear-gradient(180deg,var(--skyf),var(--bg));border-bottom:1px solid var(--line)}
+.lhead .wrap{padding-block:30px}
+.kicker{color:var(--sky);font-weight:600;font-size:15px;margin-bottom:8px}
+.vids{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.vids span{font-size:13px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:4px 12px;color:var(--mute)}
+.lbody{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:28px;padding-block:28px;align-items:start}
+.pts{display:grid;gap:10px}
+.pt{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.pt h4{margin:0 0 4px;font-size:16px;font-family:"Chakra Petch";font-weight:600;color:var(--sky)}
+.pt p{margin:0;font-size:15.5px}
+.pt ul{margin:4px 0 0;padding-left:20px;font-size:15.5px}
+.pt.hot{border-color:var(--mag);background:var(--magf)}
+.pt.hot h4{color:var(--mag)}
+.sticky{position:sticky;top:76px;display:grid;gap:16px}
+.mem{display:flex;flex-wrap:wrap;gap:8px}
+.mem span{background:var(--magf);color:var(--mag);font-weight:600;font-size:14px;border-radius:8px;padding:6px 10px}
+/* quiz */
+.quiz{border-top:1px solid var(--line);padding-block:34px}
+.qwrap{max-width:780px}
+.qbar{height:6px;background:var(--panel2);border-radius:6px;overflow:hidden;margin:14px 0 20px}
+.qbar i{display:block;height:100%;background:var(--mag);transition:width .3s}
+.qq{font-size:20px;font-weight:600;margin-bottom:14px;font-family:Inter}
+.opts{display:grid;gap:10px}
+.opt{text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:13px 16px;min-height:52px;display:flex;gap:12px;align-items:center}
+.opt:hover:not(:disabled){border-color:var(--sky)}
+.opt b{font-family:"Chakra Petch";color:var(--sky);flex:none;width:1.4em}
+.opt.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--panel))}
+.opt.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,var(--panel))}
+.opt:disabled{cursor:default}
+.expl{margin-top:14px;padding:14px 16px;border-radius:12px;background:var(--panel2);font-size:15.5px}
+.expl b{color:var(--ok)}.expl b.x{color:var(--bad)}
+.qnav{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap;align-items:center}
+.score{font-family:"Chakra Petch";font-size:64px;line-height:1;color:var(--mag)}
+.pager{display:flex;justify-content:space-between;gap:12px;padding-block:24px 50px;flex-wrap:wrap}
+/* widgets */
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.seg button{border:1px solid var(--line);background:var(--panel2);border-radius:9px;padding:9px 12px;min-height:44px;font-size:14.5px;font-weight:500}
+.seg button[aria-pressed=true]{background:var(--sky);border-color:var(--sky);color:light-dark(#fff,#04121d)}
+.out{margin-top:12px;background:var(--panel2);border-radius:10px;padding:12px 14px;font-size:15px;min-height:3em}
+.radio{font-family:"Chakra Petch";font-size:19px;color:var(--ink);background:var(--panel2);border-left:4px solid var(--mag);padding:12px 14px;border-radius:8px;margin-top:10px}
+.field{display:grid;gap:4px;font-size:13px;color:var(--mute)}
+.field input,.field select{font-size:16px;padding:9px 10px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);min-height:44px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:10px}
+.seq{display:grid;gap:8px;margin-top:10px}
+.seq button{text-align:left;border:1px solid var(--line);background:var(--panel2);border-radius:10px;padding:10px 14px;min-height:44px}
+.seq button.done{border-color:var(--ok);color:var(--ok)}
+.seq button.shake{animation:sh .3s}
+@keyframes sh{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.bars{display:grid;gap:8px;margin-top:10px}
+.bars .r{display:grid;grid-template-columns:7.5em minmax(0,1fr) 4em;gap:10px;align-items:center;font-size:14px}
+.bars .t{height:12px;background:var(--panel2);border-radius:6px;overflow:hidden}
+.bars .t i{display:block;height:100%;background:var(--sky);border-radius:6px;transition:width .25s}
+.bars .t i.m{background:var(--mag)}
+.bars span:last-child{text-align:end;font-family:"Chakra Petch"}
+.turb{animation:fl 1s linear infinite}
+@keyframes fl{to{stroke-dashoffset:-24}}
+.flow{stroke-dasharray:10 14;animation:fl 1.1s linear infinite}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(max-width:900px){.hero .wrap,.lbody{grid-template-columns:minmax(0,1fr)}.sticky{position:static}.meter span{display:none}}
+@media(max-width:600px){.ctrl label{grid-template-columns:6.5em minmax(0,1fr) 4.2em}.qq{font-size:18px}.top .wrap{gap:8px}.brand span{display:none}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+<a class="brand" href="#home"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 18h24" stroke="#ff4fb6" stroke-width="2.5"/><path d="M10 16h4l2 3 2-3h4" fill="none" stroke="currentColor" stroke-width="2"/></svg><span>PPL flight lab</span></a>
+<nav class="nav" aria-label="Sections"><a href="#home">Route</a><a href="#checkride">Checkride</a><a href="#missed">Missed</a></nav>
+<div class="meter"><span>Modules passed</span><b id="mtr">0/13</b></div>
+</div></header>
+<main id="app"><div class="wrap" style="padding-block:40px"><h1>PPL flight lab</h1><p>Loading lessons…</p></div></main>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let store={scores:{},missed:{}};
+try{const s=JSON.parse(localStorage.getItem('ppl-lab-v1'));if(s&&s.scores)store=Object.assign({scores:{},missed:{}},s)}catch(e){}
+const save=()=>{try{localStorage.setItem('ppl-lab-v1',JSON.stringify(store))}catch(e){}};
+
+/* ================= CONTENT ================= */
+const M=[
+{id:'basics',t:'The airplane and the go decision',s:'Controls, axes, instruments, and when to fly',
+v:['When should you fly?','Weather geeks','Introduction to the airplane','Training airplanes','Flight deck','Cockpit variations','The proper attitude'],
+p:[
+['Three axes, three controls','Elevator pitches the nose about the lateral axis. Ailerons roll the airplane about the longitudinal axis. Rudder yaws the nose about the vertical axis. All three axes pass through the center of gravity.'],
+['Trim takes the pressure off','Trim does not fly the airplane for you. Set the attitude first, then trim until you can hold it with no control pressure.'],
+['Six-pack and glass','Pitot-static: airspeed, altimeter, vertical speed. Gyro: attitude, heading, turn coordinator. A glass cockpit shows the same six on one primary flight display, with magenta trend lines and tapes.'],
+['Go or no-go is your call','Before every flight, 14 CFR 91.103 requires you to get all available information: weather, fuel, runway lengths, alternatives and known delays. Run PAVE (Pilot, Aircraft, enVironment, External pressures) and IMSAFE on yourself.'],
+['Set personal minimums on the ground','Write down your own ceiling, visibility and crosswind limits before the day of the flight. A limit invented in the run-up area always gets negotiated down.'],
+['Five hazardous attitudes','Anti-authority: "Follow the rules." Impulsivity: "Not so fast, think first." Invulnerability: "It could happen to me." Macho: "Taking chances is foolish." Resignation: "I\'m not helpless."',1]
+],
+mem:['PAVE','IMSAFE: Illness, Medication, Stress, Alcohol, Fatigue, Emotion'],
+w:'controls',
+q:[
+['Pulling the yoke back moves the elevator up. What does the airplane do?',['Rolls right about the longitudinal axis','Pitches nose-up about the lateral axis','Yaws left about the vertical axis','Descends with the nose level'],1,'Elevator up pushes the tail down, which raises the nose about the lateral (wingtip to wingtip) axis.'],
+['Turning the yoke left does what to the ailerons?',['Left aileron up, right aileron down','Both ailerons up','Left aileron down, right aileron up','Only the left aileron moves'],0,'The aileron goes up on the side you turn toward. That wing loses lift and drops, so the airplane rolls left.'],
+['Which group of instruments runs on the pitot-static system?',['Attitude, heading, turn coordinator','Airspeed, altimeter, vertical speed','Tachometer, oil pressure, ammeter','Airspeed, attitude, altimeter'],1,'Airspeed uses pitot and static pressure. Altimeter and VSI use static pressure only. The other three are gyro instruments.'],
+['The correct use of trim is to:',['Set the attitude with trim, then fine-tune with the yoke','Remove control pressure after you have set the attitude','Hold altitude automatically in turbulence','Keep the ball centered'],1,'Attitude first, then trim the pressure away.'],
+['"It won\'t happen to me" is the hazardous attitude called:',['Macho','Impulsivity','Invulnerability','Resignation'],2,'The antidote: "It could happen to me."'],
+['Under 91.103, before a flight that is not in the vicinity of an airport you must become familiar with:',['Only the destination weather','All available information about the flight','The flight plan of other traffic','Only fuel requirements'],1,'All available information, including weather reports and forecasts, fuel, alternatives and known traffic delays.']
+]},
+
+{id:'engines',t:'Engines and mixture',s:'Four strokes, carb ice, leaning, detonation',
+v:['Introduction to airplane engines','Engine TLC','Engines','Engine suspicion','Carbureted engines'],
+p:[
+['Four strokes','Intake, compression, power, exhaust. Two magnetos fire two spark plugs per cylinder. Magnetos make their own electricity, so the engine keeps running with the master switch off.'],
+['Climbing makes the mixture richer','The fuel flow stays the same but each cubic foot of air holds less oxygen as you climb. Full rich is set for sea-level density. Reset the mixture whenever you change altitude or power.'],
+['Leaning with an EGT gauge','Lean slowly to peak exhaust gas temperature. Many trainer manuals give best economy at or slightly rich of peak EGT and best power about 100 °F rich of peak. Use the numbers in your POH.'],
+['Leaning without an EGT gauge','Lean until the engine just starts to run rough or the RPM peaks and starts to fall, then enrich slightly until it runs smooth.'],
+['Too rich, too lean','Too rich: rough running, power loss and fouled spark plugs. Too lean: high cylinder temperatures and a risk of detonation.'],
+['Detonation vs preignition','Detonation: the charge explodes instead of burning smoothly after the spark, often from too-lean mixture, too-low fuel grade or overheating. Preignition: the charge lights before the spark, from a hot spot such as a glowing carbon deposit. Both show up as roughness, power loss and high cylinder-head temperature. Fix: enrich, reduce power, lower the nose for cooling air.'],
+['Carburetor ice','Fuel vaporizing in the venturi can drop the temperature by up to about 70 °F, so ice can form on warm humid days around 20 to 70 °F, especially at low power. First sign with a fixed-pitch prop: RPM slowly drops. Pull carb heat: RPM drops a bit more, then rises as the ice melts.',1],
+['Fuel and electrical','100LL avgas is blue. Sump every drain before the first flight and after refueling; water sinks to the bottom as beads. The alternator charges the battery and powers the bus. A broken magneto P-lead can leave the prop "hot" even with the key off.']
+],
+mem:['Climb = richer','Rough? Lean, then enrich','Carb heat: drop, then rise = ice'],
+w:'engine',
+q:[
+['As an airplane climbs with the mixture left alone, the mixture becomes:',['Leaner, because there is less fuel','Richer, because the air is less dense','Unchanged','Leaner, because the air is cooler'],1,'Same fuel, less air mass per volume, so the fuel-to-air ratio goes up.'],
+['The full-rich setting gives the right fuel-to-air ratio only:',['At any altitude','Near sea-level standard density','Above 5,000 feet','During cruise'],1,'It is calibrated for sea-level density. Higher density altitude means you need to lean.'],
+['Without an EGT gauge, a good way to lean is to:',['Pull the mixture to idle cutoff, then push it in halfway','Lean until the engine roughens or RPM peaks, then enrich slightly','Lean until the oil temperature rises','Leave it full rich at all altitudes'],1,'Find the edge, then come back slightly to the rich side so the engine runs smooth.'],
+['Which is most likely to cause detonation?',['A mixture set too rich','Using a lower grade fuel than specified','Cruising at low power','Using carburetor heat'],1,'Low-grade fuel, too-lean mixture and high cylinder temperatures all invite detonation.'],
+['You fly a fixed-pitch prop. RPM slowly drops in cruise on a humid 60 °F day. You apply carb heat and RPM drops a little more, then rises. What happened?',['Detonation','A fouled spark plug','Carburetor ice was melting','The mixture was too lean'],2,'Warm, less-dense air causes the first drop. The rise shows ice was there and is now melting.'],
+['A mixture that is set too rich can cause:',['Detonation and very high CHT','Rough running and fouled spark plugs','Carburetor ice','A higher top speed'],1,'Extra fuel does not burn completely, leaving carbon on the plugs and costing power.'],
+['If you turn the master switch off, the engine will:',['Stop immediately','Keep running, because magnetos supply the spark','Run only on the right magneto','Lose fuel pressure in a gravity system'],1,'The magnetos are self-powered. The master only controls the electrical bus.']
+]},
+
+{id:'preflight',t:'Preflight and engine start',s:'A walkaround with a purpose, then a safe start',
+v:['Preflight','Purposeful preflight','Engine start'],
+p:[
+['Documents on board','ARROW: Airworthiness certificate, Registration, Radio station license (only for international flights), Operating limitations (the POH or AFM), Weight and balance.'],
+['Look for a reason','Have a purpose for every item: is there fuel of the right color and no water, is the oil between the marks, do the control surfaces move freely in the right direction, are the hinges and bolts secure, are the tires inflated.'],
+['Fuel and oil quantity','Check fuel visually in the tanks, not just the gauges. Know the oil minimum and maximum for your engine from the POH.'],
+['Remove everything you added','Tie-downs, chocks, pitot cover, control lock and cowl plugs. A missed pitot cover means no airspeed on the takeoff roll.'],
+['Engine start','Brakes set, mixture rich, throttle cracked open, master on, beacon on, look outside and shout "Clear prop", then start. Watch for oil pressure in the green within about 30 seconds (60 in cold weather) or shut down.',1],
+['Avionics after start','Leave avionics off until after start so the voltage surge does not hit the radios.']
+],
+mem:['ARROW','Clear prop, then wait for a reply'],
+w:'walk',
+q:[
+['Which document is NOT required on board for a local training flight?',['Airworthiness certificate','Registration','Radio station license','Weight and balance data'],2,'The radio station license is needed only for international flights.'],
+['The best way to confirm the fuel quantity on preflight is to:',['Trust the fuel gauges','Look in the tanks','Ask the last renter','Check the Hobbs time'],1,'Gauges in light airplanes are only required to be accurate when empty. Look in the tanks.'],
+['When you sump the fuel, water shows up as:',['Blue streaks on top','Clear beads or a layer at the bottom of the tester','Foam','A red tint'],1,'Water is heavier than avgas and sinks. Keep sampling until it is clean and blue.'],
+['After start, oil pressure should normally reach the green within about:',['5 seconds','30 seconds','2 minutes','It does not matter until run-up'],1,'Many trainer POHs say 30 seconds, or 60 seconds in cold weather. No pressure means shut down.'],
+['Why turn the avionics on only after the engine is running?',['To save the battery','To protect them from the voltage spike during start','Because the radios need warm oil','It is only a habit'],1,'The starter can cause voltage spikes that damage avionics.']
+]},
+
+{id:'comms',t:'Radio calls and airport information',s:'CTAF, UNICOM, AWOS and ASOS, towers',
+v:['Aviation communications','Getting the message','Nontowered airport communications','Tower controlled field'],
+p:[
+['CTAF','The Common Traffic Advisory Frequency is where pilots at a nontowered airport announce their position. At a towered airport after the tower closes, the tower frequency usually becomes the CTAF. Find it in the Chart Supplement and on the sectional.'],
+['UNICOM','A nongovernment station run by the airport or FBO. Use it for fuel, parking and services. At many small fields the UNICOM frequency is also the CTAF. With no tower or UNICOM, the CTAF is MULTICOM, 122.9.',1],
+['AWOS and ASOS','Automated weather stations. AWOS comes in several levels, from altimeter only to full sky and visibility reports. ASOS is the more complete system run with the National Weather Service. Listen before you call so you know the wind and runway.'],
+['Self-announce at nontowered fields','Who you are talking to, who you are, where you are, what you are doing, and the airport name again. Call about 10 miles out, entering downwind, on base, on final and clear of the runway. On departure, call before taxiing and before entering the runway.'],
+['Pilot-controlled lighting','Within 5 seconds, key the mic 7 times for high intensity, 5 for medium, 3 for low.'],
+['Towered fields','You need a clearance to taxi, take off and land, and two-way radio contact before entering Class D airspace. Listen to the ATIS first and tell the controller which code you have.']
+],
+mem:['Who, who, where, what, who','7-5-3 clicks','122.9 MULTICOM'],
+w:'radio',
+q:[
+['At a nontowered airport you want to know if the FBO has fuel. You call on:',['Ground control','UNICOM','ATIS','The emergency frequency'],1,'UNICOM handles airport and FBO services. It may also be the CTAF there.'],
+['The CTAF is used to:',['Get a clearance to land','Announce your position and intentions to other traffic','Receive a weather briefing','Talk only to the FBO'],1,'Common Traffic Advisory Frequency: pilots coordinate with each other, not with a controller.'],
+['Automated airport weather is reported by one of two systems:',['ATIS or PIREP','AWOS or ASOS','METAR or TAF','ASOS or Flight Watch'],1,'AWOS comes in several levels. ASOS is the more complete system.'],
+['How far out should you start announcing when inbound to a nontowered airport?',['2 miles','About 10 miles','Only on downwind','At pattern altitude only'],1,'Give others time to find you. Then call each leg.'],
+['To turn pilot-controlled runway lights to high intensity, key the mic:',['3 times in 5 seconds','5 times in 5 seconds','7 times in 5 seconds','Once and hold for 5 seconds'],2,'7 for high, 5 for medium, 3 for low.'],
+['There is no tower, FSS or UNICOM at the airport. Self-announce on:',['121.5','122.9 (MULTICOM)','123.45','The nearest tower'],1,'122.9 is MULTICOM.'],
+['At a towered airport, before entering Class D airspace you must:',['File a flight plan','Establish two-way radio communication with the tower','Squawk 7600','Hold a written clearance'],1,'Two-way contact means the controller has answered with your call sign.']
+]},
+
+{id:'pattern',t:'Taxi, run-up and the traffic pattern',s:'Wind correction on the ground and the shape of the pattern',
+v:['Taxi tips','Taxi, run-up, traffic pattern','Wind direction indicators'],
+p:[
+['Taxi with the wind','Quartering headwind: turn the yoke into the wind, elevator neutral. Quartering tailwind: turn the yoke away from the wind and push the elevator forward. The memory aid is "climb into a headwind, dive away from a tailwind". Taxi no faster than a brisk walk.'],
+['Wind indicators','A windsock points downwind and stands straight out at about 15 knots. A tetrahedron points its small end into the wind. A segmented circle shows landing strip and traffic pattern indicators.'],
+['Run-up','Into the wind, brakes held. Check the magnetos one at a time for an RPM drop within POH limits (often about 150 RPM, with no more than about 50 RPM difference), carb heat, engine gauges, flight controls free and correct, trim for takeoff.'],
+['Pattern shape','Departure, crosswind, downwind, base, final. Turns are left unless the chart or segmented circle says right traffic. Pattern altitude is commonly 1,000 ft above the airport.'],
+['Enter on the 45','The recommended entry is a 45° angle to the downwind leg, abeam midfield, at pattern altitude. Fly the downwind about half a mile to a mile from the runway.',1],
+['Turning base','Turn base when the touchdown point is about 45° behind your wing. Keep looking for traffic on final, including traffic on a long straight-in.']
+],
+mem:['Climb into, dive away','45 to downwind, midfield','Base when runway is 45° behind'],
+w:'taxi',
+q:[
+['Taxiing with a left quartering tailwind, the yoke should be:',['Turned left, elevator up','Turned right, elevator forward','Neutral, elevator up','Turned left, elevator forward'],1,'Dive away from a tailwind: turn the yoke away from the wind (right) and push forward.'],
+['The recommended entry to the traffic pattern at a nontowered airport is:',['Straight in on final','A 45° entry to the downwind leg abeam midfield','Crossing over midfield at pattern altitude','A 90° entry to base'],1,'The AIM recommends a 45° entry to downwind at pattern altitude.'],
+['Unless otherwise indicated, traffic pattern turns are:',['To the right','To the left','Toward the wind','Toward the tower'],1,'Standard traffic is left turns. Right traffic is marked on charts and segmented circles.'],
+['A good time to turn from downwind to base is when:',['You are abeam the numbers','The touchdown point is about 45° behind the wing','You reach 500 ft AGL','The tower tells you to'],1,'That puts base and final at a comfortable distance and gives a predictable approach.'],
+['A windsock fully extended means the wind is about:',['5 knots','15 knots or more','30 knots','Calm'],1,'Most socks stand straight out at around 15 knots.'],
+['During the run-up mag check, you are looking for:',['No RPM change at all','A small RPM drop on each magneto within POH limits','A rise in RPM','A drop in oil pressure'],1,'No drop at all can mean a magneto is not grounding (a hot mag). Too much drop or roughness means plug or mag trouble.']
+]},
+
+{id:'takeoff',t:'Takeoff and climb',s:'Into the wind, crosswind control, left-turning tendencies',
+v:['Takeoff','Takeoff tips','Pitching and turning'],
+p:[
+['Into the wind','Always take off into the wind when you can. A headwind shortens the ground roll and lowers your groundspeed at liftoff.'],
+['Crosswind takeoff','Start with full aileron into the wind (for a left crosswind, turn the yoke left). Ease it out as speed builds and the ailerons become effective. Keep the centerline with rudder.',1],
+['After liftoff in a crosswind','Turn slightly into the wind to set a crab so you track straight out along the extended centerline.'],
+['Left-turning tendencies','Torque, P-factor, spiraling slipstream and gyroscopic precession all pull a clockwise-turning prop to the left, most strongly at high power and high angle of attack. Answer them with right rudder.'],
+['Vx and Vy','Vx is best angle: the most altitude per distance, for obstacles. Vy is best rate: the most altitude per minute, the normal climb.'],
+['Once well above the runway','Climb at Vy, retract any flaps you used once clear of obstacles, and lower the nose briefly now and then to look for traffic ahead.']
+],
+mem:['Yoke into the wind','Right rudder','Vx = angle, Vy = rate'],
+w:'xwind',
+q:[
+['With a left quartering crosswind on takeoff, start the roll with:',['Right aileron, left rudder','Full left aileron, decreasing as speed builds','Neutral aileron','Full right aileron'],1,'Aileron into the wind keeps the upwind wing from lifting.'],
+['Immediately after liftoff in a crosswind you should:',['Let the airplane drift downwind','Turn slightly into the wind to set a crab','Bank steeply into the wind','Use opposite rudder to slip'],1,'A crab keeps your ground track on the extended centerline.'],
+['When possible, an airplane takes off:',['With the wind','Into the wind','Across the wind','On the longest runway regardless of wind'],1,'Shorter ground roll and lower groundspeed.'],
+['In a nose-high climb at full power, the airplane tends to:',['Turn right, needing left rudder','Turn left, needing right rudder','Stay straight','Roll right'],1,'P-factor, torque, slipstream and precession all yaw a typical single to the left.'],
+['To clear a tall obstacle right after takeoff, climb at:',['Vy','Vx','Va','Vne'],1,'Vx gives the best angle: most altitude over the shortest distance.']
+]},
+
+{id:'fund',t:'The four fundamentals',s:'Straight and level, turns, climbs, descents',
+v:['Four fundamentals','Four fundamentals part 2','Pitching and turning','The proper attitude'],
+p:[
+['Pitch plus power equals performance','Set an attitude against the horizon, let it settle, check the instruments, then trim. Look outside most of the time.'],
+['Straight and level','Pick a point on the horizon and keep a constant nose position. Small, smooth corrections.'],
+['Turns and adverse yaw','When you roll into a turn, the raised wing makes more drag and yaws the nose away from the turn. Lead with rudder in the direction of the turn to keep the ball centered: "step on the ball".'],
+['Back pressure in a turn','Some lift tilts sideways in a bank, so add a little back pressure to hold altitude. That raises the load factor and the stall speed.',1],
+['Climbs and descents','Climb: pitch up, add power, right rudder, trim. Descent: reduce power, hold attitude until airspeed settles, trim. Level off by leading the target altitude by about 10% of the vertical speed.']
+],
+mem:['Attitude, settle, check, trim','Step on the ball'],
+w:'bank',
+q:[
+['Rolling into a left turn, the nose briefly yaws right. This is:',['P-factor','Adverse yaw','Torque','Slipstream'],1,'The down aileron on the right wing makes more drag. Lead with left rudder.'],
+['In a level 60° bank turn, the load factor is about:',['1.0 G','1.4 G','2.0 G','3.0 G'],2,'n = 1 ÷ cos 60° = 2.0.'],
+['The load factor on an airplane increases with:',['Lower airspeed in straight flight','Steeper bank in a level turn','Leaning the mixture','Extending flaps'],1,'In a level turn the wing must lift more than the weight; the steeper the bank, the more.'],
+['To level off from a 500 ft per minute climb, start the level-off about:',['500 ft before','50 ft before','At the target altitude','100 ft above'],1,'About 10% of the vertical speed.'],
+['The order for setting up any new flight condition is:',['Trim, then attitude','Attitude, then trim','Power only','Instruments first, then outside'],1,'Set it, let it settle, then trim.']
+]},
+
+{id:'ground',t:'Ground reference maneuvers',s:'Wind drift, the rectangular course, S-turns, turns around a point',
+v:['Ground reference maneuvers'],
+p:[
+['Why fly them','They teach you to fly an exact path over the ground while the wind pushes you, to divide attention between inside and outside, and to fly the traffic pattern well.'],
+['Course and track','A line drawn on a chart from one point to another is the course. The path you actually fly over the ground is the track. Crab into the wind so the track matches the course. Flying along a road with wind from the right, crab right.'],
+['The rectangular course','A rectangle over fields, very much like the traffic pattern. Enter on a 45° to the downwind side. On the legs that cross the wind, crab into the wind. Make the steepest turn when your groundspeed is highest (downwind to base).',1],
+['S-turns and turns around a point','Steepest bank where groundspeed is highest (headed downwind), shallowest where it is lowest (headed upwind). Keep the bank within about 45°.'],
+['Altitude','Fly them at 600 to 1,000 ft above the ground, with a place to land if the engine quits.'],
+['Minimum safe altitudes (91.119)','Congested areas: 1,000 ft above the highest obstacle within 2,000 ft. Other areas: 500 ft above the surface. Over open water or sparsely populated areas: not closer than 500 ft to any person, vessel, vehicle or structure.'],
+['Stadiums','Large stadium events carry a temporary flight restriction: stay out of 3 NM and below 3,000 ft above the ground, from one hour before to one hour after the event.']
+],
+mem:['Fast = steep','Enter on the 45','Course on the chart, track on the ground'],
+w:'point',
+q:[
+['A line drawn on a chart from one point to another is the:',['Track','Heading','Course','Bearing'],2,'The track is what you actually fly over the ground.'],
+['Flying along a road with the wind from the right, you must:',['Crab to the left','Crab to the right, into the wind','Bank continuously right','Add power'],1,'Point the nose slightly into the wind so the track stays on the road.'],
+['The rectangular course is most like which procedure?',['A stall recovery','The airport traffic pattern','A go-around','A short-field takeoff'],1,'Same legs, same wind corrections.'],
+['In a turn around a point, the bank is steepest when:',['Headed directly upwind','Headed directly downwind','Crosswind','It is always constant'],1,'Highest groundspeed needs the steepest bank to hold the radius.'],
+['Over an uncongested area with a car parked near your path, you may not fly closer than:',['100 ft','500 ft','1,000 ft','2,000 ft'],1,'500 ft from any person, vessel, vehicle or structure.'],
+['How close may you fly to a stadium during a major sporting event?',['1 NM and 1,000 ft AGL','No closer than 3 NM laterally or below 3,000 ft AGL','Anywhere above 500 ft AGL','There is no restriction'],1,'The stadium TFR runs from one hour before to one hour after the event.'],
+['Ground reference maneuvers are normally flown at:',['300 to 500 ft AGL','600 to 1,000 ft AGL','2,000 to 3,000 ft AGL','Pattern altitude plus 1,000 ft'],1,'Low enough to see the drift, high enough to be safe.']
+]},
+
+{id:'aero',t:'Aerodynamics and angle of attack',s:'Four forces, drag, flaps and the critical angle',
+v:['Aerodynamics','Angle of attack','Change of scenery'],
+p:[
+['Four forces','Lift, weight, thrust and drag. In steady unaccelerated flight they balance.'],
+['Angle of attack','The angle between the wing chord line and the relative wind. It is not the same as pitch attitude: you can be nose-down and still at a high angle of attack.'],
+['The critical angle','Every wing stalls at its critical angle of attack, roughly 16 to 20° for typical light airplanes. It does not change with weight, airspeed or attitude.'],
+['Parasite and induced drag','Parasite drag (form, friction, interference) grows with airspeed. Induced drag is the price of making lift and grows as you slow down. Total drag is lowest where they cross, at best glide (L/D max).'],
+['Flaps lower the stalling speed','Extending flaps increases lift and drag, so you can fly slower before the stall and descend more steeply without picking up speed.',1],
+['Wing design keeps the ailerons working','Washout twists the wing so the tip meets the air at a lower angle than the root, and stall strips help the root stall first. The ailerons near the tip keep working as the stall begins.'],
+['Wingtip vortices','High pressure under the wing curls around the tip toward the low pressure above. That swirl causes induced drag and, behind big airplanes, wake turbulence.']
+],
+mem:['AOA ≠ pitch','Flaps: lower stall speed','Parasite up with speed, induced down'],
+w:'drag',
+q:[
+['Extending the flaps:',['Increases the stalling speed','Lowers the stalling speed','Has no effect on stall speed','Only adds drag'],1,'Flaps increase lift and drag. The wing can fly slower before stalling, and you can descend more steeply without gaining speed.'],
+['Parasite drag increases when airspeed is:',['Decreased','Increased','Constant','It never changes'],1,'It grows roughly with the square of airspeed.'],
+['Induced drag increases when airspeed is:',['Increased','Decreased','Constant','It never changes'],1,'Slower means a higher angle of attack to make the same lift, and more induced drag.'],
+['The critical angle of attack:',['Changes with weight','Is always the same for a given wing','Is lower at high airspeed','Depends on pitch attitude'],1,'A wing stalls at the same angle no matter the airspeed, weight or attitude.'],
+['As an airplane slows in level flight, the angle of attack must:',['Decrease','Increase','Stay the same','Go to zero'],1,'Less speed means less lift per degree, so you need more angle to keep the same lift.'],
+['Washout on a wing is designed to:',['Make the tips stall first','Make the root stall first so the ailerons keep working','Reduce parasite drag','Prevent wake turbulence'],1,'The tips meet the air at a lower angle than the root.'],
+['Wingtip vortices are a result of:',['Engine thrust','The wing producing lift','Propeller slipstream','Flap retraction'],1,'Pressure difference between the bottom and top of the wing.']
+]},
+
+{id:'slow',t:'Slow flight',s:'High angle of attack, low speed, full control',
+v:['Slow flight'],
+p:[
+['What it teaches','How the airplane feels and sounds near the stall: soft controls, a high nose, the stall horn, and more rudder needed.'],
+['Holding altitude while slowing','As the airplane slows, raise the angle of attack and add power. At slow speeds the airplane needs more power, not less, to stay level.',1],
+['Right rudder','High power and high angle of attack strengthen the left-turning tendencies. Keep the ball centered with right rudder.'],
+['Turns in slow flight','Use shallow banks and add a little power to hold altitude, because the bank raises the load factor and the stall speed.'],
+['Recovery','Full power, lower the nose to hold altitude as you accelerate, retract the flaps one notch at a time, and trim.'],
+['The standard','Fly at a speed where any more angle of attack, load factor or less power would trigger a stall warning, and finish no lower than 1,500 ft above the ground.']
+],
+mem:['Slow = more AOA, more power','Flaps up one notch at a time'],
+w:'slowf',
+q:[
+['To maintain altitude at a slower airspeed, the angle of attack must:',['Be increased','Be decreased','Stay the same','Be zero'],0,'Less airspeed, more angle of attack for the same lift.'],
+['Slow flight is taught to familiarize you with:',['Landing on a grass field','The feel and sounds of an approaching stall','Low-speed engine management','Formation flying'],1,'Soft controls, stall horn, buffet and high nose.'],
+['During slow flight, engine torque, P-factor and slipstream require:',['Left rudder','Right rudder','No rudder','Left aileron'],1,'They yaw the nose left, so you hold right rudder.'],
+['In a turn at slow flight speed, you must:',['Reduce power','Add power to hold altitude','Make no power change','Extend more flaps'],1,'The bank raises the load factor, so you need a little more power.'],
+['The correct recovery from slow flight is:',['Reduce power and lower the nose','Full flaps and reduce power','Full power and retract flaps one notch at a time','Pull back sharply'],2,'Power first, hold altitude, flaps up in stages.']
+]},
+
+{id:'stalls',t:'Stalls',s:'Why they happen and how to recover',
+v:['Stalls','Stall rhetoric'],
+p:[
+['The only cause','A stall happens when the wing exceeds its critical angle of attack. It can happen at any airspeed, in any attitude, with any power setting.'],
+['Power-off stalls','Also called approach-to-landing stalls. Practiced in landing configuration, straight or in a shallow turn up to about 20° of bank.'],
+['Power-on stalls','Also called departure stalls. Practiced at takeoff or climb power with a high pitch attitude. Expect a strong left-turning tendency and use right rudder.'],
+['Recovery','1. Reduce the angle of attack by moving the yoke forward. 2. Level the wings with coordinated controls. 3. Add full power. 4. Return to the desired flight path.',1],
+['Secondary stall','Pulling back too hard or too soon during the recovery puts the wing past the critical angle again.'],
+['Keep it coordinated','Use rudder to keep the ball centered and the wings level. An uncoordinated stall can drop a wing and lead to a spin.'],
+['Training standards','Recover no lower than 1,500 ft above the ground. For a full stall, wait for the clear break or full aft yoke before recovering. For an imminent stall, recover at the first sign: horn, buffet or mushy controls.']
+],
+mem:['Push, roll, power, climb','1,500 ft AGL floor'],
+w:'stallseq',
+q:[
+['Stalls are caused by:',['Low airspeed','Exceeding the critical angle of attack','High pitch attitude','Low power'],1,'Speed, attitude and power matter only because they change angle of attack.'],
+['The first step in any stall recovery is:',['Add full power','Reduce the angle of attack','Level the wings with aileron','Retract the flaps'],1,'Lower the nose to unload the wing. Then level, power, climb.'],
+['A secondary stall is caused by:',['Too much power during recovery','Pulling back too abruptly during recovery','Leaving the flaps down','Using right rudder'],1,'The wing goes past the critical angle again before it has flying speed.'],
+['Power-off stalls are also called:',['Departure stalls','Approach-to-landing stalls','Accelerated stalls','Cross-control stalls'],1,'They simulate the approach to landing.'],
+['What is the minimum recovery altitude when practicing stalls under the training standards?',['500 ft AGL','1,000 ft AGL','1,500 ft AGL','3,000 ft AGL'],2,'Recovery must be complete no lower than 1,500 ft above the ground.'],
+['To prevent a wing from dropping in the stall:',['Use strong aileron in the opposite direction','Keep the flight coordinated with rudder','Add flaps','Pull back harder'],1,'Big aileron inputs near the stall can make it worse. Keep the ball centered.'],
+['In an imminent stall you recover:',['After the nose drops','At the first indication, such as the horn or buffet','Only after full aft yoke','When the wing drops'],1,'Imminent means you recover before the full stall develops.']
+]},
+
+{id:'landing',t:'Landings',s:'Stabilized approach, flare, crosswind, slips and go-arounds',
+v:['Normal landings','Down to earth','Takeoff and landing variations'],
+p:[
+['Pre-landing check','GUMPS: Gas (fullest tank or both), Undercarriage, Mixture rich, Prop, Seat belts and Switches.'],
+['Stabilized approach','On final, hold a fixed airspeed (your POH approach speed) and a constant glide path. Fix the aiming point: if it stays in the same spot on the windshield, you will land there. If it moves up, you are getting low. If it moves down, you are getting high.',1],
+['Flare and touchdown','Round out a few feet above the runway and keep raising the nose as the airplane slows. Touch down on the main wheels first, at the slowest safe speed, with the nose wheel held off.'],
+['No-flap landings','Without flaps the approach is shallower and faster, with a longer float in the flare. Plan a longer final.'],
+['Crosswind landing','The wing-low (sideslip) method: lower the upwind wing with aileron and hold the nose straight with opposite rudder. Hold it through touchdown, so the upwind main wheel touches first. No side load on the gear.'],
+['Forward slip','Cross the controls to lose altitude quickly without gaining airspeed, for example when high on final.'],
+['When in doubt, go around','Full power, carb heat off, pitch for climb, flaps up to an intermediate setting, then up in stages once climbing. Move to the side of the runway so you can see departing traffic.'],
+['Short and soft fields','Short field: steep approach at the exact speed, firm touchdown at the aiming point, max braking. Soft field: keep the weight off the nose wheel, use ground effect, and touch down as softly as possible.']
+],
+mem:['GUMPS','Aiming point stays put = you land there','In doubt, go around'],
+w:'aim',
+q:[
+['On final, the aiming point moves up the windshield. You are:',['Getting high','Getting low and will land short','On glide path','Too fast'],1,'The point rising means you are going below it. Add power or reduce descent.'],
+['One value you should hold fixed on final approach is:',['Groundspeed','Airspeed','Vertical speed','Engine RPM'],1,'A stabilized approach holds a target airspeed.'],
+['Just before touchdown in a normal landing, the airplane:',['Is in a nose-low attitude at cruise speed','Is flared nose-up, slowing, landing on the main wheels','Lands on all three wheels at once','Is accelerating'],1,'Mains first at minimum safe speed.'],
+['Landing without flaps, the approach will be:',['Steeper and slower','Shallower and faster with a longer float','The same as with full flaps','Impossible in a trainer'],1,'Flaps let you descend more steeply at a lower speed. Without them you need a flatter, faster approach.'],
+['Which crosswind technique puts no side load on the gear at touchdown?',['The crab method','The wing-low (sideslip) method','A forward slip','A power-on approach'],1,'The airplane is aligned with the runway and not drifting when it touches down.'],
+['In a sideslip landing, the slip is held:',['Until 50 ft','Until the flare','Through touchdown, upwind main first','Until the nose wheel is down only'],2,'Keep correcting all the way, and more aileron as you slow.'],
+['The purpose of a forward slip is to:',['Increase airspeed','Lose altitude without gaining airspeed','Correct for a crosswind on the ground','Extend the glide'],1,'Useful when high on final, especially with no flaps.'],
+['Whenever you are in doubt about a landing:',['Force it onto the runway','Go around','Add flaps','Slip harder'],1,'A go-around is always available and always correct.'],
+['In a go-around, the flaps are:',['Retracted all at once immediately','Left fully down','Brought up to an intermediate setting, then retracted in stages','Never touched'],2,'Retracting all at once can cause a sudden sink near the ground.']
+]},
+
+{id:'wake',t:'Wake turbulence',s:'Where vortices go and how to stay above them',
+v:['Wake turbulence avoidance'],
+p:[
+['Where it comes from','Every wing making lift makes wingtip vortices. They start at rotation and end when the nose wheel touches down.'],
+['Strongest when','Heavy, clean (no flaps) and slow. A large airplane on takeoff or landing is the worst case.'],
+['Where it goes','Vortices sink about 300 to 500 ft per minute and level off roughly 500 to 1,000 ft below the flight path. Near the ground they spread sideways and drift with the wind. A light quartering tailwind can hold a vortex on the runway.'],
+['Landing behind a landing heavy','Stay at or above its glide path and land beyond its touchdown point.',1],
+['Landing behind a departing heavy','Land well before its rotation point.'],
+['Taking off behind a departing heavy','Rotate before its rotation point and climb above or upwind of its path.'],
+['Crossing runways','If a large airplane is departing on a crossing runway, cross above its flight path or wait.'],
+['In cruise','Avoid flying below and behind a large aircraft. If you must cross its path, cross above it. Wait 2 to 3 minutes before using a runway behind a large aircraft.']
+],
+mem:['Heavy, clean, slow','Above and beyond','Rotation to touchdown'],
+w:'wakesim',
+q:[
+['Wake turbulence is strongest behind an aircraft that is:',['Light, dirty and fast','Heavy, clean and slow','Heavy, dirty and fast','Light, clean and slow'],1,'More weight and less speed means a stronger vortex.'],
+['Wake turbulence becomes a hazard from:',['Engine start to shutdown','Rotation until touchdown','Only in cruise','Only during the landing roll'],1,'Vortices exist only while the wing makes lift.'],
+['You are landing behind a large airplane that just landed on the same runway. You should:',['Stay below its glide path and land before its touchdown point','Stay at or above its glide path and land beyond its touchdown point','Land on the centerline right behind it','Use a steeper flap setting'],1,'Above and beyond.'],
+['You are landing where a large airplane just departed from the same runway. You should:',['Land beyond its rotation point','Land before its rotation point','Wait until it is out of sight','Land on the right side of the runway'],1,'Its vortices begin where it rotated.'],
+['Vortices tend to:',['Rise and dissipate quickly','Sink and drift with the wind','Stay at the same altitude','Move against the wind'],1,'They sink a few hundred feet per minute and drift.'],
+['The most dangerous surface wind for a lingering vortex on the runway is:',['A strong headwind','A light quartering tailwind','A direct crosswind of 20 knots','Calm with gusts'],1,'It can push the upwind vortex back onto the touchdown zone.'],
+['A large airplane is departing on a crossing runway as you land. Be aware that:',['Vortices cannot cross runways','You should cross above its flight path or wait','Vortices only matter on the same runway','You should land past the intersection always'],1,'Plan to stay above its path or hold off until the wake has moved.']
+]}
+];
+
+/* ================= WIDGETS ================= */
+const W={};
+const rng=(id,label,min,max,val,step,unit)=>`<label for="${id}">${label}<input type="range" id="${id}" min="${min}" max="${max}" step="${step||1}" value="${val}"><output id="${id}o"></output></label>`;
+
+/* --- hero: AOA wind tunnel --- */
+function aoaLab(el){
+ el.innerHTML=`<h3>Angle of attack lab <small>Drag to tilt the wing into the relative wind</small></h3>
+ <svg id="aoasvg" viewBox="0 0 600 300" role="img" aria-label="Airfoil in a wind tunnel"><defs><linearGradient id="wg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfe7ff"/><stop offset="1" stop-color="#5a8fc4"/></linearGradient></defs><g id="aflow"></g><g id="awing"></g><text x="18" y="28" fill="currentColor" opacity=".6" font-size="14">Relative wind →</text></svg>
+ <div class="ctrl">${rng('aoa','Angle of attack',-4,24,6,0.5)}</div>
+ <div class="readout"><div>Lift coefficient<b id="acl"></b></div><div>Flow<b id="aflw"></b></div><div>Warning<b><span class="lamp" id="ahorn">STALL HORN</span></b></div></div>
+ <p class="note">Most light-airplane wings stall at roughly 16 to 20°. The horn here sounds at 14°, a few degrees before.</p>`;
+ const s=$('#aoa'),f=$('#aflow'),w=$('#awing');
+ const draw=()=>{const a=+s.value;$('#aoao').textContent=a+'°';
+  const st=a>=17;const cl=st?Math.max(.7,1.62-(a-17)*.12):Math.max(-0.1,.25+a*.0825);
+  $('#acl').textContent=cl.toFixed(2);$('#aflw').textContent=st?'Separated':a>=14?'Near critical':'Attached';
+  const h=$('#ahorn');h.className='lamp'+(st?' red':a>=14?' on':'');h.textContent=st?'STALL':'STALL HORN';
+  w.innerHTML=`<g transform="translate(300 160) rotate(${-a})"><path d="M-150 0 C-150 -26 -80 -36 0 -30 C70 -24 130 -8 160 0 C120 5 50 9 0 9 C-70 9 -150 12 -150 0Z" fill="url(#wg)" stroke="#0a64bd" stroke-width="2"/><line x1="-150" y1="0" x2="160" y2="0" stroke="#ff4fb6" stroke-width="1.5" stroke-dasharray="6 5"/></g><line x1="80" y1="160" x2="520" y2="160" stroke="currentColor" opacity=".25" stroke-dasharray="3 6"/><text x="470" y="152" font-size="13" fill="#ff4fb6">chord</text>`;
+  let p='';const rad=a*Math.PI/180;
+  for(let i=0;i<5;i++){const y=118-i*22,k=(1-i*.17);
+   if(st&&i<3){p+=`<path class="flow" d="M0 ${y} L150 ${y} Q230 ${y-6} 300 ${y-28-i*6}" fill="none" stroke="#55b4ff" stroke-width="2"/>`;
+    p+=`<path class="turb" stroke-dasharray="6 6" d="M300 ${y-28-i*6} q15 -14 30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0" fill="none" stroke="#ff6b62" stroke-width="2"/>`;}
+   else{const dip=Math.sin(rad)*170*k,dw=Math.sin(rad)*90*k;p+=`<path class="flow" d="M0 ${y} L140 ${y} Q300 ${y-dip*.9-8*k} 460 ${y+dw} L600 ${y+dw}" fill="none" stroke="#55b4ff" stroke-width="2"/>`}}
+  for(let i=0;i<3;i++){const y=196+i*24,dw=Math.sin(rad)*110*(1-i*.25);p+=`<path class="flow" d="M0 ${y} L150 ${y} Q300 ${y+dw*.3} 460 ${y+dw} L600 ${y+dw}" fill="none" stroke="#55b4ff" stroke-width="2" opacity=".7"/>`}
+  f.innerHTML=p};
+ s.oninput=draw;draw();
+}
+
+W.controls=el=>{
+ const acts=[['Pull yoke back','el','Elevator trailing edge goes up. The tail is pushed down, so the nose pitches up about the lateral axis.'],['Push yoke forward','el','Elevator goes down. The tail rises, so the nose pitches down.'],['Turn yoke left','ail','Left aileron up, right aileron down. The left wing loses lift and the airplane rolls left about the longitudinal axis. Adverse yaw pulls the nose right, so add left rudder.'],['Turn yoke right','ail','Right aileron up, left aileron down: roll right. Add right rudder.'],['Left rudder pedal','rud','Rudder moves left. The tail swings right and the nose yaws left about the vertical axis.'],['Right rudder pedal','rud','Rudder moves right and the nose yaws right. This is the pedal you use most in climbs.'],['Trim nose-up','trim','The trim tab moves down, holding the elevator up with no effort from you.']];
+ el.innerHTML=`<h3>Control surface explorer <small>Tap a control</small></h3>
+ <svg viewBox="0 0 400 300" role="img" aria-label="Top view of a training airplane"><g fill="var(--panel2)" stroke="currentColor" stroke-width="2" stroke-opacity=".5">
+ <rect x="20" y="92" width="360" height="44" rx="10"/><rect x="182" y="40" width="36" height="230" rx="18"/><rect x="128" y="234" width="144" height="28" rx="6"/></g>
+ <rect id="c-ail" x="24" y="122" width="70" height="12" fill="#ff4fb6" opacity=".2"/><rect id="c-ail2" x="306" y="122" width="70" height="12" fill="#ff4fb6" opacity=".2"/>
+ <rect id="c-el" x="132" y="252" width="136" height="10" fill="#ff4fb6" opacity=".2"/><rect id="c-trim" x="225" y="252" width="22" height="10" fill="#55b4ff" opacity=".2"/><rect id="c-rud" x="196" y="250" width="8" height="34" fill="#ff4fb6" opacity=".2"/>
+ <circle cx="200" cy="38" r="6" fill="currentColor"/><g font-size="13" fill="currentColor"><text x="28" y="160">left aileron</text><text x="296" y="160">right aileron</text><text x="80" y="256">elevator</text><text x="212" y="292">rudder</text><text x="214" y="70">lateral axis →</text></g>
+ <line x1="10" y1="114" x2="390" y2="114" stroke="#55b4ff" stroke-dasharray="4 5"/><line x1="200" y1="20" x2="200" y2="290" stroke="#55b4ff" stroke-dasharray="4 5"/></svg>
+ <div class="seg" id="cseg">${acts.map((a,i)=>`<button data-i="${i}" aria-pressed="false">${a[0]}</button>`).join('')}</div><div class="out" id="cout">Pick a control to see which surface moves and what the airplane does.</div>`;
+ el.querySelector('#cseg').onclick=e=>{const b=e.target.closest('button');if(!b)return;const a=acts[b.dataset.i];
+  el.querySelectorAll('#cseg button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  ['ail','ail2','el','rud','trim'].forEach(k=>el.querySelector('#c-'+k).setAttribute('opacity',(k===a[1]||(a[1]==='ail'&&k==='ail2'))?'1':'.2'));
+  $('#cout').textContent=a[2]};
+};
+
+W.engine=el=>{
+ const st=[['Intake','Piston moves down, intake valve open, fuel-air mixture drawn in.',1,0,0],['Compression','Both valves closed, piston moves up and squeezes the charge.',0,0,0],['Power','Two spark plugs fire, the burning charge drives the piston down.',0,0,1],['Exhaust','Exhaust valve open, piston pushes the burned gas out.',0,1,0]];
+ el.innerHTML=`<h3>Four-stroke cycle <small>Step through it</small></h3>
+ <svg viewBox="0 0 400 220" role="img" aria-label="Cylinder and piston"><rect x="140" y="30" width="120" height="170" rx="6" fill="none" stroke="currentColor" stroke-opacity=".5" stroke-width="3"/>
+ <rect id="iv" x="150" y="18" width="30" height="12" fill="#55b4ff"/><rect id="ev" x="220" y="18" width="30" height="12" fill="#8a5a2c"/><circle id="spk" cx="200" cy="40" r="9" fill="#ffc14d" opacity="0"/>
+ <rect id="gas" x="143" y="33" width="114" height="60" fill="#55b4ff" opacity=".25"/><rect id="pis" x="143" y="90" width="114" height="40" rx="4" fill="var(--panel2)" stroke="currentColor" stroke-opacity=".6" stroke-width="2"/>
+ <line id="rod" x1="200" y1="130" x2="200" y2="200" stroke="currentColor" stroke-opacity=".6" stroke-width="6"/><g font-size="13" fill="currentColor"><text x="104" y="16">intake</text><text x="256" y="16">exhaust</text></g></svg>
+ <div class="seg" id="eseg">${st.map((s,i)=>`<button data-i="${i}" aria-pressed="${i==0}">${s[0]}</button>`).join('')}</div><div class="out" id="eout"></div>
+ <h3 style="margin-top:22px">Mixture trainer <small>Climb, then lean</small></h3>
+ <div class="ctrl">${rng('alt','Altitude',0,12000,0,500)}${rng('mix','Mixture',40,100,100,1)}</div>
+ <div class="readout"><div>Air density<b id="dn"></b></div><div>Best-power setting<b id="bp"></b></div><div>Engine<b id="eng"></b></div></div>`;
+ const show=i=>{const s=st[i];el.querySelectorAll('#eseg button').forEach((b,j)=>b.setAttribute('aria-pressed',i==j));
+  $('#iv').setAttribute('y',s[2]?28:18);$('#ev').setAttribute('y',s[3]?28:18);$('#spk').setAttribute('opacity',s[4]?1:0);
+  const down=i==0||i==2;$('#pis').setAttribute('y',down?140:60);$('#rod').setAttribute('y1',down?180:100);$('#gas').setAttribute('height',down?105:25);
+  $('#gas').setAttribute('fill',i==2?'#ffc14d':i==3?'#8a5a2c':'#55b4ff');$('#eout').textContent=s[1]};
+ el.querySelector('#eseg').onclick=e=>{const b=e.target.closest('button');if(b)show(+b.dataset.i)};show(0);
+ const mx=()=>{const h=+$('#alt').value,m=+$('#mix').value;const d=Math.pow(1-6.8756e-6*h,4.2559);const best=Math.round(100*d);
+  $('#alto').textContent=h.toLocaleString()+' ft';$('#mixo').textContent=m+'%';$('#dn').textContent=Math.round(d*100)+'%';$('#bp').textContent='≈'+best+'%';
+  const diff=m-best;$('#eng').textContent=diff>6?'Too rich':diff<-10?'Rough, too lean':diff<-3?'Lean, hot':'Smooth'};
+ $('#alt').oninput=mx;$('#mix').oninput=mx;mx();
+};
+
+W.walk=el=>{
+ const pts=[[200,150,'Cabin','Documents (ARROW), control lock out, master on: check fuel gauges, lower flaps, check lights and stall warning. Master off, mags off, key out.'],[200,272,'Tail','Tie-down off. Elevator, rudder and trim tab move freely, hinges and cotter pins secure, no cracks or dents.'],[338,108,'Right wing','Flap and aileron secure and free, fuel cap tight, fuel quantity seen in the tank, sump the drain, leading edge smooth, tie-down off.'],[200,40,'Nose','Oil between the POH marks, prop free of nicks, spinner secure, air filter clear, cowling latched, nose strut and tire, sump the fuel strainer.'],[62,108,'Left wing','Pitot cover off and tube clear, fuel vent open, stall warning vane or opening, fuel quantity and sump, lights, tie-down off.']];
+ el.innerHTML=`<h3>Walkaround <small>Tap the stations in order</small></h3>
+ <svg viewBox="0 0 400 300" role="img" aria-label="Airplane top view with walkaround stations"><g fill="var(--panel2)" stroke="currentColor" stroke-opacity=".5" stroke-width="2"><rect x="20" y="92" width="360" height="44" rx="10"/><rect x="182" y="40" width="36" height="230" rx="18"/><rect x="128" y="234" width="144" height="28" rx="6"/></g>
+ <path d="M200 150 L200 272 L338 108 L200 40 L62 108 Z" fill="none" stroke="#ff4fb6" stroke-dasharray="5 6" opacity=".6"/>
+ ${pts.map((p,i)=>`<g class="hs" data-i="${i}" style="cursor:pointer" tabindex="0" role="button" aria-label="${p[2]}"><circle cx="${p[0]}" cy="${p[1]}" r="20" fill="#0a64bd"/><text x="${p[0]}" y="${p[1]+5}" text-anchor="middle" fill="#fff" font-size="16" font-weight="700">${i+1}</text></g>`).join('')}</svg>
+ <div class="out" id="wout">Start in the cabin, then walk counterclockwise: tail, right wing, nose, left wing.</div>`;
+ const go=i=>{const p=pts[i];$('#wout').innerHTML=`<b>${i+1}. ${p[2]}.</b> ${p[3]}`;el.querySelectorAll('.hs circle').forEach((c,j)=>c.setAttribute('fill',j==i?'#ff4fb6':'#0a64bd'))};
+ el.querySelectorAll('.hs').forEach(g=>{g.onclick=()=>go(+g.dataset.i);g.onkeydown=e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();go(+g.dataset.i)}}});
+ el.insertAdjacentHTML('beforeend','<h3 style="margin-top:22px">Engine start order <small>Tap the steps in order</small></h3><div id="sseq"></div>');
+ seq($('#sseq'),['Brakes set, checklist out','Mixture rich, prime if needed','Throttle open about ¼ inch','Master switch on','Beacon on','Look around and call "Clear prop"','Turn the key to start','Oil pressure green within 30 seconds','Avionics on']);
+};
+
+function seq(host,steps){
+ let n=0;const order=steps.map((s,i)=>i).sort(()=>Math.random()-.5);
+ host.innerHTML=`<div class="seq">${order.map(i=>`<button data-i="${i}">${esc(steps[i])}</button>`).join('')}</div><div class="out" id="${host.id}o">Step 1 of ${steps.length}: which comes first?</div><button class="btn" style="margin-top:10px">Shuffle and retry</button>`;
+ const o=host.querySelector('.out');
+ host.querySelector('.seq').onclick=e=>{const b=e.target.closest('button');if(!b||b.classList.contains('done'))return;
+  if(+b.dataset.i===n){b.classList.add('done');b.textContent=(n+1)+'. '+steps[n];n++;o.textContent=n===steps.length?'Perfect sequence.':`Good. Step ${n+1}: what comes next?`}
+  else{b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');o.textContent='Not yet. Think about what has to happen first.'}};
+ host.querySelector('.btn').onclick=()=>seq(host,steps);
+}
+
+W.radio=el=>{
+ const pos=[['10 miles out','{a} traffic, {c}, ten miles {d}, inbound for landing runway {r}, {a}'],['Entering downwind','{a} traffic, {c}, entering left downwind on the forty-five, runway {r}, {a}'],['Turning base','{a} traffic, {c}, left base, runway {r}, {a}'],['On final','{a} traffic, {c}, final, runway {r}, full stop, {a}'],['Clear of runway','{a} traffic, {c}, clear of runway {r}, {a}'],['Before taxi','{a} traffic, {c}, taxiing from the FBO to runway {r}, {a}'],['Departing','{a} traffic, {c}, departing runway {r}, straight-out departure, {a}']];
+ el.innerHTML=`<h3>CTAF call builder <small>Edit the fields, pick a position</small></h3>
+ <div class="row"><label class="field">Airport name<input id="ra" value="Arthur Dunn"></label><label class="field">Call sign<input id="rc" value="Skyhawk 4 3 Romeo"></label><label class="field">Runway<input id="rr" value="15"></label><label class="field">Direction from field<select id="rd">${['north','northeast','east','southeast','south','southwest','west','northwest'].map(d=>`<option>${d}</option>`).join('')}</select></label></div>
+ <div class="seg" id="rseg">${pos.map((p,i)=>`<button data-i="${i}" aria-pressed="${i==0}">${p[0]}</button>`).join('')}</div>
+ <div class="radio" id="rout"></div><p class="note">Sample names. Always confirm the CTAF and runways in the Chart Supplement.</p>
+ <h3 style="margin-top:22px">Phonetic converter</h3><label class="field">Type a tail number or ident<input id="ph" value="N43RA"></label><div class="out" id="pho"></div>`;
+ let cur=0;const say=n=>String(n).split('').join(' ').replace(/\b9\b/g,'niner');
+ const up=()=>{$('#rout').textContent=pos[cur][1].replaceAll('{a}',$('#ra').value).replace('{c}',$('#rc').value).replace('{r}',say($('#rr').value)).replace('{d}',$('#rd').value)};
+ el.querySelector('#rseg').onclick=e=>{const b=e.target.closest('button');if(!b)return;cur=+b.dataset.i;el.querySelectorAll('#rseg button').forEach(x=>x.setAttribute('aria-pressed',x===b));up()};
+ ['ra','rc','rr','rd'].forEach(i=>$('#'+i).oninput=up);up();
+ const P={A:'Alfa',B:'Bravo',C:'Charlie',D:'Delta',E:'Echo',F:'Foxtrot',G:'Golf',H:'Hotel',I:'India',J:'Juliett',K:'Kilo',L:'Lima',M:'Mike',N:'November',O:'Oscar',P:'Papa',Q:'Quebec',R:'Romeo',S:'Sierra',T:'Tango',U:'Uniform',V:'Victor',W:'Whiskey',X:'X-ray',Y:'Yankee',Z:'Zulu',0:'Zero',1:'One',2:'Two',3:'Tree',4:'Four',5:'Fife',6:'Six',7:'Seven',8:'Eight',9:'Niner'};
+ const ph=()=>{$('#pho').textContent=$('#ph').value.toUpperCase().split('').map(c=>P[c]||'').filter(Boolean).join(' ')||'…'};$('#ph').oninput=ph;ph();
+};
+
+W.taxi=el=>{
+ const d=[['Headwind',0],['Right quartering headwind',45],['Right crosswind',90],['Right quartering tailwind',135],['Tailwind',180],['Left quartering tailwind',225],['Left crosswind',270],['Left quartering headwind',315]];
+ el.innerHTML=`<h3>Taxi wind trainer <small>Pick where the wind comes from</small></h3>
+ <svg viewBox="0 0 300 300" role="img" aria-label="Wind direction relative to airplane"><circle cx="150" cy="150" r="120" fill="none" stroke="currentColor" stroke-opacity=".25"/><g fill="var(--panel2)" stroke="currentColor" stroke-opacity=".5" stroke-width="2"><rect x="70" y="130" width="160" height="22" rx="6"/><rect x="141" y="95" width="18" height="120" rx="9"/><rect x="118" y="198" width="64" height="14" rx="4"/></g>
+ <g id="warr"><line x1="150" y1="16" x2="150" y2="70" stroke="#ff4fb6" stroke-width="5"/><path d="M138 60 L150 82 L162 60Z" fill="#ff4fb6"/></g><text x="150" y="296" text-anchor="middle" font-size="13" fill="currentColor" opacity=".6">nose points up</text></svg>
+ <div class="seg" id="tseg">${d.map((x,i)=>`<button data-i="${i}" aria-pressed="${i==1}">${x[0]}</button>`).join('')}</div><div class="out" id="tout"></div>`;
+ const go=i=>{const [n,a]=d[i];$('#warr').setAttribute('transform',`rotate(${a} 150 150)`);el.querySelectorAll('#tseg button').forEach((b,j)=>b.setAttribute('aria-pressed',i==j));
+  const side=a>0&&a<180?'right':a>180?'left':'';const away=side=='right'?'left':'right';let t;
+  if(a==0)t='Ailerons neutral, elevator neutral. Easy taxi.';else if(a==180)t='Ailerons neutral, yoke forward (elevator down) so the wind cannot get under the tail.';
+  else if(a<90||a>270)t=`Climb into it: turn the yoke ${side}, into the wind, elevator neutral.`;else if(a==90||a==270)t=`Turn the yoke ${side}, into the wind, elevator neutral.`;
+  else t=`Dive away from it: turn the yoke ${away}, away from the wind, and push forward.`;$('#tout').textContent=n+'. '+t};
+ el.querySelector('#tseg').onclick=e=>{const b=e.target.closest('button');if(b)go(+b.dataset.i)};go(1);
+ el.insertAdjacentHTML('beforeend',`<h3 style="margin-top:22px">Pattern legs <small>Left traffic, runway points up</small></h3>
+ <svg viewBox="0 0 400 300" role="img" aria-label="Traffic pattern"><rect x="185" y="70" width="30" height="170" fill="var(--panel2)" stroke="currentColor" stroke-opacity=".5"/>
+ <path d="M200 60 L200 22 L60 22 L60 270 L200 270 L200 250" fill="none" stroke="#55b4ff" stroke-width="3"/><path d="M10 110 L60 150" stroke="#ff4fb6" stroke-width="3" stroke-dasharray="6 5"/>
+ <g font-size="14" fill="currentColor"><text x="208" y="50">departure</text><text x="96" y="16">crosswind</text><text x="66" y="200">downwind</text><text x="96" y="290">base</text><text x="208" y="262">final</text><text x="8" y="100" fill="#ff4fb6">45° entry</text><text x="66" y="150">midfield</text></g></svg>`);
+};
+
+W.xwind=el=>{
+ el.innerHTML=`<h3>Crosswind component <small>Runway, wind direction and speed</small></h3>
+ <div class="ctrl">${rng('rw','Runway',1,36,15)}${rng('wd','Wind from',0,350,190,10)}${rng('ws','Wind speed',0,30,12)}</div>
+ <svg viewBox="0 0 300 220" role="img" aria-label="Wind vector on runway"><rect x="130" y="10" width="40" height="200" fill="var(--panel2)" stroke="currentColor" stroke-opacity=".4"/><g id="xv"></g></svg>
+ <div class="readout"><div>Headwind<b id="hw"></b></div><div>Crosswind<b id="cw"></b></div><div>Aileron on roll<b id="xa"></b></div></div>`;
+ const f=()=>{const r=+$('#rw').value,wd=+$('#wd').value,ws=+$('#ws').value;$('#rwo').textContent=String(r).padStart(2,'0');$('#wdo').textContent=String(wd).padStart(3,'0')+'°';$('#wso').textContent=ws+' kt';
+  const ang=(wd-r*10)*Math.PI/180;const h=ws*Math.cos(ang),c=ws*Math.sin(ang);
+  $('#hw').textContent=(h<0?'Tail ':'')+Math.abs(h).toFixed(0)+' kt';$('#cw').textContent=Math.abs(c).toFixed(0)+' kt '+(c>0.5?'from right':c<-0.5?'from left':'');$('#xa').textContent=c>0.5?'Yoke right':c<-0.5?'Yoke left':'Neutral';
+  const L=ws*4;$('#xv').innerHTML=`<g transform="rotate(${wd-r*10} 150 110)"><line x1="150" y1="${110-L-20}" x2="150" y2="94" stroke="#ff4fb6" stroke-width="5"/><path d="M140 92 L150 108 L160 92Z" fill="#ff4fb6"/></g><text x="150" y="216" text-anchor="middle" font-size="13" fill="currentColor">${String(r).padStart(2,'0')}</text>`};
+ ['rw','wd','ws'].forEach(i=>$('#'+i).oninput=f);f();
+};
+
+W.bank=el=>{
+ el.innerHTML=`<h3>Bank and load factor <small>Level turn at constant altitude</small></h3>
+ <svg viewBox="0 0 300 300" role="img" aria-label="Attitude indicator"><defs><clipPath id="adc"><circle cx="150" cy="150" r="120"/></clipPath></defs><g clip-path="url(#adc)"><g id="adi"><rect x="-200" y="-200" width="700" height="350" fill="#2f7fd0"/><rect x="-200" y="150" width="700" height="350" fill="#8a5a2c"/><line x1="-200" y1="150" x2="500" y2="150" stroke="#fff" stroke-width="2"/></g></g>
+ <circle cx="150" cy="150" r="120" fill="none" stroke="currentColor" stroke-opacity=".4" stroke-width="3"/><path d="M90 150 H130 L150 165 L170 150 H210" fill="none" stroke="#ffc14d" stroke-width="5"/><circle cx="150" cy="150" r="4" fill="#ffc14d"/></svg>
+ <div class="ctrl">${rng('bk','Bank angle',0,75,30)}</div>
+ <div class="readout"><div>Load factor<b id="lf"></b></div><div>Stall speed<b id="vs"></b></div><div>Increase<b id="vi"></b></div></div>
+ <div class="bars" id="lfb"></div><p class="note">Stall speed shown for a sample 48 kt wings-level stall speed.</p>`;
+ const b=$('#lfb');b.innerHTML=[0,30,45,60,75].map(a=>{const n=1/Math.cos(a*Math.PI/180);return `<div class="r"><span>${a}° bank</span><span class="t"><i class="m" style="width:${n/3.86*100}%"></i></span><span>${n.toFixed(2)} G</span></div>`}).join('');
+ const f=()=>{const a=+$('#bk').value,n=1/Math.cos(a*Math.PI/180);$('#bko').textContent=a+'°';$('#adi').setAttribute('transform',`rotate(${-a} 150 150)`);
+  $('#lf').textContent=n.toFixed(2)+' G';$('#vs').textContent=Math.round(48*Math.sqrt(n))+' kt';$('#vi').textContent='+'+Math.round((Math.sqrt(n)-1)*100)+'%'};$('#bk').oninput=f;f();
+};
+
+W.point=el=>{
+ el.innerHTML=`<h3>Turn around a point <small>Wind blows left to right</small></h3>
+ <canvas id="tap" width="600" height="420" style="width:100%;height:auto;display:block" aria-label="Airplane circling a point with wind"></canvas>
+ <div class="ctrl">${rng('wk','Wind',0,30,15)}</div>
+ <div class="readout"><div>Groundspeed<b id="gs"></b></div><div>Bank needed<b id="bn"></b></div><div>Crab<b id="cr"></b></div></div>
+ <p class="note">Sample: 90 kt airspeed, radius set for a 30° bank in calm wind. Notice the bank is steepest heading downwind.</p>`;
+ const cv=$('#tap'),x=cv.getContext('2d');let th=0,raf;const TAS=90;
+ const frame=()=>{if(!cv.isConnected){cancelAnimationFrame(raf);return}
+  const Wk=+$('#wk').value;$('#wko').textContent=Wk+' kt';
+  const tx=-Math.sin(th),ty=Math.cos(th);/* ccw tangent in math coords */
+  const wx=Wk,wy=0;const wt=wx*tx+wy*ty,wc=wx*ty-wy*tx;const GS=wt+Math.sqrt(Math.max(0,TAS*TAS-wc*wc));
+  const ax=GS*tx-wx,ay=GS*ty-wy;const hd=Math.atan2(ay,ax),tk=Math.atan2(ty,tx);let crab=(hd-tk)*180/Math.PI;crab=((crab+540)%360)-180;
+  const bank=Math.atan(Math.tan(Math.PI/6)*(GS/TAS)**2)*180/Math.PI;
+  $('#gs').textContent=Math.round(GS)+' kt';$('#bn').textContent=Math.round(bank)+'°';$('#cr').textContent=Math.abs(Math.round(crab))+'° '+(Math.abs(crab)<1?'':crab>0?'left':'right');
+  const W=cv.width,H=cv.height,cx=W/2,cy=H/2,R=140;x.clearRect(0,0,W,H);
+  x.fillStyle='#0e2030';x.fillRect(0,0,W,H);
+  x.strokeStyle='rgba(120,160,200,.35)';x.lineWidth=1;for(let i=0;i<6;i++){x.beginPath();const yy=30+i*72+((Date.now()/30*Wk/15)%72);x.moveTo(0,30+i*72);x.lineTo(W,30+i*72);x.stroke()}
+  x.fillStyle='#ff4fb6';for(let i=0;i<5;i++){const xx=((Date.now()/20*Wk/10+i*130)%(W+60))-30;x.beginPath();x.moveTo(xx,24);x.lineTo(xx-16,18);x.lineTo(xx-16,30);x.fill();x.fillRect(xx-40,22,24,4)}
+  x.strokeStyle='#55b4ff';x.setLineDash([8,8]);x.lineWidth=2;x.beginPath();x.arc(cx,cy,R,0,7);x.stroke();x.setLineDash([]);
+  x.fillStyle='#ffc14d';x.beginPath();x.arc(cx,cy,7,0,7);x.fill();
+  const px=cx+R*Math.cos(th),py=cy-R*Math.sin(th);x.save();x.translate(px,py);x.rotate(-hd);
+  x.fillStyle='#ffffff';x.strokeStyle='#0a64bd';x.lineWidth=2;x.beginPath();x.moveTo(16,0);x.lineTo(-12,-3);x.lineTo(-12,3);x.closePath();x.fill();x.stroke();x.fillRect(-2,-14,6,28);x.strokeRect(-2,-14,6,28);x.fillRect(-13,-6,4,12);x.restore();
+  x.fillStyle='#e5effa';x.font='16px Inter';x.fillText('Bank '+Math.round(bank)+'°',px+20,py-12);
+  th+=GS/TAS*0.012*(matchMedia('(prefers-reduced-motion: reduce)').matches?0.3:1);raf=requestAnimationFrame(frame)};
+ frame();
+};
+
+W.drag=el=>{
+ el.innerHTML=`<h3>Drag curve <small>Slide the airspeed</small></h3><svg id="dc" viewBox="0 0 600 320" role="img" aria-label="Drag versus airspeed"></svg>
+ <div class="ctrl">${rng('sp','Airspeed',45,140,75)}</div><div class="readout"><div>Parasite<b id="dp"></b></div><div>Induced<b id="di"></b></div><div>Total<b id="dt"></b></div></div>
+ <p class="note">Shape only, scaled so total drag is lowest at a sample best-glide speed of 75 kt.</p>`;
+ const k1=1/(75*75),k2=75*75;const P=v=>k1*v*v,I=v=>k2/(v*v);const X=v=>50+(v-45)/95*520,Y=d=>290-d/4.6*260;
+ const line=f=>{let s='';for(let v=45;v<=140;v+=1)s+=(v==45?'M':'L')+X(v).toFixed(1)+' '+Y(Math.min(4.6,f(v))).toFixed(1);return s};
+ const base=`<line x1="50" y1="290" x2="580" y2="290" stroke="currentColor" stroke-opacity=".4"/><line x1="50" y1="20" x2="50" y2="290" stroke="currentColor" stroke-opacity=".4"/>
+ <path d="${line(P)}" fill="none" stroke="#55b4ff" stroke-width="3"/><path d="${line(I)}" fill="none" stroke="#ffc14d" stroke-width="3"/><path d="${line(v=>P(v)+I(v))}" fill="none" stroke="#ff4fb6" stroke-width="4"/>
+ <g font-size="14" fill="currentColor"><text x="470" y="${Y(P(132))-8}">parasite</text><text x="70" y="40">induced</text><text x="430" y="${Y(P(118)+I(118))-12}" fill="#ff4fb6">total</text><text x="${X(75)-30}" y="312">L/D max</text><text x="540" y="312">faster →</text></g><line x1="${X(75)}" y1="290" x2="${X(75)}" y2="${Y(2)}" stroke="#ff4fb6" stroke-dasharray="4 4"/>`;
+ const f=()=>{const v=+$('#sp').value;$('#spo').textContent=v+' kt';const p=P(v),i=I(v);$('#dp').textContent=p.toFixed(2);$('#di').textContent=i.toFixed(2);$('#dt').textContent=(p+i).toFixed(2);
+  $('#dc').innerHTML=base+`<line x1="${X(v)}" y1="20" x2="${X(v)}" y2="290" stroke="currentColor" stroke-opacity=".5"/><circle cx="${X(v)}" cy="${Y(Math.min(4.6,p+i))}" r="7" fill="#ff4fb6"/>`};$('#sp').oninput=f;f();
+ el.insertAdjacentHTML('beforeend',`<h3 style="margin-top:22px">Flaps and stall speed</h3><div class="bars">${[['Flaps up',48],['Flaps 10°',46],['Flaps 20°',43],['Flaps 30°',40]].map(r=>`<div class="r"><span>${r[0]}</span><span class="t"><i style="width:${r[1]/50*100}%"></i></span><span>${r[1]} kt</span></div>`).join('')}</div><p class="note">Sample stall speeds for a typical trainer. Use your own POH.</p>`);
+};
+
+W.slowf=el=>{
+ el.innerHTML=`<h3>Slow flight simulator <small>Hold altitude while you slow down</small></h3>
+ <div class="ctrl">${rng('sv','Airspeed',48,110,90)}</div>
+ <div class="bars" id="sfb"></div><div class="out" id="sfo"></div>`;
+ const f=()=>{const v=+$('#sv').value;$('#svo').textContent=v+' kt';const cl=1.6*(48/v)**2,a=cl*10;const pw=(.5*(v/75)**2+.5*(75/v)**2);const pr=Math.min(100,pw/1.6*80);const rud=Math.min(100,Math.max(5,(a-3)/13*100));const ctl=Math.max(15,Math.min(100,(v-40)/70*100));
+  $('#sfb').innerHTML=[['Angle of attack',a/17*100,a.toFixed(1)+'°',1],['Power needed',pr,Math.round(pr)+'%',1],['Right rudder',rud,Math.round(rud)+'%',0],['Control crispness',ctl,Math.round(ctl)+'%',0]].map(r=>`<div class="r"><span>${r[0]}</span><span class="t"><i class="${r[3]?'m':''}" style="width:${Math.min(100,r[1])}%"></i></span><span>${r[2]}</span></div>`).join('');
+  $('#sfo').innerHTML=a>=13.5?'<span class="lamp on">STALL HORN</span> You are in slow flight. Nose high, controls soft, power up, right rudder. Any more angle of attack or bank will stall the wing.':v>75?'Normal cruise and descent range. Power needed falls as you slow toward best glide.':'Behind the power curve: slowing down now needs more power, not less.'};$('#sv').oninput=f;f();
+};
+
+W.stallseq=el=>{
+ el.innerHTML=`<h3>Stall recovery drill <small>Tap the steps in order</small></h3><div id="stq"></div>
+ <h3 style="margin-top:22px">What changes the critical angle?</h3><div class="seg" id="cq">${['Heavier weight','Higher airspeed','Nose-down attitude','Nothing: it is fixed'].map((s,i)=>`<button data-i="${i}">${s}</button>`).join('')}</div><div class="out" id="cqo">Tap your answer.</div>`;
+ seq($('#stq'),['Reduce angle of attack: yoke forward','Level the wings with coordinated controls','Add full power','Return to the desired flight path']);
+ el.querySelector('#cq').onclick=e=>{const b=e.target.closest('button');if(!b)return;el.querySelectorAll('#cq button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  $('#cqo').textContent=b.dataset.i==3?'Right. Weight, speed and attitude change the airspeed at which you reach it, never the angle itself.':'No. That changes the airspeed at which the stall happens, but the wing still stalls at the same angle.'};
+};
+
+W.aim=el=>{
+ const sc=[['Stays put',0,'The aiming point holds still on the windshield. You will land there. Keep the airspeed and this picture.'],['Moves up',-1,'The point is climbing up the windshield: you are sinking below the glide path and will land short. Add power and hold the attitude.'],['Moves down',1,'The point is sliding down the windshield: you are high and will float long. Reduce power or slip.']];
+ el.innerHTML=`<h3>Aiming point trainer <small>Watch the dot against the windshield mark</small></h3>
+ <svg viewBox="0 0 400 260" role="img" aria-label="View through the windshield"><rect width="400" height="260" fill="#2f7fd0" opacity=".35"/><rect y="120" width="400" height="140" fill="#3d6b2f" opacity=".6"/><g id="rwy"><path d="M170 120 L230 120 L330 260 L70 260Z" fill="#555"/><circle cx="200" cy="150" r="6" fill="#ffc14d"/><line x1="200" y1="125" x2="200" y2="255" stroke="#fff" stroke-dasharray="8 8"/></g>
+ <path d="M0 230 Q200 180 400 230 L400 260 L0 260Z" fill="var(--panel)"/><line x1="186" y1="150" x2="214" y2="150" stroke="#ff4fb6" stroke-width="3"/><text x="220" y="146" font-size="13" fill="#ff4fb6">windshield mark</text></svg>
+ <div class="seg" id="aseg">${sc.map((s,i)=>`<button data-i="${i}" aria-pressed="${i==0}">${s[0]}</button>`).join('')}</div><div class="out" id="aout"></div>`;
+ let dir=0,t=0,raf;const r=$('#rwy');const out=$('#aout');
+ const go=i=>{dir=sc[i][1];t=0;out.textContent=sc[i][2];el.querySelectorAll('#aseg button').forEach((b,j)=>b.setAttribute('aria-pressed',i==j))};
+ el.querySelector('#aseg').onclick=e=>{const b=e.target.closest('button');if(b)go(+b.dataset.i)};go(0);
+ const tick=()=>{if(!r.isConnected){cancelAnimationFrame(raf);return}t=(t+0.4)%60;r.setAttribute('transform',`translate(0 ${dir*t})`);raf=requestAnimationFrame(tick)};tick();
+};
+
+W.wakesim=el=>{
+ const sc=[['Landing behind a landing heavy','td'],['Landing after a heavy departed','rot'],['Taking off behind a departing heavy','tko']];
+ el.innerHTML=`<h3>Wake avoidance planner <small>Pick a scenario, move your point</small></h3>
+ <div class="seg" id="wseg">${sc.map((s,i)=>`<button data-i="${i}" aria-pressed="${i==0}">${s[0]}</button>`).join('')}</div>
+ <svg id="wk" viewBox="0 0 600 240" role="img" aria-label="Side view of runway with heavy aircraft path and vortices"></svg>
+ <div class="ctrl">${rng('wx','Your point',40,560,200)}</div><div class="out" id="wout"></div>`;
+ let cur=0;const T=300;
+ const f=()=>{const x=+$('#wx').value,m=sc[cur][1];$('#wxo').textContent=Math.round((x-40)/520*100)+'%';
+  let heavy,vort,safe,lab,you;
+  if(m=='td'){heavy=`<path d="M0 60 L${T} 200" stroke="#ffc14d" stroke-width="3" fill="none"/>`;vort=`<path d="M0 100 L${T} 210 L${T-40} 210 L0 140Z" fill="#ff6b62" opacity=".35"/>`;safe=x>T+10;you=`<path d="M0 ${200-(x)*140/T*0.8} L${x} 200" stroke="#55b4ff" stroke-width="3" fill="none"/>`;lab='heavy touchdown'}
+  else if(m=='rot'){heavy=`<path d="M0 200 L${T} 200 L600 60" stroke="#ffc14d" stroke-width="3" fill="none"/>`;vort=`<path d="M${T} 210 L600 90 L600 130 L${T+40} 210Z" fill="#ff6b62" opacity=".35"/>`;safe=x<T-10;you=`<path d="M0 90 L${x} 200" stroke="#55b4ff" stroke-width="3" fill="none"/>`;lab='heavy rotation'}
+  else{heavy=`<path d="M0 200 L${T} 200 L600 60" stroke="#ffc14d" stroke-width="3" fill="none"/>`;vort=`<path d="M${T} 210 L600 90 L600 130 L${T+40} 210Z" fill="#ff6b62" opacity=".35"/>`;safe=x<T-10;you=`<path d="M0 200 L${x} 200 L600 ${200-(600-x)*0.6}" stroke="#55b4ff" stroke-width="3" fill="none"/>`;lab='heavy rotation'}
+  $('#wk').innerHTML=`<rect x="0" y="200" width="600" height="14" fill="#555"/>${vort}${heavy}${you}<line x1="${T}" y1="40" x2="${T}" y2="214" stroke="currentColor" stroke-opacity=".4" stroke-dasharray="4 4"/><text x="${T+6}" y="36" font-size="13" fill="currentColor">${lab}</text><circle cx="${x}" cy="200" r="8" fill="${safe?'#4fdc8c':'#ff6b62'}"/><g font-size="13"><text x="8" y="232" fill="#ffc14d">heavy</text><text x="60" y="232" fill="#55b4ff">you</text><text x="100" y="232" fill="#ff6b62">vortex zone</text></g>`;
+  $('#wout').innerHTML=(safe?'<span class="lamp go">CLEAR</span> ':'<span class="lamp red">IN THE WAKE</span> ')+(m=='td'?'Stay at or above its glide path and touch down beyond its touchdown point.':m=='rot'?'Its vortices start where it rotated. Touch down well before that point.':'Rotate before its rotation point and climb above its path, or wait 2 to 3 minutes.')};
+ el.querySelector('#wseg').onclick=e=>{const b=e.target.closest('button');if(!b)return;cur=+b.dataset.i;el.querySelectorAll('#wseg button').forEach(x=>x.setAttribute('aria-pressed',x===b));f()};
+ $('#wx').oninput=f;f();
+};
+
+/* ================= QUIZ ENGINE ================= */
+const bank=[];M.forEach(m=>m.q.forEach((q,i)=>bank.push({id:m.id+i,mod:m.id,q:q[0],o:q[1],a:q[2],e:q[3]})));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function quiz(host,qs,onDone){
+ let i=0,right=0;const L='ABCD';
+ const show=()=>{if(i>=qs.length){onDone&&onDone(right,qs.length);const pct=Math.round(right/qs.length*100);
+   host.innerHTML=`<div class="score">${pct}%</div><p>${right} of ${qs.length} correct. ${pct>=80?'Passed. Nice flying.':'80% passes. Review the key points and try again.'}</p><div class="qnav"><button class="btn pri" id="qr">Try again</button></div>`;
+   host.querySelector('#qr').onclick=()=>quiz(host,shuffle(qs),onDone);return}
+  const q=qs[i];const ord=shuffle(q.o.map((t,k)=>k));
+  host.innerHTML=`<div class="note">Question ${i+1} of ${qs.length}</div><div class="qbar"><i style="width:${i/qs.length*100}%"></i></div><div class="qq">${esc(q.q)}</div>
+   <div class="opts">${ord.map((k,n)=>`<button class="opt" data-k="${k}"><b>${L[n]}</b><span>${esc(q.o[k])}</span></button>`).join('')}</div><div id="qx"></div>`;
+  host.querySelector('.opts').onclick=e=>{const b=e.target.closest('.opt');if(!b||b.disabled)return;const k=+b.dataset.k,ok=k===q.a;
+   host.querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(+x.dataset.k===q.a)x.classList.add('right')});if(!ok)b.classList.add('wrong');
+   if(ok){right++;delete store.missed[q.id]}else store.missed[q.id]=1;save();
+   host.querySelector('#qx').innerHTML=`<div class="expl"><b class="${ok?'':'x'}">${ok?'Correct.':'Not quite.'}</b> ${esc(q.e)}</div><div class="qnav"><button class="btn pri" id="qn">${i+1<qs.length?'Next question':'See score'}</button></div>`;
+   const n=host.querySelector('#qn');n.focus();n.onclick=()=>{i++;show()}}};
+ show();
+}
+
+/* ================= VIEWS ================= */
+const passed=()=>M.filter(m=>(store.scores[m.id]||0)>=80).length;
+const upMeter=()=>{$('#mtr').textContent=passed()+'/'+M.length};
+const wp=(i,m)=>{const sc=store.scores[m.id];const done=sc>=80;return `<svg class="wp" viewBox="0 0 52 52" aria-hidden="true"><path d="M26 3 L49 26 L26 49 L3 26Z" fill="${done?'var(--mag)':'var(--panel2)'}" stroke="${done?'var(--mag)':'var(--sky)'}" stroke-width="2"/><text x="26" y="32" text-anchor="middle" font-family="Chakra Petch" font-weight="700" font-size="17" fill="${done?'#fff':'currentColor'}">${i+1}</text></svg>`};
+
+function home(){
+ const nq=bank.length,ms=Object.keys(store.missed).length;
+ $('#app').innerHTML=`<section class="hero"><div class="wrap"><div><div class="kicker">Private pilot ground school, both sections</div><h1>Every lesson you watched, now one you can fly</h1>
+ <p class="lead">Thirteen modules from your first few hours through practicing landings. Each one has the key points, a hands-on simulator and a self-check quiz. Topics that showed up in more than one video are covered once.</p>
+ <div class="cta"><a class="btn pri" href="#${M[0].id}">Start module 1</a><a class="btn mag" href="#checkride">Take the checkride</a>${ms?`<a class="btn" href="#missed">Review ${ms} missed</a>`:''}</div>
+ <div class="stats"><div><b>${M.length}</b>modules</div><div><b>${nq}</b>original questions</div><div><b>${passed()}</b>passed</div></div></div>
+ <div class="lab" id="hero-lab"></div></div></section>
+ <section class="route wrap"><header><h2>Your route</h2><p class="note">Pass a module's quiz with 80% to light its waypoint.</p></header>
+ <div class="grid">${M.map((m,i)=>{const sc=store.scores[m.id];return `<a class="card" href="#${m.id}">${wp(i,m)}<div><h3>${m.t}</h3><p>${m.s}</p><div class="st ${sc>=80?'done':''}">${sc==null?m.q.length+' questions':'Best '+sc+'%'}</div></div></a>`}).join('')}</div></section>
+ <section class="band"><div class="wrap"><div><b class="disp">Flaps</b><p><strong>lower the stalling speed.</strong> They add lift and drag, so you can fly slower and descend more steeply without gaining speed. This one tripped you up in the course, so it shows up in the aerodynamics, landing and checkride sets.</p></div>
+ <div><b class="disp">Push first</b><p>Every stall recovery starts by reducing angle of attack. Then level the wings, add power and climb.</p></div>
+ <div><b class="disp">Above, beyond</b><p>Behind a landing heavy, stay above its path and touch down past its touchdown point.</p></div></div></section>`;
+ aoaLab($('#hero-lab'));
+}
+
+function lesson(id){
+ const i=M.findIndex(m=>m.id===id),m=M[i],pv=M[i-1],nx=M[i+1];
+ $('#app').innerHTML=`<section class="lhead"><div class="wrap"><div class="kicker">Module ${i+1} of ${M.length}</div><h2>${m.t}</h2><p class="note" style="font-size:17px">${m.s}</p>
+ <div class="vids">${m.v.map(v=>`<span>${esc(v)}</span>`).join('')}</div></div></section>
+ <div class="wrap"><div class="lbody"><div class="pts">${m.p.map(p=>`<div class="pt${p[2]?' hot':''}"><h4>${p[0]}</h4><p>${p[1]}</p></div>`).join('')}
+ <div class="pt"><h4>Memory aids</h4><div class="mem">${m.mem.map(x=>`<span>${x}</span>`).join('')}</div></div></div>
+ <div class="sticky"><div class="lab" id="wdg"></div></div></div>
+ <section class="quiz"><div class="qwrap"><h2>Check yourself</h2><p class="note">${m.q.length} questions, answers shuffled every time.</p><div id="qz"></div></div></section>
+ <nav class="pager">${pv?`<a class="btn" href="#${pv.id}">← ${pv.t}</a>`:'<a class="btn" href="#home">← Route</a>'}${nx?`<a class="btn pri" href="#${nx.id}">${nx.t} →</a>`:'<a class="btn pri" href="#checkride">Checkride →</a>'}</nav></div>`;
+ W[m.w]($('#wdg'));
+ quiz($('#qz'),shuffle(bank.filter(q=>q.mod===id)),(r,n)=>{const p=Math.round(r/n*100);store.scores[id]=Math.max(store.scores[id]||0,p);save();upMeter()});
+}
+
+function exam(kind){
+ const ms=Object.keys(store.missed);const qs=kind==='missed'?bank.filter(q=>store.missed[q.id]):shuffle(bank).slice(0,25);
+ $('#app').innerHTML=`<section class="lhead"><div class="wrap"><div class="kicker">${kind==='missed'?'Targeted review':'Mixed exam'}</div><h2>${kind==='missed'?'Questions you missed':'Checkride: 25 random questions'}</h2>
+ <p class="note" style="font-size:17px">${kind==='missed'?'Answer one correctly and it leaves this list.':'Drawn from all thirteen modules. New set every time.'}</p></div></section>
+ <div class="wrap"><section class="quiz" style="border:0"><div class="qwrap" id="qz"></div></section><nav class="pager"><a class="btn" href="#home">← Route</a>${kind==='missed'?'<a class="btn pri" href="#checkride">Checkride →</a>':''}</nav></div>`;
+ if(!qs.length){$('#qz').innerHTML='<p>Nothing missed yet. Take a module quiz or the checkride, and any question you get wrong will collect here.</p>';return}
+ quiz($('#qz'),shuffle(qs),()=>{if(kind!=='missed')return});
+}
+
+function route(){
+ const h=location.hash.slice(1)||'home';
+ document.querySelectorAll('.nav a').forEach(a=>a.setAttribute('aria-current',a.getAttribute('href')==='#'+h?'page':'false'));
+ if(M.some(m=>m.id===h))lesson(h);else if(h==='checkride'||h==='missed')exam(h);else home();
+ upMeter();window.scrollTo(0,0);
+}
+addEventListener('hashchange',route);route();
+}
+</script>
+</body>
+</html>

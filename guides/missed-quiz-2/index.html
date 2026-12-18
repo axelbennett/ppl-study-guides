@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Missed quiz questions, set 2</title>
+<meta name="claude:search" content="A visual review of seven missed private pilot quiz questions, each with a diagram, the correct answer, and why the other choices are wrong. Covers traffic pattern entry and leg spacing, wake turbulence behind large airplanes, load factor and power-on stall recovery, with repeat misses flagged and given new memory hooks. Includes a quiz-me mode with a running score. Dark glass-cockpit style like a flight display.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#e9f1f9,#07131e);--panel:light-dark(#ffffff,#0e2030);--panel2:light-dark(#f3f7fc,#132a3e);
+--ink:light-dark(#0a1a29,#e5effa);--mute:light-dark(#4b6074,#90a8bf);--line:light-dark(#c9d8e7,#1f3a52);
+--sky:light-dark(#0a64bd,#55b4ff);--skyf:light-dark(#d7e9fb,#103552);--mag:light-dark(#c3127f,#ff4fb6);--magf:light-dark(#fbe1f0,#3a1030);
+--ok:light-dark(#137a3c,#4fdc8c);--okf:light-dark(#dff3e6,#0f3322);--bad:light-dark(#b3261e,#ff6b62);--badf:light-dark(#fbe3e1,#3a1513);
+--warn:light-dark(#9a6200,#ffc14d);--warnf:light-dark(#fdf0d6,#33270d);--rw:light-dark(#59656f,#3d4a57);--grass:light-dark(#d4e6c8,#14301f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Chakra Petch",Inter,sans-serif;line-height:1.08;margin:0}
+h1{font-size:clamp(34px,6vw,50px);font-weight:700}
+h2{font-size:clamp(26px,4vw,36px);font-weight:700}
+h3{font-size:20px;font-weight:600;line-height:1.25}
+p{margin:.55em 0}
+a{color:var(--sky)}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--mag);outline-offset:2px}
+.wrap{max-width:820px;margin:0 auto;padding:0 16px}
+html{scroll-padding-top:72px}
+.top{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-block:8px}
+.top a{flex:none;text-decoration:none;color:var(--mute);padding:10px 12px;border-radius:8px;font-size:15px;font-weight:500;min-height:44px;display:flex;align-items:center;background:var(--panel2)}
+.hero{background:linear-gradient(180deg,var(--skyf),var(--bg))}
+.hero .wrap{padding-block:30px 20px}
+.lead{font-size:18px;color:var(--mute)}
+.mix{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:18px}
+.mix h3{font-size:17px;margin-bottom:10px}
+.row{display:grid;grid-template-columns:9.5em minmax(0,1fr) 1.5em;gap:10px;align-items:center;font-size:15px;padding:5px 0;text-decoration:none;color:var(--ink)}
+.row i{display:block;height:14px;border-radius:7px;background:var(--mag)}
+.row i u{display:block;height:100%;border-radius:7px;background:var(--warn)}
+.row b{font-family:"Chakra Petch";font-size:18px;text-align:end}
+.key{font-size:14px;color:var(--mute);margin:8px 0 0;display:flex;gap:16px;flex-wrap:wrap}
+.key span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-inline-end:6px;vertical-align:-1px;background:var(--mag)}
+.key span.r::before{background:var(--warn)}
+.reps{margin:12px 0 0;padding:0;list-style:none;display:grid;gap:6px}
+.reps a{display:flex;gap:10px;align-items:center;text-decoration:none;color:var(--ink);background:var(--warnf);border-radius:10px;padding:10px 12px;min-height:44px;font-size:15px}
+.reps b{color:var(--warn);font-family:"Chakra Petch";font-size:16px;flex:none}
+.btn{border:1px solid var(--mag);background:var(--mag);color:#fff;padding:11px 18px;border-radius:10px;font-weight:600;min-height:44px;margin-top:16px}
+.btn[aria-pressed=true]{background:transparent;color:var(--mag)}
+.hint{font-size:14px;color:var(--mute);margin:.6em 0 0}
+#score{font:600 18px "Chakra Petch",sans-serif;color:var(--mag);margin:.4em 0 0}
+#score:empty{display:none}
+section{padding:26px 0 6px}
+section>.wrap>h2{margin-bottom:6px}
+section>.wrap>p.sub{color:var(--mute);margin-top:0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px 16px;margin:16px 0;box-shadow:0 20px 50px -34px color-mix(in srgb,var(--sky) 60%,transparent)}
+.card.rep{border-color:var(--warn)}
+.qn{font-size:14px;color:var(--mute);font-weight:500;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.again{font-size:13px;font-weight:600;color:light-dark(#fff,#1a1200);background:var(--warn);border-radius:20px;padding:2px 10px}
+.card h3{margin:4px 0 12px}
+.opts{display:grid;gap:8px;margin:0 0 14px;padding:0;list-style:none}
+.opt{width:100%;text-align:start;border:1px solid var(--line);background:var(--panel2);border-radius:10px;padding:11px 12px;min-height:44px;font-size:16px;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;cursor:default}
+.opt span{flex:1 1 14em}
+.opt em{font-style:normal;font-size:13px;font-weight:600;padding:2px 8px;border-radius:20px;flex:none}
+.opt.ok{border-color:var(--ok);background:var(--okf)}
+.opt.ok em{background:var(--ok);color:light-dark(#fff,#04121d)}
+.opt.you{border-color:var(--bad);background:var(--badf)}
+.opt.you em{background:var(--bad);color:light-dark(#fff,#04121d)}
+.fig{background:var(--panel2);border-radius:12px;padding:10px;margin:0 0 12px}
+.fig svg{display:block;width:100%;height:auto;max-width:560px;margin:0 auto}
+.rule{border-left:4px solid var(--sky);padding:6px 12px;background:var(--skyf);border-radius:0 10px 10px 0;font-weight:600;margin:12px 0}
+.hook{border:1px solid var(--warn);background:var(--warnf);border-radius:12px;padding:10px 14px;margin:12px 0}
+.hook h4{margin:0 0 2px;font:600 17px "Chakra Petch",sans-serif;color:var(--warn)}
+.hook p{margin:.3em 0}
+.wrong{margin:12px 0 0;padding:0;list-style:none;display:grid;gap:8px}
+.wrong li{border-left:3px solid var(--bad);padding:2px 0 2px 12px}
+.wrong b{color:var(--bad);font-weight:600}
+.say{font-style:italic;background:var(--panel2);border-radius:10px;padding:10px 12px;margin:10px 0}
+.bars{display:grid;gap:6px}
+.bar{display:grid;grid-template-columns:4.2em minmax(0,1fr) 3.4em;gap:8px;align-items:center;font-size:14px}
+.bar i{display:block;height:16px;border-radius:4px;background:var(--sky)}
+.bar.hot i{background:var(--bad)}
+.bar.flat i{background:var(--mute)}
+.bar b{font-family:"Chakra Petch";text-align:end}
+.note{font-size:14px;color:var(--mute)}
+.seq{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.st{display:grid;gap:2px;text-align:center;font-size:14px;align-content:start}
+.st svg{max-width:110px}.st span{color:var(--mute);line-height:1.3}.st b.hm{color:var(--mag)}
+.st i{display:block;height:8px;border-radius:4px;background:var(--line);margin-top:6px}.st u{display:block;height:100%;border-radius:4px;background:var(--sky)}
+.seq::after{content:"Blue bar: throttle";grid-column:1/-1;font-size:13px;color:var(--mute);text-align:center}
+.quiz .card:not(.done) .opt{cursor:pointer;border-color:var(--line);background:var(--panel2)}
+.quiz .card:not(.done) .opt em,.quiz .card:not(.done) .exp{display:none}
+.quiz .card:not(.done) .opts::after{content:"Tap your answer to check it";font-size:14px;color:var(--mute)}
+.quiz .card:not(.done) .opt.pick{border-color:var(--sky);background:var(--skyf)}
+.card.done .opt.pick:not(.ok){border-color:var(--bad);background:var(--badf)}
+.quiz .card.done .opt.you:not(.pick){border-color:var(--line);background:var(--panel2)}
+.quiz .card.done .opt.you:not(.pick) em{display:none}
+footer{padding:20px 0 40px;color:var(--mute);font-size:14px}
+svg text{font:14px Inter,sans-serif;fill:var(--ink)}
+svg .h{paint-order:stroke;stroke:var(--panel2);stroke-width:5px;stroke-linejoin:round}
+svg .m{fill:var(--mute)} svg .b{font-weight:600} svg .tm{fill:var(--mag)} svg .ts{fill:var(--sky)} svg .tb{fill:var(--bad)} svg .to{fill:var(--ok)}
+svg .ln{stroke:var(--ink);fill:none;stroke-width:2}
+svg .lm{stroke:var(--mute);fill:none;stroke-width:1.5}
+svg .ls{stroke:var(--sky);fill:none;stroke-width:2.5}
+svg .lg{stroke:var(--mag);fill:none;stroke-width:3}
+svg .lb{stroke:var(--bad);fill:none;stroke-width:2.5}
+svg .dash{stroke-dasharray:6 5}
+svg .rw{fill:var(--rw)} svg .gr{fill:var(--grass)} svg .pl{fill:var(--ink)} svg .pm{fill:var(--mag)} svg .pb{fill:var(--bad)}
+svg .vx{stroke:var(--bad);fill:none;stroke-width:2}
+svg .okz{fill:var(--ok);opacity:.14;stroke:var(--ok);stroke-width:1.5;stroke-dasharray:5 4}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<marker id="as" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" style="fill:var(--sky)"/></marker>
+<marker id="am" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" style="fill:var(--mag)"/></marker>
+<marker id="ab" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" style="fill:var(--bad)"/></marker>
+<symbol id="side" viewBox="-20 -10 40 20"><path d="M-18,-1 L9,-3 Q18,-2 18,0.5 L9,2.5 L-18,1.2Z M-18,-1 L-16.5,-8.5 L-13,-8.5 L-10,-2Z M-4,-0.5 L7,-0.8 L6,1.6 L-4,1.2Z"/></symbol>
+<symbol id="jet" viewBox="-30 -10 60 20"><path d="M-28,-2 L20,-3 Q29,-2 29,0.5 L20,3 L-28,2Z M-28,-2 L-25,-9 L-21,-9 L-17,-2.5Z M-6,0 L10,-0.5 L2,7 L-4,7Z"/></symbol>
+<symbol id="vort" viewBox="-10 -10 20 20"><path d="M0,0 m-1,0 a1,1 0 1 1 2,0 a3,3 0 1 1 -5,0 a5,5 0 1 1 9,0 a7,7 0 1 1 -12,0"/></symbol>
+<symbol id="top" viewBox="-20 -20 40 40"><path d="M0,-18 Q2,-17 2,-12 L2,-6 L18,-4 L18,0 L2,1 L1,11 L7,13 L7,16 L0,15 L-7,16 L-7,13 L-1,11 L-2,1 L-18,0 L-18,-4 L-2,-6 L-2,-12 Q-2,-17 0,-18Z"/></symbol>
+</defs></svg>
+
+<nav class="top" aria-label="Sections"><div class="wrap">
+<a href="#again">Missed twice</a><a href="#pattern">Traffic pattern</a><a href="#wake">Wake turbulence</a><a href="#stalls">Load factor and stalls</a>
+</div></nav>
+
+<header class="hero"><div class="wrap">
+<h1>Your 7 missed questions, set 2</h1>
+<p class="lead">Each one gets a picture, the rule to remember, and why the answer you picked doesn't work. Three of these are word-for-word repeats from your last set, and you picked the same wrong answer each time, so those get a new way to remember them.</p>
+<div class="mix">
+<h3>Where the misses cluster</h3>
+<a class="row" href="#wake"><span>Wake turbulence</span><i style="width:100%"><u style="width:33%"></u></i><b>3</b></a>
+<a class="row" href="#pattern"><span>Traffic pattern</span><i style="width:67%"></i><b>2</b></a>
+<a class="row" href="#stalls"><span>Load factor and stalls</span><i style="width:67%"><u style="width:100%"></u></i><b>2</b></a>
+<p class="key"><span>New miss</span><span class="r">Missed in both sets</span></p>
+</div>
+<div class="mix" id="again">
+<h3>Missed twice, same wrong answer</h3>
+<ul class="reps">
+<li><a href="#q5"><b>Q5</b><span>Wake vortices sink, they don't climb</span></a></li>
+<li><a href="#q6"><b>Q6</b><span>Load factor: steep turns and abrupt changes, not weight</span></a></li>
+<li><a href="#q7"><b>Q7</b><span>Power-on stall: just lower the nose, power is already in</span></a></li>
+</ul>
+</div>
+<button class="btn" id="qbtn" type="button" aria-pressed="false">Quiz me first</button>
+<p class="hint">Quiz mode hides the answers. Tap a choice to check yourself and open the explanation.</p>
+<p id="score" aria-live="polite"></p>
+</div></header>
+
+<main>
+<!-- ============ PATTERN ============ -->
+<section id="pattern"><div class="wrap">
+<h2>Traffic pattern</h2>
+<p class="sub">Both come down to the same idea: fly the pattern the way everyone expects, and close enough to the runway that an engine failure is just a landing.</p>
+
+<article class="card" id="q1">
+<div class="qn">Question 1</div>
+<h3>Whenever possible, always enter the traffic pattern:</h3>
+<ul class="opts">
+<li><button class="opt" type="button"><span>Slightly below pattern altitude to better see other airplanes.</span></button></li>
+<li><button class="opt you" type="button"><span>In a descending entry into the pattern.</span><em>Your answer</em></button></li>
+<li><button class="opt ok" type="button"><span>At pattern altitude.</span><em>Correct</em></button></li>
+</ul>
+<div class="exp">
+<div class="fig"><svg viewBox="0 0 340 200" role="img" aria-label="Side view: a correct level entry at pattern altitude alongside traffic on downwind, and a wrong descending entry dropping onto that traffic from above">
+<rect x="0" y="176" width="340" height="24" class="gr"/>
+<rect x="250" y="172" width="90" height="6" class="rw"/>
+<path d="M0,84 L340,84" class="lm dash"/>
+<path d="M10,84 L180,84" class="lg" marker-end="url(#am)"/>
+<path d="M14,16 L196,76" class="lb dash" marker-end="url(#ab)"/>
+<use href="#side" x="64" y="22" width="44" height="22" transform="rotate(18 86 33)" class="pb"/>
+<use href="#side" x="60" y="73" width="44" height="22" class="pm"/>
+<use href="#side" x="200" y="73" width="44" height="22" class="pl"/>
+<text x="222" y="110" text-anchor="middle" class="m h">traffic</text>
+<text x="336" y="130" text-anchor="end" class="m h">Pattern altitude, about 1,000 ft AGL</text>
+<text x="110" y="22" class="b tb h">Descending entry</text>
+<text x="128" y="40" class="m h">you drop onto traffic from</text>
+<text x="146" y="56" class="m h">above, in its blind spot</text>
+<text x="10" y="150" class="b tm h">Level at pattern altitude</text>
+<text x="10" y="168" class="m h">everyone is at one height, where they look</text>
+</svg></div>
+<p class="rule">Be level at pattern altitude before you join the pattern, usually on a 45° entry to the downwind, abeam midfield. Then you are at the height everyone else is flying and scanning.</p>
+<p>Pattern altitude is typically 1,000 ft above the field (check the Chart Supplement). Get there a few miles out, then join level.</p>
+<ul class="wrong">
+<li><b>Descending entry.</b> You come down through the altitude where traffic is, from above. A high-wing airplane on downwind can't see up through its own wing, and your nose blocks your view of what's below you. Both pilots are blind to each other.</li>
+<li><b>Slightly below pattern altitude.</b> Being low doesn't help you see; it puts you under traffic that can't see you, and you'll have to climb into the pattern anyway. Traffic below the pattern is unexpected.</li>
+</ul>
+</div>
+</article>
+
+<article class="card" id="q2">
+<div class="qn">Question 2</div>
+<h3>When flying the airport pattern legs, it's a good practice:</h3>
+<ul class="opts">
+<li><button class="opt you" type="button"><span>To fly at cruise airspeed.</span><em>Your answer</em></button></li>
+<li><button class="opt ok" type="button"><span>To fly close enough to the runway to be able to land if you lose engine power.</span><em>Correct</em></button></li>
+<li><button class="opt" type="button"><span>To remain about two miles parallel to each leg.</span></button></li>
+</ul>
+<div class="exp">
+<div class="fig"><svg viewBox="0 0 340 215" role="img" aria-label="Top view of a runway with the glide range from pattern altitude drawn around it. A close pattern stays inside the glide range; a pattern two miles out is outside it">
+<circle cx="170" cy="165" r="118" class="okz"/>
+<path d="M20,34 L320,34" class="lb dash"/>
+<path d="M250,165 L250,100 L90,100 L90,165" class="lg"/>
+<path d="M200,100 L150,100" class="lg" marker-end="url(#am)"/>
+<rect x="110" y="159" width="120" height="12" class="rw"/>
+<path d="M116,165 L224,165" style="stroke:#fff;stroke-width:1.5;stroke-dasharray:8 6"/>
+<text x="170" y="24" text-anchor="middle" class="b tb h">2 miles out: engine quits, you land short</text>
+<text x="170" y="92" text-anchor="middle" class="b tm h">Close downwind: glide to the runway</text>
+<text x="170" y="128" text-anchor="middle" class="m h">about ½ to 1 mile from the runway</text>
+<text x="170" y="194" text-anchor="middle" class="m h">Runway</text>
+<text x="170" y="210" text-anchor="middle" class="to b h">Glide range from 1,000 ft</text>
+</svg>
+<p class="note">A trainer glides roughly 1.5 NM from 1,000 ft in still air, and less once you account for turns and a headwind. Two miles out is beyond that.</p></div>
+<p class="rule">Keep every leg close enough that if the engine quits, you can still glide to the runway. In a trainer that usually means a downwind about ½ to 1 mile out.</p>
+<p>The pattern is the one place you are low, slow and near a runway. Staying within gliding distance turns an engine failure there into an ordinary landing.</p>
+<ul class="wrong">
+<li><b>Cruise airspeed.</b> The pattern is flown slower than cruise, at a pattern speed set by your POH or school (often 70 to 90 kt in a trainer). Slower speed keeps spacing with other traffic and gives you time to slow down and configure for landing.</li>
+<li><b>Two miles from each leg.</b> Too wide: outside gliding range, and a wide pattern takes longer and confuses spacing for others.</li>
+</ul>
+</div>
+</article>
+</div></section>
+
+<!-- ============ WAKE ============ -->
+<section id="wake"><div class="wrap">
+<h2>Wake turbulence</h2>
+<p class="sub">One fact answers all three: the wake sinks. So stay at or above a big airplane's path, and give it time.</p>
+
+<article class="card" id="q3">
+<div class="qn">Question 3</div>
+<h3>You are following behind a large airplane to land on the same runway. You should:</h3>
+<ul class="opts">
+<li><button class="opt you" type="button"><span>Stay in the large airplane's flight path, and touch down before where the large aircraft landed.</span><em>Your answer</em></button></li>
+<li><button class="opt ok" type="button"><span>Stay above the large airplane's flight path, and touch down beyond where the large aircraft landed.</span><em>Correct</em></button></li>
+<li><button class="opt" type="button"><span>Stay below the airplane's flight path, and touch down after where the large aircraft landed.</span></button></li>
+</ul>
+<div class="exp">
+<div class="fig"><svg viewBox="0 0 340 230" role="img" aria-label="Side view of a large airplane's approach path with its wake sinking below it. Your correct path stays above it and touches down beyond its touchdown point; the wrong path flies in its path and lands short of it">
+<rect x="0" y="196" width="340" height="34" class="gr"/>
+<rect x="100" y="192" width="240" height="6" class="rw"/>
+<path d="M0,100 L160,194" class="ln"/>
+<use href="#jet" x="-6" y="98" width="62" height="21" transform="rotate(30 25 108)" class="pl"/>
+<use href="#vort" x="66" y="152" width="18" height="18" class="vx"/>
+<use href="#vort" x="102" y="174" width="16" height="16" class="vx"/>
+<path d="M60,135 L124,194" class="lb dash"/>
+<path d="M40,40 L238,194" class="lg"/>
+<use href="#side" x="90" y="69" width="40" height="20" transform="rotate(38 110 79)" class="pm"/>
+<path d="M160,186 L160,204" class="ln"/><path d="M238,186 L238,204" style="stroke:var(--mag);stroke-width:2"/><path d="M124,186 L124,204" style="stroke:var(--bad);stroke-width:2"/>
+<text x="4" y="168" class="tb b h">Wake sinks</text>
+<text x="4" y="186" class="tb h">below its path</text>
+<text x="4" y="90" class="m h">Large airplane</text>
+<text x="160" y="222" text-anchor="middle" class="h">its touchdown</text>
+<text x="252" y="222" text-anchor="start" class="tm b h">yours</text>
+<text x="196" y="60" class="tm b h">Above its path,</text>
+<text x="196" y="78" class="tm b h">land beyond it</text>
+<text x="128" y="100" class="tm b h">You</text>
+</svg></div>
+<p class="rule">Fly above the large airplane's approach path and touch down beyond its touchdown point. Its wake starts where its wings were making lift and sinks from there, so everything above and past that point is clean.</p>
+<p>The wake stops at the touchdown point because the wings stop making lift when the airplane is on the ground. That's why "beyond" is safe and "before" is not.</p>
+<ul class="wrong">
+<li><b>In its path, touch down before.</b> Following its path means descending along the same line it flew, right down into the vortices it left as they sink. Landing short of its touchdown point means your whole final approach is under its path.</li>
+<li><b>Below its path.</b> Below is exactly where the wake goes. Landing past its touchdown point doesn't help if you fly through the wake to get there.</li>
+</ul>
+</div>
+</article>
+
+<article class="card" id="q4">
+<div class="qn">Question 4</div>
+<h3>If taking off or landing behind a large aircraft, a safe way to avoid wake turbulence is:</h3>
+<ul class="opts">
+<li><button class="opt ok" type="button"><span>Asking the controller to allow at least three minutes prior to departing or landing behind a large airplane.</span><em>Correct</em></button></li>
+<li><button class="opt you" type="button"><span>Follow in the path of the large airplane, as wake turbulence tends to sink.</span><em>Your answer</em></button></li>
+<li><button class="opt" type="button"><span>There is no safe way to avoid wake turbulence, other than not flying near large aircraft.</span></button></li>
+</ul>
+<div class="exp">
+<div class="fig"><svg viewBox="0 0 340 150" role="img" aria-label="Timeline from zero to three minutes after a large airplane departs, with vortex strength fading. You depart at three minutes">
+<defs><linearGradient id="fade" x1="0" x2="1"><stop offset="0" style="stop-color:var(--bad);stop-opacity:.9"/><stop offset="1" style="stop-color:var(--bad);stop-opacity:.05"/></linearGradient></defs>
+<rect x="20" y="66" width="270" height="22" rx="6" fill="url(#fade)"/>
+<path d="M20,96 L20,104 M110,96 L110,104 M200,96 L200,104 M290,96 L290,104" class="lm"/>
+<text x="20" y="122" text-anchor="middle" class="m">0</text><text x="110" y="122" text-anchor="middle" class="m">1 min</text><text x="200" y="122" text-anchor="middle" class="m">2 min</text><text x="290" y="122" text-anchor="middle" class="b tm">3 min</text>
+<use href="#jet" x="2" y="12" width="62" height="21" transform="rotate(-10 33 22)" class="pl"/>
+<text x="70" y="27" class="m">Large airplane goes</text>
+<use href="#side" x="268" y="10" width="44" height="22" transform="rotate(-10 290 21)" class="pm"/>
+<text x="20" y="58" class="b tb">Wake sinking, drifting, weakening</text>
+<text x="290" y="144" text-anchor="middle" class="b tm">You go</text>
+</svg></div>
+<p class="rule">Time is your friend. At a towered airport, ask for at least 3 minutes before you take off or land behind a large airplane. That gives the vortices time to sink, drift off the runway and break up.</p>
+<p class="say">"Cessna 12345, requesting a three-minute delay for wake turbulence."</p>
+<p>The flying technique goes with it. Departing behind one: lift off before the point where it rotated, and climb above its path. Landing behind one: the picture in question 3.</p>
+<ul class="wrong">
+<li><b>Follow in its path because the wake sinks.</b> Half right, which is what makes it a trap: the wake does sink, so "at or above" the path is safe. But on approach and climbout you are moving along that path while the wake is just below it, and near the ground it can't sink any further. It sits on or drifts across the runway, right where you are heading.</li>
+<li><b>No safe way.</b> There are standard ways: time separation, staying above the path, and touching down beyond or lifting off before its point.</li>
+</ul>
+</div>
+</article>
+
+<article class="card rep" id="q5">
+<div class="qn">Question 5 <span class="again">Missed twice, same answer</span></div>
+<h3>Wake turbulence vortices tend to:</h3>
+<ul class="opts">
+<li><button class="opt" type="button"><span>Stay level behind the generating airplane.</span></button></li>
+<li><button class="opt ok" type="button"><span>Descend about 400-500 feet per minute, and level off about 900 feet below the flight path of the generating airplane.</span><em>Correct</em></button></li>
+<li><button class="opt you" type="button"><span>Climb about 400-500 feet per minute, and level off about 900 feet above the flight path of the generating airplane.</span><em>Your answer</em></button></li>
+</ul>
+<div class="exp">
+<div class="fig"><svg viewBox="0 0 340 200" role="img" aria-label="Side view of a large airplane in level flight with vortices trailing behind it, sinking and leveling off about 900 feet below its path">
+<path d="M0,44 L340,44" class="lm dash"/>
+<path d="M0,150 L340,150" class="lm dash"/>
+<use href="#jet" x="262" y="33" width="66" height="22" class="pl"/>
+<use href="#vort" x="226" y="54" width="20" height="20" class="vx"/>
+<use href="#vort" x="176" y="86" width="20" height="20" class="vx"/>
+<use href="#vort" x="122" y="118" width="20" height="20" class="vx"/>
+<use href="#vort" x="66" y="136" width="20" height="20" class="vx"/>
+<use href="#vort" x="14" y="138" width="20" height="20" class="vx"/>
+<path d="M300,60 L300,142" class="lb" marker-end="url(#ab)"/>
+<text x="292" y="96" text-anchor="end" class="tb b h">400–500 fpm</text>
+<text x="292" y="114" text-anchor="end" class="tb h">sinking</text>
+<text x="6" y="36" class="h">Its flight path</text>
+<text x="6" y="176" class="b tb">About 900 ft below: levels off</text>
+<use href="#side" x="40" y="4" width="40" height="20" class="pm"/>
+<text x="86" y="20" class="tm b h">You: at or above its path</text>
+</svg></div>
+<p class="rule">Vortices sink about 400 to 500 fpm and level off around 900 ft below the generating airplane's flight path. They also weaken with time and distance.</p>
+<div class="hook"><h4>New way to remember it</h4>
+<p>A wing flies by shoving air <b>down</b>. The vortices are that shoved air rolling up at the wingtips, so they keep going the way they were pushed: down. "Lift pushes down, so wake goes down."</p>
+<p>Both times you picked "climb." If an answer has the wake going up or staying level, it's wrong.</p></div>
+<ul class="wrong">
+<li><b>Climb and level off 900 ft above.</b> Backwards. Nothing pushes the wake up; it was created by pushing air down.</li>
+<li><b>Stay level.</b> It doesn't stay put. That's why being at or slightly above a big airplane's altitude is safe and being below it is not.</li>
+</ul>
+</div>
+</article>
+</div></section>
+
+<!-- ============ STALLS ============ -->
+<section id="stalls"><div class="wrap">
+<h2>Load factor and stalls</h2>
+<p class="sub">Both are repeats with the same pick as last time. In both, the wrong answer adds something extra: weight, or power. The right answer is only the thing that actually matters.</p>
+
+<article class="card rep" id="q6">
+<div class="qn">Question 6 <span class="again">Missed twice, same answer</span></div>
+<h3>The load factor on an airplane increases with:</h3>
+<ul class="opts">
+<li><button class="opt you" type="button"><span>Any moderate change in pitch attitude, increase in weight, and steep turns.</span><em>Your answer</em></button></li>
+<li><button class="opt" type="button"><span>Increase in weight, an increase in power, and any moderate pitch change.</span></button></li>
+<li><button class="opt ok" type="button"><span>Flying steep turns and making abrupt changes in airplane attitude.</span><em>Correct</em></button></li>
+</ul>
+<div class="exp">
+<div class="fig">
+<div class="bars" role="img" aria-label="Load factor in a level turn by bank angle, compared with straight and level flight at light and heavy weight">
+<div class="bar flat"><span>Light</span><i style="width:25%"></i><b>1.0 G</b></div>
+<div class="bar flat"><span>Heavy</span><i style="width:25%"></i><b>1.0 G</b></div>
+<div class="bar"><span>30°</span><i style="width:29%"></i><b>1.15 G</b></div>
+<div class="bar"><span>45°</span><i style="width:35%"></i><b>1.41 G</b></div>
+<div class="bar"><span>60°</span><i style="width:50%"></i><b>2.0 G</b></div>
+<div class="bar hot"><span>75°</span><i style="width:97%"></i><b>3.9 G</b></div>
+</div>
+<p class="note">Grey rows: straight and level, light and fully loaded. Both are 1 G. Blue rows: level turns at each bank angle. 75° passes the 3.8 G limit of a normal-category airplane.</p>
+</div>
+<p class="rule">Load factor is lift divided by weight. It rises when you make the wing produce more lift than the weight: steep turns, and abrupt pull-ups or attitude changes.</p>
+<div class="hook"><h4>New way to remember it</h4>
+<p>Load factor is about how hard you <b>pull</b>, not how heavy you are. Weight is on both sides of the ratio, so it cancels: a heavy airplane flying straight still feels exactly 1 G.</p>
+<p>The test trap: both wrong answers say "increase in weight" and "moderate." Cross out any answer with weight in it, then look for the word "abrupt."</p></div>
+<ul class="wrong">
+<li><b>Increase in weight.</b> More weight raises the stall speed, not the G load. In level flight it is always 1 G.</li>
+<li><b>Moderate pitch change.</b> Gentle changes barely load the airplane. The right answer says "abrupt" on purpose.</li>
+<li><b>Increase in power.</b> Power changes speed and climb rate, not G.</li>
+</ul>
+</div>
+</article>
+
+<article class="card rep" id="q7">
+<div class="qn">Question 7 <span class="again">Missed twice, same answer</span></div>
+<h3>To recover from a power-on stall:</h3>
+<ul class="opts">
+<li><button class="opt" type="button"><span>Add full power and climb.</span></button></li>
+<li><button class="opt you" type="button"><span>Add full power and lower the pitch attitude.</span><em>Your answer</em></button></li>
+<li><button class="opt ok" type="button"><span>Lower the pitch attitude to slightly below level flight.</span><em>Correct</em></button></li>
+</ul>
+<div class="exp">
+<div class="fig seq" role="img" aria-label="Power-on stall recovery: stalled nose high at climb power, pitch lowered slightly below the horizon, then back to a climb. The throttle stays full throughout"><div class="st"><svg viewBox="-30 -22 60 44" aria-hidden="true"><path d="M-30,6 L30,6" class="lm dash"/><use href="#side" x="-24" y="-12" width="48" height="24" transform="rotate(-24)" class="pl"/></svg><b>1. Stalled</b><span>climb power, nose high</span><i><u style="width:100%"></u></i></div><div class="st"><svg viewBox="-30 -22 60 44" aria-hidden="true"><path d="M-30,6 L30,6" class="lm dash"/><use href="#side" x="-24" y="-12" width="48" height="24" transform="rotate(5)" class="pm"/></svg><b class="hm">2. Recover</b><span>pitch just below the horizon</span><i><u style="width:100%"></u></i></div><div class="st"><svg viewBox="-30 -22 60 44" aria-hidden="true"><path d="M-30,6 L30,6" class="lm dash"/><use href="#side" x="-24" y="-12" width="48" height="24" transform="rotate(-8)" class="pl"/></svg><b>3. Climb</b><span>back to Vy</span><i><u style="width:100%"></u></i></div></div>
+<p class="rule">In a power-on stall the power is already in. The fix is to lower the pitch to slightly below level, which drops the angle of attack below critical.</p>
+<div class="hook"><h4>New way to remember it</h4>
+<p>Read the name: <b>power-on</b>. You can't add what's already there. So the answer is the one with only the nose.</p>
+<p>Compare: a <b>power-off</b> stall is at idle, so that recovery is "lower the nose and add full power." Power-off gets power. Power-on gets just the nose.</p></div>
+<p class="note">In the airplane, your instructor will still have you confirm full power as part of the recovery, so your instinct isn't dangerous. On this test, pick the answer that names only the pitch change.</p>
+<ul class="wrong">
+<li><b>Add full power and lower the pitch.</b> Lowering the pitch is right, but "add full power" describes a power-off stall. This answer mixes the two recoveries.</li>
+<li><b>Add full power and climb.</b> Climbing raises the angle of attack again and keeps you stalled, or causes a secondary stall.</li>
+</ul>
+</div>
+</article>
+</div></section>
+</main>
+
+<footer><div class="wrap">Built from your quiz screenshots. Numbers are typical training values; your airplane's POH, the AIM and your instructor have the final word.</div></footer>
+
+<script>
+{
+  const btn = document.getElementById('qbtn');
+  const score = document.getElementById('score');
+  const cards = [...document.querySelectorAll('.card')];
+  const tally = () => {
+    if (!document.body.classList.contains('quiz')) { score.textContent = ''; return; }
+    const done = cards.filter(c => c.classList.contains('done'));
+    const right = done.filter(c => c.querySelector('.pick.ok')).length;
+    score.textContent = done.length ? right + ' of ' + done.length + ' right so far' + (done.length === cards.length ? ' (all ' + cards.length + ' done)' : '') : '';
+  };
+  const set = on => {
+    document.body.classList.toggle('quiz', on);
+    btn.setAttribute('aria-pressed', on);
+    btn.textContent = on ? 'Show all answers' : 'Quiz me first';
+    cards.forEach(c => { c.classList.remove('done'); c.querySelectorAll('.pick').forEach(p => p.classList.remove('pick')); });
+    try { localStorage.setItem('mqg2-quiz', on ? '1' : '0'); } catch (e) {}
+    tally();
+  };
+  btn.addEventListener('click', () => set(!document.body.classList.contains('quiz')));
+  document.addEventListener('click', e => {
+    const o = e.target.closest('.opt');
+    if (!o || !document.body.classList.contains('quiz')) return;
+    const card = o.closest('.card');
+    if (card.classList.contains('done')) return;
+    o.classList.add('pick');
+    card.classList.add('done');
+    tally();
+  });
+  let saved = null;
+  try { saved = localStorage.getItem('mqg2-quiz'); } catch (e) {}
+  if (saved === '1') set(true);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Crosswind takeoffs and landings guide</title>
+<meta name="claude:search" content="Visual study guide for student pilots on crosswind takeoffs and landings: aileron into the wind, crab versus sideslip, touching down on the upwind wheel, the base to final turn, no-flap approaches, forward slips and go-arounds. Step through a top-down runway simulator with wind from either side and watch the control wheel, rudder and bank change, then take a 13-question retest. Grass green and windsock orange; like a ground school flashcard set or cheat sheet.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1a14);--ink:light-dark(#13211a,#eaf3ee);--soft:light-dark(#e6f1e9,#172a20);--line:light-dark(#13211a,#d6e6dc);--hot:light-dark(#d9480f,#ff8a4c);--cool:light-dark(#24609a,#86bdf0);--hook:light-dark(#b23a0a,#ffa36f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Barlow,Arial,sans-serif;overflow-x:clip}
+.band{padding:clamp(32px,5vw,60px) max(5vw,16px)}.in{max-width:1120px;margin:auto}.soft{background:var(--soft)}
+h1,h2{font-weight:800;line-height:1.06;margin:0 0 12px;text-wrap:balance}h1{font-size:clamp(32px,6vw,52px)}h2{font-size:clamp(27px,4.4vw,38px)}h3{font-size:21px;line-height:1.2;margin:0 0 4px}
+p{margin:0 0 12px;max-width:62ch}svg{display:block;width:100%;height:auto}svg text{font:600 15px Barlow,Arial,sans-serif;fill:currentColor}
+button{font:600 16px/1.2 Barlow,Arial,sans-serif;min-height:46px;padding:8px 12px;border-radius:8px;cursor:pointer;background:transparent;color:inherit;border:2px solid currentColor}
+button:focus-visible{outline:3px solid #ffd27a;outline-offset:3px}
+.hook{font-weight:800;font-size:21px;line-height:1.3;color:var(--hook)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px clamp(28px,5vw,64px);align-items:center}
+@media(max-width:700px){.two{grid-template-columns:minmax(0,1fr)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+#top{background:#2c6640;color:#fff;padding-top:28px}#top .hook{color:#ffd27a}
+#rw{border-radius:12px;max-height:78vh}#pl,#sh{transition:transform .7s ease}
+.wa{animation:blow 1.6s linear infinite}@keyframes blow{from{transform:translateX(-14px);opacity:0}30%{opacity:1}to{transform:translateX(26px);opacity:0}}
+.seg{display:flex;flex-wrap:wrap;gap:6px}#top button[aria-pressed=true]{background:#fff;color:#2c6640;border-color:#fff}
+#steps button{min-width:46px}
+.ins{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0}.ins>div{background:#24573a;border-radius:10px;padding:8px 8px 10px;text-align:center}.ins b{display:block;font-size:15px;line-height:1.2}.ins span{display:block;font-size:14px;opacity:.9}
+#ph{font-size:15px;font-weight:600;opacity:.9;margin:0}#pt{font-size:clamp(23px,3vw,28px);line-height:1.15;margin:2px 0 8px}#px{min-height:7.5em}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px}
+</style>
+<header class="band" id="top"><div class="in">
+<h1>Crab to get there, sideslip to touch down</h1>
+<p>Step through a whole crosswind circuit, from takeoff roll to rollout. Flip the wind to the other side and everything mirrors.</p>
+<div class="two" style="align-items:start">
+<svg id="rw" viewBox="0 0 400 440" role="img" aria-label="Top-down runway with a small airplane, wind arrows and a windsock">
+<defs><clipPath id="ck"><rect width="400" height="440" rx="12"/></clipPath></defs>
+<g clip-path="url(#ck)">
+<rect width="400" height="440" fill="#3f8a55"/>
+<g fill="#4a9861" opacity=".6"><rect x="0" y="0" width="400" height="30"/><rect x="0" y="90" width="400" height="30"/><rect x="0" y="180" width="400" height="30"/><rect x="0" y="270" width="400" height="30"/><rect x="0" y="360" width="400" height="30"/></g>
+<rect x="146" y="-10" width="108" height="384" fill="#3b3f43"/>
+<g fill="#fff"><rect x="196" y="8" width="8" height="26"/><rect x="196" y="58" width="8" height="26"/><rect x="196" y="108" width="8" height="26"/><rect x="196" y="158" width="8" height="26"/><rect x="196" y="208" width="8" height="26"/><rect x="196" y="258" width="8" height="26"/>
+<rect x="154" y="344" width="7" height="24"/><rect x="166" y="344" width="7" height="24"/><rect x="178" y="344" width="7" height="24"/><rect x="215" y="344" width="7" height="24"/><rect x="227" y="344" width="7" height="24"/><rect x="239" y="344" width="7" height="24"/></g>
+<text x="200" y="330" text-anchor="middle" style="font:800 26px Barlow,Arial,sans-serif;fill:#fff">36</text>
+<g id="wind">
+<g stroke="#fff" stroke-width="4" stroke-linecap="round" fill="none"><g class="wa"><path d="M30 70h60m-10-8 10 8-10 8"/></g><g class="wa" style="animation-delay:-.5s"><path d="M24 160h60m-10-8 10 8-10 8"/></g><g class="wa" style="animation-delay:-1s"><path d="M34 250h60m-10-8 10 8-10 8"/></g><g class="wa" style="animation-delay:-.3s"><path d="M26 340h60m-10-8 10 8-10 8"/></g><g class="wa" style="animation-delay:-1.2s"><path d="M30 415h60m-10-8 10 8-10 8"/></g></g>
+<g transform="translate(320 26)"><path d="M0 0v58" stroke="#fff" stroke-width="4"/><path d="M2 4l46 5v14L2 26z" fill="#ff6a2b"/><path d="M14 5.4v19.2M26 6.7v16.5M38 8v13" stroke="#fff" stroke-width="5"/></g>
+<text x="20" y="30" style="font:800 16px Barlow,Arial,sans-serif;fill:#fff">Wind</text>
+</g>
+<path id="trk" d="M200 0V0" stroke="#ffd27a" stroke-width="4" stroke-dasharray="2 9" stroke-linecap="round"/>
+<path id="hd" d="M0 0V0" stroke="#fff" stroke-width="2" stroke-dasharray="6 5" opacity=".9"/>
+<g id="sh" opacity=".28"><path d="M0-30C5-28 6-20 6-10L5 22 2 28H-2L-5 22-6-10C-6-20-5-28 0-30zM-42-8H42V3H-42zM-15 21H15V27H-15z" fill="#000"/></g>
+<g id="pl"><path d="M-42-8H42V3H-42z" fill="#fff" stroke="#13211a" stroke-width="2" stroke-linejoin="round"/><path d="M-15 21H15V27H-15z" fill="#fff" stroke="#13211a" stroke-width="2"/><path d="M0-30C5-28 6-20 6-10L5 22 2 28H-2L-5 22-6-10C-6-20-5-28 0-30z" fill="#fff" stroke="#13211a" stroke-width="2"/><path d="M-3-20h6v7h-6z" fill="#86bdf0"/><path d="M-9-31H9" stroke="#13211a" stroke-width="3" stroke-linecap="round"/><rect x="-42" y="-8" width="6" height="11" fill="#ff6a2b"/><rect x="36" y="-8" width="6" height="11" fill="#ff6a2b"/></g>
+</g></svg>
+<div>
+<div class="ctl"><span style="font-weight:800">Wind from</span><div class="seg" id="ws" role="group" aria-label="Wind from"><button id="wl" data-u="-1">Left</button><button id="wr" data-u="1">Right</button></div></div>
+<div class="ctl"><div class="seg" id="steps" role="group" aria-label="Step"></div></div>
+<p id="ph"></p><h3 id="pt"></h3><p id="px" aria-live="polite"></p>
+<div class="ins">
+<div><svg viewBox="0 0 160 110" aria-hidden="true"><path d="M0 97H160" stroke="#fff" stroke-width="3" opacity=".6"/><g id="rv"><path d="M-62-4H62V3H-62z" fill="#fff"/><rect id="al" x="-62" y="-4" width="12" height="7" fill="#ff6a2b"/><rect id="ar" x="50" y="-4" width="12" height="7" fill="#ff6a2b"/><path d="M-2-12V-38h4V-12z" fill="#fff"/><path d="M-16-14H16" stroke="#fff" stroke-width="3"/><circle r="13" fill="#fff"/><path d="M-10 10l-8 16M10 10l8 16" stroke="#fff" stroke-width="3"/><circle cx="-18" cy="27" r="5" fill="#13211a" stroke="#fff" stroke-width="2"/><circle cx="18" cy="27" r="5" fill="#13211a" stroke="#fff" stroke-width="2"/></g></svg><b>From behind</b><span id="rvt"></span></div>
+<div><svg viewBox="0 0 160 110" aria-hidden="true"><g id="yk" style="transition:transform .6s;transform-origin:80px 56px"><path d="M30 40q0-14 14-14h72q14 0 14 14v20q0 12-12 12h-14q-8 0-12-8l-4-8h-16l-4 8q-4 8-12 8H42q-12 0-12-12z" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round"/><circle cx="80" cy="56" r="6" fill="#ffd27a"/></g><path d="M80 72v34" stroke="#fff" stroke-width="7"/></svg><b>Control wheel</b><span id="ykt"></span></div>
+<div><svg viewBox="0 0 160 110" aria-hidden="true"><rect id="pL" x="30" y="24" width="38" height="66" rx="8" stroke="#fff" stroke-width="3"/><rect id="pR" x="92" y="24" width="38" height="66" rx="8" stroke="#fff" stroke-width="3"/><text x="49" y="62" text-anchor="middle" style="fill:#fff;font-weight:800">L</text><text x="111" y="62" text-anchor="middle" style="fill:#fff;font-weight:800">R</text></svg><b>Rudder</b><span id="rdt"></span></div>
+</div>
+<div class="ctl"><button id="prev">Back</button><button id="next">Next step</button><button id="play">Play all</button></div>
+</div></div>
+<p class="hook">Upwind wing low, nose down the centerline.</p>
+</div></header>
+
+<section class="band"><div class="in two"><div>
+<h2>Left crosswind? Left aileron up, wheel fully left</h2>
+<p>Start the takeoff roll with the control wheel turned all the way <b>into the wind</b>. Turning left raises the left aileron, which pushes the left wing down so the wind can't get under it and lift it.</p>
+<p>As you pick up speed the ailerons get more effective, so you ease the wheel back toward center. On the landing rollout it's the reverse: keep adding aileron as you slow until it's full again.</p>
+<p class="hook">Wind from the left, wheel to the left.</p></div>
+<svg viewBox="0 0 400 250" role="img" aria-label="Airplane from behind with wind from the left. The left aileron is up and the control wheel is turned fully left.">
+<g stroke="var(--cool)" stroke-width="5" stroke-linecap="round" fill="none"><path d="M10 70h56m-10-8 10 8-10 8M10 110h56m-10-8 10 8-10 8"/></g><text x="10" y="50" style="font-weight:800">Wind</text>
+<path d="M60 200H380" stroke="var(--line)" stroke-width="3"/>
+<g transform="translate(220 140)"><path d="M-130-5H130V4H-130z" fill="var(--bg)" stroke="var(--line)" stroke-width="3"/><path d="M-130-5l-2-18h28l2 18z" fill="var(--hot)" stroke="var(--line)" stroke-width="3" stroke-linejoin="round"/><path d="M104 4l2 14h26l-2-14z" fill="var(--soft)" stroke="var(--line)" stroke-width="3" stroke-linejoin="round"/><path d="M-4-16V-62h8V-16z" fill="var(--bg)" stroke="var(--line)" stroke-width="3"/><circle r="22" fill="var(--bg)" stroke="var(--line)" stroke-width="3"/><path d="M-14 18l-12 36M14 18l12 36" stroke="var(--line)" stroke-width="4"/><circle cx="-27" cy="56" r="7" fill="var(--line)"/><circle cx="27" cy="56" r="7" fill="var(--line)"/></g>
+<text x="76" y="104" style="font-weight:800;fill:var(--hot)">Up</text><text x="340" y="182" text-anchor="end">Down</text>
+<g transform="translate(330 64) rotate(-60)"><path d="M-34-8q0-8 8-8h52q8 0 8 8v12q0 8-8 8h-8q-5 0-7-5l-3-5h-10l-3 5q-2 5-7 5h-8q-8 0-8-8z" fill="none" stroke="var(--hot)" stroke-width="5" stroke-linejoin="round"/></g><text x="330" y="118" text-anchor="middle">Wheel full left</text>
+</svg></div></section>
+
+<style>.vs{display:grid;grid-template-columns:1fr 1fr;gap:20px}.vs b{display:block;font-size:20px;line-height:1.2}.vs span{display:block;font-size:16px;line-height:1.35}.bad{color:var(--hot)}</style>
+<section class="band soft"><div class="in two"><div>
+<h2>Only the sideslip lands without a side load on the gear</h2>
+<p>In a <b>crab</b> the nose points into the wind while the airplane moves down the runway. Touch down like that and the tires get dragged sideways, which strains the gear and can tip you.</p>
+<p>In a <b>sideslip</b> the nose and wheels point straight down the runway, and the low upwind wing stops the drift. With experience you use both: crab on final, then slip just before touchdown.</p>
+<p>At touchdown, hold the sideslip until the <b>upwind wheel</b> touches the runway. Then the other main, then the nose.</p>
+<p class="hook">Crab on final, slip to land.</p></div>
+<div class="vs">
+<div><svg viewBox="0 0 180 230" role="img" aria-label="Crabbed airplane touching down at an angle, with a red side load arrow on the gear"><rect x="40" width="100" height="230" fill="var(--line)" opacity=".85"/><path d="M90 10V220" stroke="var(--bg)" stroke-width="4" stroke-dasharray="14 12"/><g transform="translate(90 120) rotate(-14) scale(1.5)"><path d="M-42-8H42V3H-42zM-15 21H15V27H-15z" fill="var(--bg)" stroke="var(--line)" stroke-width="1.5"/><path d="M0-30C5-28 6-20 6-10L5 22 2 28H-2L-5 22-6-10C-6-20-5-28 0-30z" fill="var(--bg)" stroke="var(--line)" stroke-width="1.5"/></g><path d="M118 168h-38m10-9-10 9 10 9" stroke="var(--hot)" stroke-width="6" fill="none" stroke-linecap="round"/></svg><b class="bad">Crab</b><span>Wheels angled to the runway. Side load.</span></div>
+<div><svg viewBox="0 0 180 230" role="img" aria-label="Sideslipping airplane aligned with the runway, no side load"><rect x="40" width="100" height="230" fill="var(--line)" opacity=".85"/><path d="M90 10V220" stroke="var(--bg)" stroke-width="4" stroke-dasharray="14 12"/><g transform="translate(90 120) scale(1.5)"><path d="M-42-8H42V3H-42zM-15 21H15V27H-15z" fill="var(--bg)" stroke="var(--line)" stroke-width="1.5"/><path d="M0-30C5-28 6-20 6-10L5 22 2 28H-2L-5 22-6-10C-6-20-5-28 0-30z" fill="var(--bg)" stroke="var(--line)" stroke-width="1.5"/><rect x="-42" y="-8" width="10" height="11" fill="var(--hot)"/></g><text x="12" y="104" style="font-size:13px">low</text></svg><b>Sideslip</b><span>Wheels straight. Upwind wing low.</span></div>
+</div></div></section>
+
+<style>.bars span{display:block;font-weight:600;font-size:16px;line-height:1.25}.bars i{display:block;height:26px;border-radius:4px;margin:3px 0 14px;background:var(--cool)}.bars i.h{background:var(--hot)}</style>
+<section class="band"><div class="in two"><div>
+<h2>Take off into the wind, and a bit faster in a crosswind</h2>
+<p>Always take off <b>into the wind</b> when you can. A headwind gives you flying speed at a lower groundspeed, so the run is shorter and the climb over obstacles is steeper.</p>
+<p>In a crosswind, hold the airplane on the runway a little longer and lift off at a <b>slightly higher than normal speed</b>. A clean, positive liftoff stops it from settling back onto the runway while it drifts sideways.</p>
+<p class="hook">Nose into the wind, lift off firmly.</p></div>
+<div class="bars" role="img" aria-label="Groundspeed at liftoff for a 55 knot liftoff: 45 knots into a 10 knot headwind, 55 calm, 65 with a 10 knot tailwind"><h3>Groundspeed at liftoff</h3><p style="font-size:15px">Example: lifting off at 55 knots airspeed</p>
+<span>Into a 10 kt headwind: 45 kt</span><i style="width:69%"></i><span>Calm: 55 kt</span><i style="width:85%"></i><span>10 kt tailwind: 65 kt</span><i class="h" style="width:100%"></i></div></div></section>
+
+<section class="band soft"><div class="in two"><div>
+<h2>A good final starts with the turn from base</h2>
+<p>The key to setting up a landing is <b>judging the turn from base to final</b>. Turn late and you fly through the centerline. Turn early and you end up angling in. Either way you spend final fixing it, and that's when crosswind corrections get messy.</p>
+<p>Watch the wind on base. If it pushes you toward the runway, start the turn sooner. If it holds you back, start later.</p>
+<p class="hook">Roll out on the centerline, not near it.</p></div>
+<svg viewBox="0 0 400 270" role="img" aria-label="Traffic pattern seen from above: a well judged base to final turn rolls out on the centerline; a late turn swings past it">
+<rect x="160" y="10" width="80" height="120" fill="var(--line)" opacity=".85"/><path d="M200 20V122" stroke="var(--bg)" stroke-width="3" stroke-dasharray="10 9"/>
+<path d="M200 130V266" stroke="var(--line)" stroke-dasharray="3 7" stroke-width="2"/>
+<path d="M392 232H280q-80 0-80-80V136" fill="none" stroke="var(--cool)" stroke-width="5" stroke-linecap="round"/>
+<path d="M392 214H226q-56 0-56-56" fill="none" stroke="var(--hot)" stroke-width="5" stroke-linecap="round"/>
+<text x="392" y="258" text-anchor="end" style="font-weight:800;fill:var(--cool)">On time: on the centerline</text><text x="12" y="150" style="font-weight:800;fill:var(--hot)">Late: overshoots</text><text x="392" y="204" text-anchor="end">Base leg</text>
+</svg></div></section>
+
+<section class="band"><div class="in two"><div>
+<h2>No flaps? Faster and shallower</h2>
+<p>Flaps add lift and drag. That lets you fly slower and come down steeper without picking up speed. Without them, you need <b>more airspeed</b> to stay safely above the stall, and with less drag the airplane can't descend as steeply. So the approach is <b>faster and shallower</b>, and you float farther in the flare.</p>
+<p class="hook">Clean wing: flat and fast.</p></div>
+<svg viewBox="0 0 400 220" role="img" aria-label="Two approach paths to a runway: a steep path with full flaps at a slower speed and a shallow path without flaps at a faster speed">
+<path d="M10 196H390" stroke="var(--line)" stroke-width="3"/><rect x="270" y="190" width="120" height="8" fill="var(--line)"/>
+<path d="M140 30L280 190" stroke="var(--hot)" stroke-width="5" stroke-linecap="round"/><path d="M10 120L280 190" stroke="var(--cool)" stroke-width="5" stroke-linecap="round"/>
+<text x="150" y="26" style="font-weight:800;fill:var(--hot)">Full flaps: slower, steeper</text><text x="10" y="108" style="font-weight:800;fill:var(--cool)">No flaps: faster, shallower</text>
+</svg></div></section>
+
+<section class="band soft"><div class="in two"><div>
+<h2>A forward slip is for losing altitude fast</h2>
+<p>High on final? A <b>forward slip</b> gives you a high rate of descent without building speed. Bank one way, hold opposite rudder, and the side of the fuselage meets the air like a big airbrake. The nose points off to the side while your path stays lined up with the runway.</p>
+<p>It uses the same controls as the sideslip, for a different job. The <b>sideslip</b> keeps the nose straight to beat crosswind drift.</p>
+<p class="hook">Forward slip drops you. Sideslip straightens you.</p></div>
+<div class="vs">
+<div><svg viewBox="0 0 180 210" role="img" aria-label="Forward slip: nose angled well off the runway direction, path straight down the runway"><path d="M90 200V10" stroke="var(--hot)" stroke-width="4" stroke-dasharray="2 9" stroke-linecap="round"/><g transform="translate(90 110) rotate(-28) scale(1.5)"><path d="M-42-8H42V3H-42zM-15 21H15V27H-15z" fill="var(--bg)" stroke="var(--line)" stroke-width="1.5"/><path d="M0-30C5-28 6-20 6-10L5 22 2 28H-2L-5 22-6-10C-6-20-5-28 0-30z" fill="var(--bg)" stroke="var(--line)" stroke-width="1.5"/></g></svg><b>Forward slip</b><span>Nose off to the side. Steep descent.</span></div>
+<div><svg viewBox="0 0 180 210" role="img" aria-label="Sideslip: nose straight along the path"><path d="M90 200V10" stroke="var(--cool)" stroke-width="4" stroke-dasharray="2 9" stroke-linecap="round"/><g transform="translate(90 110) scale(1.5)"><path d="M-42-8H42V3H-42zM-15 21H15V27H-15z" fill="var(--bg)" stroke="var(--line)" stroke-width="1.5"/><path d="M0-30C5-28 6-20 6-10L5 22 2 28H-2L-5 22-6-10C-6-20-5-28 0-30z" fill="var(--bg)" stroke="var(--line)" stroke-width="1.5"/></g></svg><b>Sideslip</b><span>Nose straight. Stops the drift.</span></div>
+</div></div></section>
+
+<style>#ga{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin:18px 0}#ga>div{border-top:6px solid var(--hot);padding-top:12px}#ga b{display:block;font-size:20px;line-height:1.2}#ga span{display:block;font-size:16px;line-height:1.35;margin-top:4px}@media(max-width:760px){#ga{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.fl{display:flex;gap:4px;margin-top:10px;height:14px}.fl i{flex:1;border-radius:3px;background:var(--hot)}.fl i.o{background:var(--soft);outline:1px solid var(--line)}</style>
+<section class="band"><div class="in">
+<h2>In doubt about a landing? Go around</h2>
+<p>A go-around is a normal, planned move, not a failure. Then bring the flaps up <b>a little at a time</b>. Pull them all at once and the stall speed jumps back up while you're still slow and low, so you can sink toward the ground.</p>
+<div id="ga">
+<div><b>Full power</b><span>Carb heat off. Right rudder as the power comes in.</span><div class="fl"><i></i><i></i><i></i></div></div>
+<div><b>Pitch to climb</b><span>Stop the descent, then hold a climb attitude.</span><div class="fl"><i></i><i></i><i></i></div></div>
+<div><b>Flaps up one notch</b><span>Once climbing, take out the first notch.</span><div class="fl"><i></i><i></i><i class="o"></i></div></div>
+<div><b>The rest as speed builds</b><span>A notch at a time, then trim and fly the pattern.</span><div class="fl"><i class="o"></i><i class="o"></i><i class="o"></i></div></div>
+</div>
+<p class="hook">Power, pitch, flaps in steps.</p><p>Follow your airplane's handbook for exact flap settings and speeds.</p></div></section>
+
+<style>#test{background:#2c6640;color:#fff}#opts{display:grid;gap:10px;margin:16px 0;max-width:760px}#opts button{text-align:left;background:#fff;color:#13211a;border:3px solid #fff;min-height:48px}#opts .ok{background:#ffd27a;border-color:#ffd27a}#opts .no{background:#173d26;color:#fff}#q{font-size:23px;line-height:1.25;font-weight:800;max-width:34em}#fb{min-height:3em}#test button:disabled{opacity:1;cursor:default}</style>
+<section class="band" id="test"><div class="in"><h2>Now retest yourself</h2><p id="n"></p><p id="q"></p><div id="opts"></div><p id="fb" aria-live="polite"></p><button id="nq">Next question</button></div></section>
+
+<script>{
+const $=i=>document.getElementById(i);let U=-1,S=0,T=null;
+const P=[
+['Takeoff',320,0,0,0,1,1,'Takeoff roll: full aileron into the wind','Start with the wheel turned all the way into the wind: the {u} aileron is up and the wheel is fully {u}. The airplane wants to weathervane into the wind, so hold the centerline with {d} rudder. As the ailerons start to bite, ease the wheel back a little.'],
+['Takeoff',232,.06,0,2,.5,1,'Liftoff: a little faster than normal','Hold it on the runway slightly longer, then lift off cleanly at a slightly higher than normal speed. A positive liftoff keeps it from skipping back down while drifting sideways.'],
+['Takeoff',140,.35,0,5,.35,1,'Right after liftoff: keep the sideslip','Close to the runway, keep the {u} wing slightly low and the nose straight with {d} rudder. You climb out on the centerline with no drift.'],
+['Takeoff',52,.85,10,0,0,0,'Well above the runway: let it crab','Level the wings, neutralize the rudder and let the nose turn into the wind. Your path still follows the runway, now in easy coordinated flight.'],
+['Landing',408,.85,10,0,0,0,'Final approach: crab on the centerline','Nose pointed into the wind just enough that your path tracks the extended centerline. Wings level, ball centered.'],
+['Landing',392,.32,0,6,.45,1,'Short final: switch to the sideslip','Press {d} rudder to line the nose up with the runway and lower the {u} wing to stop the drift. Crab first, then sideslip.'],
+['Landing',290,0,0,5,.55,1,'Touchdown: upwind wheel first','Hold the sideslip until the {u} main wheel touches. Then the {d} main, then the nose wheel. The wheels point down the runway, so there is no side load.'],
+['Landing',190,0,0,0,1,1,'Rollout: more aileron as you slow','Keep flying it. The ailerons lose bite as you slow, so keep turning the wheel to the {u} until it is fully {u} by taxi speed.']];
+const w=t=>t.replaceAll('{u}',U<0?'left':'right').replaceAll('{d}',U<0?'right':'left');
+$('steps').innerHTML=P.map((p,i)=>`<button id="s${i}" data-i="${i}" aria-label="Step ${i+1}">${i+1}</button>`).join('');
+const draw=()=>{const[ph,y,a,h,b,wh,rd,t,x]=P[S],hd=U*h,sc=1+a*.35;
+$('pl').style.transform=`translate(200px,${y}px) rotate(${hd}deg) scale(${sc})`;$('sh').style.transform=`translate(${200+a*26}px,${y+a*34}px) rotate(${hd}deg)`;
+$('trk').setAttribute('d',`M200 ${y-34}V${y-120}`);const r=hd*Math.PI/180;$('hd').setAttribute('d',`M${200+Math.sin(r)*36*sc} ${y-Math.cos(r)*36*sc}L${200+Math.sin(r)*120} ${y-Math.cos(r)*120}`);$('hd').style.display=h?'':'none';
+$('wind').setAttribute('transform',U<0?'':'translate(400 0) scale(-1 1)');$('wind').querySelector('text').setAttribute('transform',U<0?'':'translate(76 0) scale(-1 1)');
+const th=U*b*Math.PI/180,low=18*Math.abs(Math.sin(th))+32*Math.cos(th),cy=97-low-a*40;$('rv').setAttribute('transform',`translate(80 ${cy}) rotate(${U*b})`);
+const dU=-wh*9;$('al').setAttribute('y',-4+(U<0?dU:-dU));$('ar').setAttribute('y',-4+(U<0?-dU:dU));
+$('rvt').textContent=a>0?(b?`${U<0?'Left':'Right'} wing low`:'Wings level'):(b?`${U<0?'Left':'Right'} wheel touches first`:'All wheels down');
+$('yk').style.transform=`rotate(${U*wh*70}deg)`;$('ykt').textContent=wh===1?`Full ${U<0?'left':'right'}`:wh?`Partly ${U<0?'left':'right'}`:'Centered';
+const dn=U<0?'pR':'pL',up=U<0?'pL':'pR';$(dn).setAttribute('fill',rd?'#ff6a2b':'none');$(up).setAttribute('fill','none');$(dn).setAttribute('y',rd?32:24);$(up).setAttribute('y',24);$('rdt').textContent=rd?`${U<0?'Right':'Left'} pressed`:'Coordinated';
+$('ph').textContent=`${ph}, step ${S+1} of 8`;$('pt').textContent=t;$('px').textContent=w(x);
+document.querySelectorAll('#steps button').forEach((e,i)=>e.setAttribute('aria-pressed',i===S));$('wl').setAttribute('aria-pressed',U<0);$('wr').setAttribute('aria-pressed',U>0);
+$('prev').disabled=S===0;$('next').textContent=S===7?'Start over':'Next step'};
+const stop=()=>{clearInterval(T);T=null;$('play').textContent='Play all'};
+$('steps').onclick=e=>{const b=e.target.closest('button');if(b){stop();S=+b.dataset.i;draw()}};
+$('ws').onclick=e=>{const b=e.target.closest('button');if(b){U=+b.dataset.u;draw()}};
+$('prev').onclick=()=>{stop();if(S>0)S--;draw()};$('next').onclick=()=>{stop();S=(S+1)%8;draw()};
+$('play').onclick=()=>{if(T)return stop();if(S===7)S=0,draw();$('play').textContent='Pause';T=setInterval(()=>{if(S===7)return stop();S++;draw()},3200)};
+draw();
+
+const Q=[['At touchdown, the sideslip is held:','Until the upwind gear touches the runway','Until the airplane is approximately one foot above the runway','Throughout the landing procedure','Hold it until the upwind wheel is down.'],
+['With a left quartering crosswind, you take off with what speed?','A higher than normal takeoff speed','A normal takeoff speed','A lower than normal takeoff speed','Lift off firmly, a little faster than normal.'],
+['If you land without the use of flaps, the approach will be:','Faster and shallower','Slower and shallower','Slower and steeper','Clean wing: flat and fast.'],
+['Whenever you are in doubt about a landing:','Go around for another try','Add full power and lower the nose','Retard the throttle and use a forward slip to quickly lose altitude','In doubt? Go around.'],
+['After takeoff and established in a climb, when the airplane is well above the runway:','Allow the airplane to crab into the wind','Keep the airplane in a sideslip','Neutralize the controls for a normal takeoff','Slip near the ground, crab once well above it.'],
+['In a go-around situation:','Retract the flaps a little at a time','Leave the flaps in their original position','Quickly retract all the flaps at one time','Power, pitch, flaps in steps.'],
+['Immediately after liftoff in a crosswind:','Keep the airplane in a sideslip','Neutralize the controls for a normal takeoff','Allow the airplane to crab into the wind','Close to the runway, keep the upwind wing low.'],
+['An aircraft always, when possible, takes off:','Into the wind','With the wind','With full flaps','Nose into the wind.'],
+['With experience in crosswind landing conditions, in order to compensate for drift:','Use both a crab and then a sideslip to compensate for drift','Use only the crab method to land','Use only the sideslip method to land','Crab on final, slip to land.'],
+['The key to setting up a landing on final approach is:','Your ability to properly judge the turn from base leg to final','Using the proper degree of flaps on base leg','To properly initiate either the crab or slip on final','Roll out on the centerline, not near it.'],
+['Which crosswind landing technique is best for landing without causing a side load on the gear?','The sideslip','The crab','Neither method is appropriate for landing in a crosswind','Wheels straight, no side load.'],
+['With a left quartering crosswind, you take off with which aileron and wheel position?','The left aileron up, control wheel positioned fully to the left','The right aileron up, control wheel positioned fully to the right','The left aileron up, control wheel positioned fully to the right','Wind from the left, wheel to the left.'],
+['The purpose of the forward slip is to:','Create a high rate of descent','Hold the airplane on the centerline of the runway','Counteract a crosswind','Forward slip drops you. Sideslip straightens you.']];
+const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+let set=mix(Q),at=0,right=0,miss=[];
+const show=()=>{const q=set[at];$('n').textContent=`Question ${at+1} of ${set.length}`;$('q').textContent=q[0];$('fb').textContent='';$('nq').hidden=true;$('opts').innerHTML='';
+mix(q.slice(1,4)).forEach((t,i)=>{const b=document.createElement('button');b.id='o'+i;b.textContent=t;b.onclick=()=>{const ok=t===q[1];ok?right++:miss.push(q);for(const x of $('opts').children){x.disabled=true;if(x.textContent===q[1])x.className='ok'}if(!ok)b.className='no';$('fb').textContent=(ok?'Correct. ':'Not this time. ')+q[4];$('nq').textContent=at+1<set.length?'Next question':'See score';$('nq').hidden=false};$('opts').append(b)})};
+$('nq').onclick=()=>{if(at>=set.length){set=mix(miss.length?miss:Q);at=right=0;miss=[];return show()}
+if(++at<set.length)return show();
+$('n').textContent='Finished';$('q').textContent=`${right} of ${set.length} correct`;$('opts').innerHTML='';$('fb').textContent=miss.length?'Run the missed ones again until none are left.':'Nothing missed. Try it again tomorrow to make it stick.';$('nq').textContent=miss.length?'Retry missed questions':'Start over'};
+show();
+}</script></body></html>
