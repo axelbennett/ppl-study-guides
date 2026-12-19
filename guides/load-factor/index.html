@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Load factor and steep turns</title>
+<meta name="claude:search" content="An interactive private pilot lesson on load factor and steep turns. Bank an airplane and watch the lift vector, G load and stall speed change, explore the V-G diagram for normal, utility and acrobatic categories, see how maneuvering speed shrinks with weight, then fix a descending steep turn in a small flight simulator and take a scored quiz. Dark glass-cockpit style like a flight display.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#e9f1f9,#07131e);--panel:light-dark(#ffffff,#0e2030);--panel2:light-dark(#f3f7fc,#132a3e);
+--ink:light-dark(#0a1a29,#e5effa);--mute:light-dark(#4b6074,#90a8bf);--line:light-dark(#c9d8e7,#1f3a52);
+--sky:light-dark(#0a64bd,#55b4ff);--skyf:light-dark(#d7e9fb,#103552);--mag:light-dark(#c3127f,#ff4fb6);--magf:light-dark(#fbe1f0,#3a1030);
+--ok:light-dark(#137a3c,#4fdc8c);--okf:light-dark(#dff3e6,#0f3322);--bad:light-dark(#b3261e,#ff6b62);--badf:light-dark(#fbe3e1,#3a1513);
+--warn:light-dark(#9a6200,#ffc14d);--warnf:light-dark(#fdf0d6,#33270d);--rw:light-dark(#59656f,#3d4a57);--grass:light-dark(#d4e6c8,#14301f);
+--cloud:light-dark(#ffffff,#3a5068)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,h4{font-family:"Chakra Petch",Inter,sans-serif;line-height:1.08;margin:0}
+h1{font-size:clamp(34px,6vw,50px);font-weight:700}
+h2{font-size:clamp(26px,4vw,36px);font-weight:700}
+h3{font-size:20px;font-weight:600;line-height:1.25}
+p{margin:.55em 0}
+a{color:var(--sky)}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--mag);outline-offset:2px}
+.wrap{max-width:980px;margin:0 auto;padding:0 16px}
+html{scroll-padding-top:72px}
+.top{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-block:8px}
+.top a{flex:none;text-decoration:none;color:var(--mute);padding:10px 12px;border-radius:8px;font-size:15px;font-weight:500;min-height:44px;display:flex;align-items:center;background:var(--panel2)}
+.top a.qz{background:var(--mag);color:#fff}
+.hero{background:linear-gradient(180deg,var(--skyf),var(--bg))}
+.hero .wrap{padding-block:30px 10px}
+.lead{font-size:18px;color:var(--mute);max-width:44em}
+section{padding:26px 0 6px}
+section>.wrap>h2{margin-bottom:6px}
+.sub{color:var(--mute);margin-top:0;max-width:46em}
+.lab{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;margin:16px 0;box-shadow:0 20px 50px -34px color-mix(in srgb,var(--sky) 60%,transparent)}
+.lab>h3{margin-bottom:4px}
+.split{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;align-items:start}
+.fig{background:var(--panel2);border-radius:12px;padding:10px;margin:10px 0}
+.fig svg{display:block;width:100%;height:auto}
+.ctl{display:grid;gap:12px;margin:10px 0}
+.ctl label{display:grid;gap:4px;font-size:15px;color:var(--mute)}
+.ctl label b{color:var(--ink);font-family:"Chakra Petch";font-size:17px}
+.ctl .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr));gap:10px}
+input[type=range]{width:100%;accent-color:var(--mag);min-height:32px}
+input[type=number],input[type=text],input[type=date],select{font-size:16px;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);min-height:44px;width:100%}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{border:1px solid var(--line);background:var(--panel2);border-radius:10px;padding:9px 12px;min-height:44px;font-size:15px;font-weight:500}
+.seg button[aria-pressed=true]{background:var(--sky);border-color:var(--sky);color:light-dark(#fff,#04121d)}
+.btn{border:1px solid var(--mag);background:var(--mag);color:#fff;padding:11px 18px;border-radius:10px;font-weight:600;min-height:44px}
+.btn.ghost{background:transparent;color:var(--mag)}
+.read{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,120px),1fr));gap:8px;margin:10px 0}
+.read div{background:var(--panel2);border-radius:10px;padding:8px 10px}
+.read span{display:block;font-size:13px;color:var(--mute)}
+.read b{font:600 22px "Chakra Petch",sans-serif}
+.verdict{border-radius:12px;padding:10px 14px;font-weight:600;margin:10px 0;border:1px solid}
+.verdict.ok{background:var(--okf);border-color:var(--ok);color:var(--ok)}
+.verdict.bad{background:var(--badf);border-color:var(--bad);color:var(--bad)}
+.verdict.warn{background:var(--warnf);border-color:var(--warn);color:var(--warn)}
+.verdict span{display:block;font-weight:400;color:var(--ink);font-size:15px}
+.rule{border-left:4px solid var(--sky);padding:6px 12px;background:var(--skyf);border-radius:0 10px 10px 0;font-weight:600;margin:12px 0}
+.hook{border:1px solid var(--warn);background:var(--warnf);border-radius:12px;padding:10px 14px;margin:12px 0}
+.hook h4{margin:0 0 2px;font:600 17px "Chakra Petch",sans-serif;color:var(--warn)}
+.hook p{margin:.3em 0}
+.note{font-size:14px;color:var(--mute)}
+.facts{margin:8px 0;padding:0;list-style:none;display:grid;gap:6px}
+.facts li{display:grid;grid-template-columns:9em minmax(0,1fr);gap:10px;border-bottom:1px solid var(--line);padding:6px 0;font-size:15px}
+.facts li>span:first-child{color:var(--mute)}
+@media(max-width:480px){.facts li{grid-template-columns:1fr;gap:0}}
+.bars{display:grid;gap:6px;margin:10px 0}
+.bar{display:grid;grid-template-columns:7.5em minmax(0,1fr) 5.5em;gap:8px;align-items:center;font-size:14px}
+.bar i{display:block;height:16px;border-radius:4px;background:var(--sky);transition:width .3s}
+.bar.hot i{background:var(--mag)}
+.bar b{font-family:"Chakra Petch";text-align:end}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px;margin:10px 0}
+.steps>div{background:var(--panel2);border-radius:12px;padding:10px 12px}
+.steps h4{font-size:17px;margin-bottom:4px}
+.flash{display:grid;gap:10px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px 16px;margin:16px 0}
+.qn{font-size:14px;color:var(--mute);font-weight:500}
+.card h3{margin:4px 0 12px}
+.opts{display:grid;gap:8px;margin:0 0 10px;padding:0;list-style:none}
+.opt{width:100%;text-align:start;border:1px solid var(--line);background:var(--panel2);border-radius:10px;padding:11px 12px;min-height:44px;font-size:16px;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}
+.opt span{flex:1 1 14em}
+.opt em{display:none;font-style:normal;font-size:13px;font-weight:600;padding:2px 8px;border-radius:20px;flex:none}
+.done .opt,.reveal .opt{cursor:default}
+.done .opt[data-ok],.reveal .opt[data-ok]{border-color:var(--ok);background:var(--okf)}
+.done .opt[data-ok] em,.reveal .opt[data-ok] em{display:inline;background:var(--ok);color:light-dark(#fff,#04121d)}
+.done .opt.pick:not([data-ok]){border-color:var(--bad);background:var(--badf)}
+.done .opt.pick:not([data-ok]) em{display:inline;background:var(--bad);color:light-dark(#fff,#04121d)}
+.exp{display:none;border-top:1px solid var(--line);padding-top:8px}
+.done .exp,.reveal .exp{display:block}
+.card:not(.done) .opts::after{content:"Tap your answer to check it";font-size:14px;color:var(--mute)}
+.reveal .card:not(.done) .opts::after{content:none}
+#score{font:600 20px "Chakra Petch",sans-serif;color:var(--mag);margin:.4em 0}
+.qbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+footer{padding:20px 0 40px;color:var(--mute);font-size:14px}
+svg text{font:14px Inter,sans-serif;fill:var(--ink)}
+svg .h{paint-order:stroke;stroke:var(--panel2);stroke-width:5px;stroke-linejoin:round}
+svg .m{fill:var(--mute)} svg .b{font-weight:600} svg .tm{fill:var(--mag)} svg .ts{fill:var(--sky)} svg .tb{fill:var(--bad)} svg .to{fill:var(--ok)} svg .tw{fill:var(--warn)}
+svg .ln{stroke:var(--ink);fill:none;stroke-width:2}
+svg .lm{stroke:var(--mute);fill:none;stroke-width:1.5}
+svg .ls{stroke:var(--sky);fill:none;stroke-width:2.5}
+svg .lg{stroke:var(--mag);fill:none;stroke-width:3}
+svg .lb{stroke:var(--bad);fill:none;stroke-width:2.5}
+svg .dash{stroke-dasharray:6 5}
+svg .rw{fill:var(--rw)} svg .gr{fill:var(--grass)} svg .pl{fill:var(--ink)} svg .pm{fill:var(--mag)} svg .pb{fill:var(--bad)} svg .cl{fill:var(--cloud);stroke:var(--mute);stroke-width:1.2}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<marker id="as" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" style="fill:var(--sky)"/></marker>
+<marker id="am" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" style="fill:var(--mag)"/></marker>
+<marker id="ab" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" style="fill:var(--bad)"/></marker>
+<marker id="ak" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" style="fill:var(--ink)"/></marker>
+<symbol id="side" viewBox="-20 -10 40 20"><path d="M-18,-1 L9,-3 Q18,-2 18,0.5 L9,2.5 L-18,1.2Z M-18,-1 L-16.5,-8.5 L-13,-8.5 L-10,-2Z M-4,-0.5 L7,-0.8 L6,1.6 L-4,1.2Z"/></symbol>
+<symbol id="top" viewBox="-20 -20 40 40"><path d="M0,-18 Q2,-17 2,-12 L2,-6 L18,-4 L18,0 L2,1 L1,11 L7,13 L7,16 L0,15 L-7,16 L-7,13 L-1,11 L-2,1 L-18,0 L-18,-4 L-2,-6 L-2,-12 Q-2,-17 0,-18Z"/></symbol>
+<symbol id="rear" viewBox="-120 -50 240 70"><path d="M-112,-2 L-14,-4 A14,14 0 0 1 14,-4 L112,-2 L112,3 L14,5 A14,14 0 0 1 -14,5 L-112,3Z M-2,-16 L-1,-46 L3,-46 L4,-16Z M-34,-15 L34,-15 L34,-11 L-34,-11Z M-10,9 L-14,18 M10,9 L14,18" style="stroke:currentColor;stroke-width:2"/></symbol>
+</defs></svg>
+<nav class="top" aria-label="Sections"><div class="wrap">
+<a href="#bank">Bank and G</a><a href="#stress">When G happens</a><a href="#cat">Category limits</a><a href="#va">Maneuvering speed</a><a href="#steep">Steep turns</a><a href="#sim">Fix the descent</a><a class="qz" href="#quiz">Quiz me first</a>
+</div></nav>
+<header class="hero"><div class="wrap">
+<h1>Load factor and steep turns</h1>
+<p class="lead">Roll into a bank and the wings have to carry more than the airplane weighs. Drag the bank below and watch the lift arrow grow, the G load climb and the stall speed creep up toward your airspeed.</p>
+<div class="lab" id="bank">
+<div class="fig" style="margin-top:0"><svg id="bkS" viewBox="0 0 640 360" role="img" aria-label="Rear view of a banked airplane with its lift, weight and turning force arrows, next to a curve of load factor against bank angle"></svg></div>
+<div class="ctl">
+<label for="bkB">Bank angle <b id="bkBO">0°</b><input type="range" id="bkB" min="0" max="80" step="1" value="0"></label>
+</div>
+<div class="read" id="bkR"></div>
+<div class="verdict" id="bkV"></div>
+</div>
+</div></header>
+<main>
+<section><div class="wrap">
+<div class="split">
+<div>
+<h3>Load factor is bank alone</h3>
+<p>In a level, coordinated turn the vertical part of lift has to equal the weight. The more you tip the lift sideways, the bigger the whole lift has to be. That ratio is the load factor:</p>
+<p class="rule">Load factor = 1 ÷ cos(bank). 30° is 1.15 G, 45° is 1.41 G, 60° is 2 G.</p>
+<p>Airspeed and airplane type are not in that formula. A Cub at 60 kt and a jet at 250 kt both pull exactly 2 G in a level 60° turn. Speed only changes how wide and how quick the turn is.</p>
+<div class="seg" id="bkT" role="group" aria-label="Airplane"><button type="button" data-v="60" aria-pressed="false">Cub, 60 kt</button><button type="button" data-v="95" aria-pressed="true">Cessna 172, 95 kt</button><button type="button" data-v="250" aria-pressed="false">Jet, 250 kt</button></div>
+<div class="read" id="bkT2"></div>
+</div>
+<div>
+<h3>How do you know how many G you are pulling?</h3>
+<p>A trainer has no G meter. The attitude indicator shows bank and pitch. The turn coordinator shows rate of turn and whether the ball is centered. Neither one shows load factor.</p>
+<p>What does show it is you. At 2 G you are pressed into the seat with twice your weight, your arms feel heavy and your head sinks. That is why the FAA calls <b>seat-of-the-pants</b> flying a reliable indicator of load factor, even though it is a poor indicator of attitude in clouds.</p>
+<label class="ctl" for="bkW" style="display:grid;gap:4px;color:var(--mute);font-size:15px">Your weight in pounds<input type="number" id="bkW" min="60" max="400" value="170" inputmode="numeric"></label>
+<p class="note">The first readout above uses this number.</p>
+</div>
+</div>
+</div></section>
+
+<section id="stress"><div class="wrap">
+<h2>When G happens</h2>
+<p class="sub">Load factor is not only a steep turn thing. Any time a force bends the flight path away from straight, unaccelerated flight, the wings carry more or less than 1 G and the structure feels it.</p>
+<div class="lab">
+<div class="seg" id="stP" role="group" aria-label="Situation"></div>
+<div class="split">
+<div class="fig"><svg id="stS" viewBox="0 0 420 240" role="img" aria-label="Flight path for the chosen situation with the lift arrow"></svg></div>
+<div><div class="read" id="stR"></div><p id="stX"></p></div>
+</div>
+<p class="rule">Stress on the structure happens whenever any force deflects the airplane from straight flight: turns, pull-ups, pushovers and gusts all count.</p>
+</div>
+</div></section>
+
+<section id="cat"><div class="wrap">
+<h2>Category limits and the V-G diagram</h2>
+<p class="sub">Airplanes are certified in three categories, each built for a different limit load factor. The V-G diagram shows the G you can reach at each airspeed. Pick a category, then choose a speed and how hard you pull.</p>
+<div class="lab">
+<div class="seg" id="cgC" role="group" aria-label="Category"><button type="button" data-v="0" aria-pressed="true">Normal</button><button type="button" data-v="1" aria-pressed="false">Utility</button><button type="button" data-v="2" aria-pressed="false">Acrobatic</button></div>
+<div class="fig"><svg id="cgS" viewBox="0 0 640 380" role="img" aria-label="V-G diagram with stall curves, limit load lines and your chosen point"></svg></div>
+<div class="ctl"><div class="two">
+<label for="cgV">Airspeed <b id="cgVO">95 kt</b><input type="range" id="cgV" min="40" max="175" value="95"></label>
+<label for="cgN">G you ask for <b id="cgNO">2.0 G</b><input type="range" id="cgN" min="-3.5" max="7" step="0.1" value="2"></label>
+</div></div>
+<div class="verdict" id="cgX"></div>
+<div class="bars" id="cgB"></div>
+<p class="note">Simplified for a 172-type airplane with a 54 kt calibrated stall speed, so the normal category corner falls near the POH maneuvering speed of 105 kt. Many 172s are approved in both normal and utility, utility only at lower weight with the CG forward.</p>
+</div>
+</div></section>
+
+<section id="va"><div class="wrap">
+<h2>Maneuvering speed</h2>
+<p class="sub">Design maneuvering speed, V<sub>A</sub>, is the rough-air speed and the fastest speed for full, abrupt control inputs. At or below it, a sharp gust or a yank on the yoke stalls the wing before the G can bend anything.</p>
+<div class="lab">
+<div class="split">
+<div>
+<div class="ctl">
+<label for="vaW">Airplane weight <b id="vaWO">2,550 lb</b><input type="range" id="vaW" min="1700" max="2550" step="10" value="2550"></label>
+<label for="vaS">Airspeed when the gust hits <b id="vaSO">100 kt</b><input type="range" id="vaS" min="60" max="140" value="100"></label>
+</div>
+<button class="btn" id="vaG" type="button">Fly into a sharp updraft</button>
+<div class="read" id="vaR"></div>
+<div class="verdict" id="vaX"></div>
+</div>
+<div class="fig"><svg id="vaSv" viewBox="0 0 420 300" role="img" aria-label="Side view of an airplane meeting an updraft, with a G meter"></svg></div>
+</div>
+<div class="hook"><h4>Lighter means slower V<sub>A</sub></h4><p>A light airplane is easier to accelerate. The same gust or the same pull makes more G on less mass, so it needs to fly slower for the wing to stall first. That is why V<sub>A</sub> goes down as weight goes down. The 172S POH lists 105 kt at 2,550 lb, 98 kt at 2,200 lb and 90 kt at 1,900 lb.</p></div>
+<div class="hook"><h4>Heavier, or more G, means a higher stall speed</h4><p>Extra weight and extra load factor do the same thing to the wing: it needs more lift, so it needs more speed at the same angle of attack. Stall speed grows with the square root of either one. A loaded airplane in a steep bank stalls at a higher speed than the 48 kt you see on the white arc.</p></div>
+<p class="note">The gust here is the worst case, strong enough to push the wing to its critical angle of attack. Real gusts vary. Use your own POH numbers.</p>
+</div>
+</div></section>
+
+<section id="steep"><div class="wrap">
+<h2>Steep turns</h2>
+<p class="sub">The FAA calls a turn of 45° or more a steep turn. On the private checkride you fly one 360° each way at 45°.</p>
+<div class="bars" id="clsB"></div>
+<div class="steps" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr))">
+<div><h4>1. Get high and clear</h4><p>Pick an altitude no lower than 1,500 ft AGL. Around Mims the ground is close to sea level, so that is about 1,500 to 1,600 ft MSL. Check the sectional for airspace overhead and make clearing turns.</p></div>
+<div><h4>2. Slow to V<sub>A</sub> or below</h4><p>Enter at or below maneuvering speed, about 95 kt in many 172s. Note your heading and pick a landmark.</p></div>
+<div><h4>3. Roll in smoothly</h4><p>Roll to 45°. Passing 30°, add back pressure and a little power to hold altitude. Trim if you like.</p></div>
+<div><h4>4. Hold it</h4><p>Hold the nose on the horizon picture and the bank at 45°. Expect it to want to overbank. Use a little opposite aileron.</p></div>
+<div><h4>5. Roll out on heading</h4><p>Start the rollout about 20° early, half the bank. Release back pressure as you roll out or you will balloon up.</p></div>
+</div>
+<div class="read"><div><span>Bank</span><b>45° ±5°</b></div><div><span>Altitude</span><b>±100 ft</b></div><div><span>Airspeed</span><b>±10 kt</b></div><div><span>Rollout heading</span><b>±10°</b></div></div>
+<p class="note">Private Pilot ACS standards for steep turns.</p>
+</div></section>
+
+<section id="sim"><div class="wrap">
+<h2>Fix the descent</h2>
+<p class="sub">You are in a steep turn at 3,000 ft and it has gotten away from you: overbanked to 55° and sinking. Try the three fixes from the quiz, then fly it yourself and hold ACS standards for a full 360°.</p>
+<div class="lab">
+<div class="seg" id="smQ" role="group" aria-label="Quick fixes"><button type="button" data-v="pull" aria-pressed="false">Pull back harder</button><button type="button" data-v="shallow" aria-pressed="false">Shallow the bank, then raise the nose</button><button type="button" data-v="power" aria-pressed="false">Add power only</button></div>
+<div class="split">
+<div class="fig"><svg id="smS" viewBox="0 0 420 260" role="img" aria-label="Attitude indicator and G meter for the steep turn"></svg></div>
+<div>
+<div class="read" id="smR"></div>
+<div class="verdict" id="smX"></div>
+</div>
+</div>
+<div class="ctl"><div class="two">
+<label for="smB">Bank <b id="smBO">55°</b><input type="range" id="smB" min="0" max="70" value="55"></label>
+<label for="smP">Back pressure <b id="smPO">27%</b><input type="range" id="smP" min="0" max="100" value="27"></label>
+<label for="smT">Power <b id="smTO">60%</b><input type="range" id="smT" min="30" max="100" value="60"></label>
+</div></div>
+<div class="qbar"><button class="btn" id="smGo" type="button">Fly</button><button class="btn ghost" id="smRs" type="button">Start the problem again</button></div>
+<p class="note">A simple model, not a real 172. More back pressure means more angle of attack, so more G and more drag. Bank tips that lift sideways.</p>
+</div>
+</div></section>
+
+<section id="quiz"><div class="wrap">
+<h2>Check yourself</h2>
+<p class="sub">The load factor and steep turn questions from your quiz, plus two more. Tap an answer to check it.</p>
+<div class="qbar"><button class="btn ghost" id="qshow" type="button" aria-pressed="false">Show all answers</button><button class="btn ghost" id="qreset" type="button">Start over</button></div>
+<p id="score" aria-live="polite"></p>
+<div id="qz"></div>
+</div></section>
+</main>
+<footer><div class="wrap">A study aid built from the Pilot's Handbook of Aeronautical Knowledge chapter on aerodynamics of flight, the Airplane Flying Handbook chapter on performance maneuvers, and the Private Pilot ACS. Your instructor and your POH have the final word.</div></footer>
+<script>
+window.makeQuiz=function(el,qs){
+  el.innerHTML=qs.map((q,i)=>`<article class="card" id="q${i+1}"><div class="qn">Question ${i+1} of ${qs.length}</div><h3>${q.q}</h3><ul class="opts">${q.o.map((o,j)=>`<li><button class="opt" type="button"${j===q.a?' data-ok':''}><span>${o}</span><em>${j===q.a?'Correct':'Your pick'}</em></button></li>`).join('')}</ul><div class="exp"><p>${q.w}</p></div></article>`).join('');
+  const score=document.getElementById('score'),cards=[...el.querySelectorAll('.card')];
+  const tally=()=>{const d=cards.filter(c=>c.classList.contains('done')),r=d.filter(c=>c.querySelector('.pick[data-ok]')).length;
+    score.textContent=d.length?`${r} of ${d.length} right`+(d.length===cards.length?` · ${Math.round(100*r/cards.length)}% (the FAA knowledge test passes at 70%)`:''):'';};
+  el.addEventListener('click',e=>{const o=e.target.closest('.opt');if(!o||el.classList.contains('reveal'))return;const c=o.closest('.card');if(c.classList.contains('done'))return;o.classList.add('pick');c.classList.add('done');tally();});
+  const show=document.getElementById('qshow'),reset=document.getElementById('qreset');
+  show.addEventListener('click',()=>{const on=!el.classList.contains('reveal');el.classList.toggle('reveal',on);show.setAttribute('aria-pressed',on);show.textContent=on?'Hide answers, quiz me':'Show all answers';});
+  reset.addEventListener('click',()=>{cards.forEach(c=>{c.classList.remove('done');c.querySelectorAll('.pick').forEach(p=>p.classList.remove('pick'))});el.classList.remove('reveal');show.setAttribute('aria-pressed','false');show.textContent='Show all answers';tally();});
+};
+window.seg=function(id,cb){const el=document.getElementById(id);el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;el.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));cb(b.dataset.v);});};
+</script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const fmt=(n,d=0)=>(+n).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+const D=Math.PI/180,G=32.17,KT=1.688,clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const reduce=!!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+const lf=b=>1/Math.cos(b*D);
+const body=()=>clamp(+$('bkW').value||170,60,400);
+const rd=a=>a.map(([l,v,c])=>`<div><span>${l}</span><b${c?` style="color:var(--${c})"`:''}>${v}</b></div>`).join('');
+
+/* ---------- bank and G ---------- */
+let tSpd=95;
+function bank(){const b=+$('bkB').value,n=lf(b);$('bkBO').textContent=b+'°';
+ const cx=190,cy=200,s=45,L=Math.min(n*s,170),sx=Math.sin(b*D),cy2=Math.cos(b*D);
+ const lx=cx+sx*L,ly=cy-cy2*L,hx=cx+s*Math.tan(b*D)*(L/(n*s)),off=n*s>170;
+ const X=v=>390+v/80*230,Y=g=>320-(g-1)/5*270;
+ let curve='';for(let a=0;a<=80;a+=1)curve+=(a?'L':'M')+X(a).toFixed(1)+','+Y(lf(a)).toFixed(1);
+ $('bkS').innerHTML=`<rect width="640" height="360" style="fill:var(--panel2)"/>
+ <line x1="20" y1="${cy}" x2="350" y2="${cy}" class="lm dash"/>
+ ${b>0?`<path d="M${cx},${cy} L${cx},${cy-s}" class="ls dash" marker-end="url(#as)"/><path d="M${cx},${cy} L${hx},${cy}" class="ls dash" marker-end="url(#as)"/>
+ <text x="${cx-30}" y="${cy-s+14}" text-anchor="end" class="ts h" style="font-size:13px">holds you up, 1 G</text>
+ ${b>=12?`<text x="${hx+6}" y="${cy+18}" class="ts h" style="font-size:13px">turns you</text>`:''}`:''}
+ <g transform="translate(${cx},${cy}) rotate(${b})" style="color:var(--ink)"><use href="#rear" x="-120" y="-50" width="240" height="70" style="fill:var(--panel)"/></g>
+ <path d="M${cx},${cy} L${lx.toFixed(1)},${ly.toFixed(1)}" class="lg" style="stroke-width:5" marker-end="url(#am)"/>
+ <text x="${(lx+10).toFixed(1)}" y="${(ly-4).toFixed(1)}" class="tm b h">lift ${n.toFixed(2)} G${off?' (off scale)':''}</text>
+ <path d="M${cx},${cy+22} L${cx},${cy+22+s}" class="ln" style="stroke-width:3" marker-end="url(#ak)"/>
+ <text x="${cx+8}" y="${cy+22+s}" class="b h">weight</text>
+ <line x1="${X(0)}" y1="${Y(1)}" x2="${X(80)}" y2="${Y(1)}" class="lm"/><line x1="${X(0)}" y1="${Y(1)}" x2="${X(0)}" y2="${Y(6)}" class="lm"/>
+ ${[2,3,4,5,6].map(g=>`<line x1="${X(0)}" y1="${Y(g)}" x2="${X(80)}" y2="${Y(g)}" class="lm" style="opacity:.25"/><text x="${X(0)-6}" y="${Y(g)+5}" text-anchor="end" class="m" style="font-size:13px">${g}</text>`).join('')}
+ <text x="${X(0)-6}" y="${Y(1)+5}" text-anchor="end" class="m" style="font-size:13px">1 G</text>
+ ${[0,30,45,60,75].map(a=>`<text x="${X(a)}" y="${Y(1)+20}" text-anchor="middle" class="m" style="font-size:13px">${a}°</text>`).join('')}
+ <line x1="${X(0)}" y1="${Y(3.8)}" x2="${X(80)}" y2="${Y(3.8)}" class="lb dash" style="stroke-width:1.5"/><text x="${X(2)}" y="${Y(3.8)-6}" class="tb h" style="font-size:13px">3.8 G normal category limit</text>
+ <path d="${curve}" class="ls" style="stroke-width:3"/>
+ <circle cx="${X(b)}" cy="${Y(Math.min(n,6))}" r="7" class="pm"/>
+ <text x="${X(40)}" y="30" text-anchor="middle" class="b">Load factor vs bank, level turn</text>`;
+ const vs=48*Math.sqrt(n);
+ $('bkR').innerHTML=rd([['You feel like you weigh',fmt(body()*n)+' lb'],['Load factor',n.toFixed(2)+' G',n>=3.8?'bad':n>=2?'mag':''],['Stall speed (48 kt level)',fmt(vs)+' kt',vs>=80?'bad':''],['Stall speed goes up',fmt((Math.sqrt(n)-1)*100)+'%']]);
+ const v=$('bkV');
+ const [c,t,x]=b<20?['ok','Shallow bank','Barely more than 1 G. You hardly feel it.']:b<45?['ok','Medium bank','The seat presses up a little. Stall speed is only a few knots higher.']:b<60?['warn','Steep turn territory','At 45° you carry 1.41 G and stall about 19% faster. Hold back pressure to stay level.']:b<76?['warn','Past 60°, it climbs fast','60° is 2 G. Every few degrees past here adds a lot of G and stall speed.']:['bad','Over the 3.8 G limit','A normal category airplane cannot hold altitude here without exceeding its limit load factor.'];
+ v.className='verdict '+c;v.innerHTML=`${t}<span>${x}</span>`;typ();}
+function typ(){const b=+$('bkB').value,n=lf(b),vf=tSpd*KT;
+ if(b<1){$('bkT2').innerHTML=rd([['Load factor','1.00 G'],['Turn','bank the airplane above']]);return;}
+ const r=vf*vf/(G*Math.tan(b*D)),rate=G*Math.tan(b*D)/vf/D;
+ $('bkT2').innerHTML=rd([['Load factor',n.toFixed(2)+' G','mag'],['Turn radius',fmt(r)+' ft'],['Time for 360°',fmt(360/rate)+' s']]);}
+['bkB','bkW'].forEach(i=>$(i).addEventListener('input',bank));
+seg('bkT',v=>{tSpd=+v;typ();});
+bank();
+
+/* ---------- when G happens ---------- */
+const SIT=[
+ {k:'Straight and level',g:1,p:'M20,130 L400,130',a:[210,130],t:'Straight, unaccelerated flight. Lift equals weight: 1 G.'},
+ {k:'60° level turn',g:2,p:'M210,40 A90,90 0 1 1 209.9,40',a:[210,130],top:1,t:'Seen from above. The path bends sideways, so the wings carry twice the weight.'},
+ {k:'Abrupt climb',g:2.2,p:'M20,190 L170,190 Q250,190 290,110 L330,30',a:[245,172],t:'Snatching the nose up bends the path upward. G spikes while the path is curving, even though you never banked.'},
+ {k:'Pull-up from a dive',g:2.8,p:'M20,20 Q205,300 400,20',a:[205,160],t:'The tightest curve and the highest speed come together at the bottom. This is where airplanes get overstressed.'},
+ {k:'Sharp updraft',g:1.8,p:'M20,150 L180,150 Q205,150 215,125 Q225,105 250,105 L400,105',a:[212,135],t:'A gust changes the angle of attack in an instant. You did nothing, and the structure still took a load.'},
+ {k:'Pushover',g:0.3,p:'M20,190 Q205,-40 400,190',a:[205,77],t:'Curving the path downward unloads the wing. Below 1 G you float up in the seat. Push hard enough and you go negative.'}];
+$('stP').innerHTML=SIT.map((s,i)=>`<button type="button" data-v="${i}" aria-pressed="${i===2}">${s.k}</button>`).join('');
+function sit(i){const s=SIT[i],[ax,ay]=s.a,len=40*s.g;
+ $('stS').innerHTML=`<rect width="420" height="240" style="fill:var(--panel2)"/>
+ ${s.top?`<rect width="420" height="240" class="gr" style="opacity:.6"/><text x="12" y="22" class="m" style="font-size:13px">view from above</text>`:''}
+ <path d="${s.p}" class="lg dash" style="stroke-width:2.5"/>
+ ${s.top?`<g transform="translate(300,130) rotate(180)"><use href="#top" x="-18" y="-18" width="36" height="36" class="pl"/></g><path d="M300,130 L${300-len},130" class="lg" style="stroke-width:5" marker-end="url(#am)"/><text x="${300-len}" y="118" class="tm b h">lift ${s.g} G</text>`
+ :`<use href="#side" x="${ax-26}" y="${ay-13}" width="52" height="26" class="pl"/><path d="M${ax},${ay} L${ax},${ay-len}" class="lg" style="stroke-width:5" marker-end="url(#am)"/><text x="${ax+10}" y="${Math.max(16,ay-len+10)}" class="tm b h">lift ${s.g} G</text>`}`;
+ $('stR').innerHTML=rd([['Load factor',s.g.toFixed(1)+' G',s.g>=2.5?'bad':s.g>1.05||s.g<.95?'mag':''],['You feel like you weigh',fmt(body()*s.g)+' lb'],['Share of 3.8 G limit',fmt(s.g/3.8*100)+'%']]);
+ $('stX').textContent=s.t;}
+let sitI=2;seg('stP',v=>sit(sitI=+v));$('bkW').addEventListener('input',()=>sit(sitI));sit(2);
+
+/* ---------- V-G ---------- */
+const CAT=[{n:'Normal',p:3.8,m:-1.52},{n:'Utility',p:4.4,m:-1.76},{n:'Acrobatic',p:6,m:-3}],VS=54,VSN=67.5,VNE=163,VNO=129;
+let cat=0;
+function vg(){const c=CAT[cat],V=+$('cgV').value,N=+$('cgN').value;$('cgVO').textContent=V+' kt';$('cgNO').textContent=N.toFixed(1)+' G';
+ const X=v=>70+v/180*550,Y=n=>30+(7-n)/11*310;
+ const va=VS*Math.sqrt(c.p),vn=VSN*Math.sqrt(-c.m);
+ let pos='',neg='';for(let v=0;v<=va;v+=1)pos+=`L${X(v).toFixed(1)},${Y((v/VS)**2).toFixed(1)}`;pos+=`L${X(va)},${Y(c.p)}`;
+ for(let v=vn;v>=0;v-=1)neg+=`L${X(v).toFixed(1)},${Y(-((v/VSN)**2)).toFixed(1)}`;
+ const env=`M${X(0)},${Y(0)}${pos}L${X(VNE)},${Y(c.p)}L${X(VNE)},${Y(c.m)}L${X(vn)},${Y(c.m)}${neg}Z`;
+ $('cgS').innerHTML=`<rect width="640" height="380" style="fill:var(--panel2)"/>
+ <rect x="${X(0)}" y="${Y(7)}" width="${X(180)-X(0)}" height="${Y(c.p)-Y(7)}" style="fill:var(--badf)"/>
+ <rect x="${X(0)}" y="${Y(c.m)}" width="${X(180)-X(0)}" height="${Y(-4)-Y(c.m)}" style="fill:var(--badf)"/>
+ <rect x="${X(VNE)}" y="${Y(7)}" width="${X(180)-X(VNE)}" height="${Y(-4)-Y(7)}" style="fill:var(--badf)"/>
+ <path d="M${X(0)},${Y(0)}${pos}L${X(0)},${Y(c.p)}Z" style="fill:var(--panel)"/>
+ <path d="M${X(0)},${Y(0)}L${X(0)},${Y(c.m)}L${X(vn)},${Y(c.m)}${neg}Z" style="fill:var(--panel)"/>
+ <path d="${env}" style="fill:var(--okf);stroke:var(--ok);stroke-width:2"/>
+ <rect x="${X(VNO)}" y="${Y(c.p)}" width="${X(VNE)-X(VNO)}" height="${Y(c.m)-Y(c.p)}" style="fill:var(--warnf);opacity:.8"/>
+ ${[-3,-2,-1,0,1,2,3,4,5,6].map(n=>`<line x1="${X(0)}" y1="${Y(n)}" x2="${X(180)}" y2="${Y(n)}" class="lm" style="opacity:${n?.2:.7}"/><text x="${X(0)-6}" y="${Y(n)+5}" text-anchor="end" class="m" style="font-size:13px">${n>0?'+':''}${n}</text>`).join('')}
+ ${[0,40,80,120,160].map(v=>`<text x="${X(v)}" y="${Y(-4)+18}" text-anchor="middle" class="m" style="font-size:13px">${v} kt</text>`).join('')}
+ <line x1="${X(va)}" y1="${Y(c.p)}" x2="${X(va)}" y2="${Y(-4)}" class="lm dash"/><text x="${X(va)}" y="${Y(c.p)-8}" text-anchor="middle" class="b h">Vᴀ ${fmt(va)}</text>
+ <text x="${X(VNE)-4}" y="${Y(c.p)-8}" text-anchor="end" class="tb b h">Vɴᴇ ${VNE}</text>
+ <text x="${(X(VNO)+X(VNE))/2}" y="${Y(1)}" text-anchor="middle" class="tw b h" style="font-size:13px">smooth air only</text>
+ <text x="${X(6)}" y="${Y(c.p*0.75)}" class="m b h">wing stalls first</text>
+ <text x="${X(125)}" y="${Y((7+c.p)/2)+5}" text-anchor="middle" class="tb b h">structural damage</text>
+ <text x="${X(110)}" y="${Y(c.p)+18}" text-anchor="middle" class="to b h">limit +${c.p} G</text>
+ <text x="${X(110)}" y="${Y(c.m)-8}" text-anchor="middle" class="to b h">limit ${c.m} G</text>
+ <text x="${X(140)}" y="${Y(-0.5)}" text-anchor="middle" class="to b h">${c.n} category</text>
+ <circle cx="${X(V)}" cy="${Y(N)}" r="8" class="pm" style="stroke:var(--panel);stroke-width:2"/>`;
+ const sp=(V/VS)**2,sn=-((V/VSN)**2);let k,t,x;
+ if(V>VNE){k='bad';t='Past never-exceed speed';x='Flutter and structural failure are possible above Vɴᴇ no matter how gently you fly.';}
+ else if(N>0&&N>sp){k='warn';t='The wing stalls first';x=`At ${V} kt the wing reaches its critical angle of attack at ${sp.toFixed(1)} G. You cannot pull ${N.toFixed(1)} G here, so the structure is safe, but you get an accelerated stall.`;}
+ else if(N<0&&N<sn){k='warn';t='The wing stalls first (inverted)';x=`At ${V} kt the wing stalls at ${sn.toFixed(1)} G when pushed negative.`;}
+ else if(N>c.p||N<c.m){k='bad';t='Over the limit load factor';x=`The ${c.n.toLowerCase()} category allows ${c.p} to ${c.m} G. Past the limit the structure can be permanently bent. It is built to hold 1.5 times the limit before it breaks, but that margin is not yours to use.`;}
+ else{k='ok';t='Inside the envelope';x=V>VNO?'Allowed, but this is the yellow arc: smooth air only, gentle control inputs.':'Safe flight at this speed and load factor.';}
+ $('cgX').className='verdict '+k;$('cgX').innerHTML=`${t}<span>${x}</span>`;
+ $('cgB').innerHTML=CAT.map((q,i)=>`<div class="bar${i===cat?' hot':''}"><span>${q.n}</span><i style="width:${q.p/6*100}%"></i><b>+${q.p} / ${q.m}</b></div>`).join('');}
+['cgV','cgN'].forEach(i=>$(i).addEventListener('input',vg));seg('cgC',v=>{cat=+v;vg();});vg();
+
+/* ---------- maneuvering speed ---------- */
+let gT=0,gRun=0;
+function va(){const W=+$('vaW').value,V=+$('vaS').value,r=Math.sqrt(W/2550),Va=105*r,Vs=48*r,g=3.8*(V/Va)**2;
+ $('vaWO').textContent=fmt(W)+' lb';$('vaSO').textContent=V+' kt';
+ $('vaR').innerHTML=rd([['Vᴀ at this weight',fmt(Va)+' kt','mag'],['Stall speed, wings level',fmt(Vs)+' kt'],['Worst-case gust load',g.toFixed(1)+' G',g>3.8?'bad':'ok']]);
+ return{W,V,Va,g};}
+function vaDraw(){const {V,Va,g}=va(),e=reduce?1:Math.min(1,gT),shown=gRun||gT>0?1+(g-1)*Math.sin(Math.min(1,e)*Math.PI/2):1;
+ const ang=-150+(clamp(shown,-1,6)+1)/7*300,nx=320+60*Math.sin(ang*D),ny=150-60*Math.cos(ang*D);
+ const arc=(a,b,cls)=>{const p=t=>[320+70*Math.sin(t*D),150-70*Math.cos(t*D)];const [x1,y1]=p(a),[x2,y2]=p(b);return`<path d="M${x1},${y1} A70,70 0 ${b-a>180?1:0} 1 ${x2},${y2}" class="${cls}" style="stroke-width:10"/>`;};
+ const lim=-150+(3.8+1)/7*300,bump=gT>0?-14*Math.sin(Math.min(1,e)*Math.PI):0;
+ $('vaSv').innerHTML=`<rect width="420" height="300" style="fill:var(--panel2)"/>
+ ${[40,80,120,160].map((x,i)=>`<path d="M${x},${290-(gT>0?e*60:0)} l0,-50" class="ls" style="opacity:${gT>0?.9:.35}" marker-end="url(#as)"/>`).join('')}
+ <text x="100" y="296" text-anchor="middle" class="ts" style="font-size:13px">updraft</text>
+ <g transform="translate(100,${150+bump}) rotate(${gT>0?-8*Math.sin(Math.min(1,e)*Math.PI):0})"><use href="#side" x="-60" y="-30" width="120" height="60" class="pl"/></g>
+ ${arc(-150,lim,'ls')}${arc(lim,150,'lb')}
+ <line x1="320" y1="150" x2="${nx.toFixed(1)}" y2="${ny.toFixed(1)}" class="lg" style="stroke-width:4"/><circle cx="320" cy="150" r="6" class="pm"/>
+ <text x="320" y="200" text-anchor="middle" style="font:600 26px 'Chakra Petch'">${shown.toFixed(1)} G</text>
+ <text x="320" y="222" text-anchor="middle" class="m" style="font-size:13px">red above 3.8 G</text>
+ <text x="100" y="40" text-anchor="middle" class="b">${V} kt · Vᴀ ${fmt(Va)} kt</text>`;
+ if(gT>=1||reduce&&gRun){const ok=V<=Va+0.5;$('vaX').className='verdict '+(ok?'ok':'bad');
+  $('vaX').innerHTML=ok?`The wing stalled first at ${g.toFixed(1)} G<span>At or below Vᴀ the wing reaches its critical angle of attack before 3.8 G. The airplane bobbles and you lose a little lift for a moment, but nothing bends.</span>`:`${g.toFixed(1)} G, past the 3.8 G limit<span>Above Vᴀ the same gust makes more G than the structure is designed for before the wing stalls. Slow down in turbulence.</span>`;}
+ else{$('vaX').className='verdict';$('vaX').innerHTML='Set the weight and speed, then fly into the gust.<span>Try the same 100 kt at full weight and then at 1,900 lb.</span>';}}
+['vaW','vaS'].forEach(i=>$(i).addEventListener('input',()=>{gT=0;gRun=0;vaDraw();}));
+$('vaG').addEventListener('click',()=>{gT=0;gRun=1;if(reduce){gT=1;vaDraw();return;}let t0=null;const f=ts=>{t0??=ts;gT=(ts-t0)/1200;vaDraw();if(gT<1)requestAnimationFrame(f);else{gT=1;vaDraw();}};requestAnimationFrame(f);});
+vaDraw();
+
+/* ---------- classes of turns ---------- */
+$('clsB').innerHTML=[['Shallow','under 20°',20,'Stability rolls it back toward level. You hold a little bank in.'],['Medium','20° to 45°',45,'It stays where you put it.'],['Steep','45° and up',75,'It wants to keep rolling: the overbanking tendency.']].map(([a,b,w,t],i)=>`<div class="bar${i===2?' hot':''}" style="grid-template-columns:7.5em minmax(0,1fr)"><span><b style="text-align:start;display:block">${a}</b>${b}</span><div><i style="width:${w/75*100}%"></i><span class="note">${t}</span></div></div>`).join('');
+
+/* ---------- steep turn sim ---------- */
+const INIT={b:55,p:24,t:60},LESS={
+ pull:['Pull back harder','G jumps past 3 G for a moment, the stall horn comes on and the airspeed bleeds from 100 kt into the low 70s, only a few knots above the new stall speed. The bank is still 55°, so much of that extra lift goes into tightening the turn. Pull any harder and you get an accelerated stall.'],
+ shallow:['Shallow the bank, then raise the nose','Rolling back to about 45° points the lift more upward, so the same back pressure now holds altitude. Then a touch more back pressure brings the nose and the altitude back. This is the right first move.'],
+ power:['Add power only','The extra speed slowly stops the sink, but the airspeed runs past the ±10 kt standard and the bank is still 55°, way outside ±5°. Power helps after the bank is fixed, not instead.']};
+let S,run=false,last=0,lesson='';
+function reset(){S={phi:INIT.b,V:102,vs:-500,alt:3000,stdDeg:0,turned:0,best:0};$('smB').value=INIT.b;$('smP').value=INIT.p;$('smT').value=INIT.t;lesson='';
+ document.querySelectorAll('#smQ button').forEach(b=>b.setAttribute('aria-pressed','false'));labels();frame();}
+function labels(){$('smBO').textContent=$('smB').value+'°';$('smPO').textContent=$('smP').value+'%';$('smTO').textContent=$('smT').value+'%';}
+const CLf=()=>0.15+0.85*$('smP').value/100;
+function physics(dt){const bT=+$('smB').value,CL=CLf(),pw=$('smT').value/100;
+ S.phi+=clamp(bT-S.phi,-15*dt,15*dt);
+ const stall=CL>=0.95;let n=CL*(S.V/48)**2;if(stall)n=Math.min(n,0.8);n=Math.min(n,5);S.n=n;S.stall=stall;S.horn=CL>0.8;
+ const vsT=clamp((n*Math.cos(S.phi*D)-1)*3000,-3000,2500)-(stall?1500:0);S.vs+=(vsT-S.vs)*Math.min(1,dt/1.5);
+ const VT=clamp(95+45*(pw-0.6)-8*(n*n-2)-S.vs/40,35,160);S.V+=(VT-S.V)*Math.min(1,dt/4);
+ S.alt+=S.vs/60*dt;
+ const rate=S.phi>1?G*Math.tan(S.phi*D)/(S.V*KT)/D:0;S.turned+=rate*dt;
+ const inS=Math.abs(S.alt-3000)<=100&&Math.abs(S.phi-45)<=5&&Math.abs(S.V-95)<=10&&!stall;
+ S.stdDeg=inS?S.stdDeg+rate*dt:0;S.best=Math.max(S.best,S.stdDeg);S.inS=inS;}
+function frame(){if(S.n==null)physics(0);
+ const pitch=clamp(2+S.vs/250,-20,20),ph=S.phi;
+ const gA=g=>-150+(clamp(g,-1,6)+1)/7*300,ang=gA(S.n),nx=320+55*Math.sin(ang*D),ny=130-55*Math.cos(ang*D);
+ const arc=(a,b,cls)=>{const p=t=>[320+65*Math.sin(t*D),130-65*Math.cos(t*D)];const [x1,y1]=p(a),[x2,y2]=p(b);return`<path d="M${x1},${y1} A65,65 0 ${b-a>180?1:0} 1 ${x2},${y2}" class="${cls}" style="stroke-width:9"/>`;};
+ $('smS').innerHTML=`<defs><clipPath id="aic"><circle cx="130" cy="130" r="100"/></clipPath></defs>
+ <rect width="420" height="260" style="fill:var(--panel2)"/>
+ <g clip-path="url(#aic)"><g transform="translate(130,130) rotate(${-ph}) translate(0,${pitch*4})">
+ <rect x="-300" y="-300" width="600" height="300" style="fill:light-dark(#3d8fe0,#1c5d9c)"/><rect x="-300" y="0" width="600" height="300" style="fill:light-dark(#9a6a3c,#5b3a1c)"/>
+ <line x1="-300" y1="0" x2="300" y2="0" style="stroke:#fff;stroke-width:2"/>
+ ${[-10,-5,5,10].map(p=>`<line x1="${Math.abs(p)===10?-22:-12}" y1="${-p*4}" x2="${Math.abs(p)===10?22:12}" y2="${-p*4}" style="stroke:#fff;stroke-width:1.5"/>`).join('')}
+ </g>
+ <g transform="translate(130,130)">${[-60,-45,-30,0,30,45,60].map(a=>`<line x1="0" y1="-100" x2="0" y2="${Math.abs(a)===45?-84:-90}" transform="rotate(${a})" style="stroke:${Math.abs(a)===45?'var(--warn)':'#fff'};stroke-width:${Math.abs(a)===45?4:2}"/>`).join('')}
+ <path d="M0,-80 l-7,-12 h14z" transform="rotate(${-ph})" style="fill:var(--warn)"/></g></g>
+ <circle cx="130" cy="130" r="100" style="fill:none;stroke:var(--line);stroke-width:4"/>
+ <path d="M70,130 h38 l8,10 l8,-10 h0 M156,130 h-38 M138,130 h44" style="stroke:var(--mag);stroke-width:5;fill:none;stroke-linecap:round"/><circle cx="130" cy="130" r="4" class="pm"/>
+ ${arc(-150,gA(3.8),'ls')}${arc(gA(3.8),150,'lb')}
+ <line x1="320" y1="130" x2="${nx.toFixed(1)}" y2="${ny.toFixed(1)}" class="lg" style="stroke-width:4"/><circle cx="320" cy="130" r="5" class="pm"/>
+ <text x="320" y="180" text-anchor="middle" style="font:600 24px 'Chakra Petch'">${S.n.toFixed(2)} G</text>
+ <text x="320" y="200" text-anchor="middle" class="m" style="font-size:13px">G meter</text>
+ ${S.stall?`<text x="130" y="245" text-anchor="middle" class="tb b" style="font-size:18px">STALL</text>`:S.horn?`<text x="130" y="248" text-anchor="middle" class="tw b">stall horn</text>`:''}`;
+ const dA=S.alt-3000,vsl=48*Math.sqrt(Math.max(S.n,0.01));
+ $('smR').innerHTML=rd([['Altitude',fmt(S.alt)+' ft',Math.abs(dA)<=100?'ok':'bad'],['Vertical speed',(S.vs>0?'+':'')+fmt(Math.round(S.vs/10)*10)+' fpm',Math.abs(S.vs)<200?'ok':'warn'],['Airspeed',fmt(S.V)+' kt',Math.abs(S.V-95)<=10?'ok':'bad'],['Bank',fmt(S.phi)+'°',Math.abs(S.phi-45)<=5?'ok':'bad'],['Stall speed now',fmt(vsl)+' kt',vsl>S.V-10?'bad':''],['In standards',fmt(Math.min(360,S.stdDeg))+'° of 360°',S.stdDeg>=360?'ok':'']]);
+ let k,t,x;
+ if(S.best>=360){k='ok';t='A full 360° inside ACS standards';x='Bank 45° ±5°, altitude ±100 ft, airspeed ±10 kt. Checkride ready. Start the problem again to try another fix.';}
+ else if(S.stall){k='bad';t='Accelerated stall';x='Too much back pressure. Release it, level the wings, then recover.';}
+ else if(S.n>3.8){k='bad';t='Over the 3.8 G limit';x='Ease off the back pressure.';}
+ else if(S.horn){k='warn';t='Stall horn';x=`High angle of attack. At ${S.n.toFixed(1)} G the wing stalls at ${fmt(vsl)} kt.`;}
+ else if(S.inS){k='ok';t='In standards';x='Hold it there. Small corrections only.';}
+ else if(S.vs<-200){k='warn';t=`Sinking ${fmt(-Math.round(S.vs/10)*10)} fpm`;x=S.phi>50?'The bank is too steep. Shallow it first.':'Add a little back pressure.';}
+ else if(S.vs>300){k='warn';t=`Climbing ${fmt(Math.round(S.vs/10)*10)} fpm`;x='Relax some back pressure.';}
+ else{k='';t='Getting close';x='Bank 45°, airspeed 95 kt, altitude 3,000 ft.';}
+ if(lesson&&!S.inS&&S.best<360)x=lesson+' '+x;
+ $('smX').className='verdict '+k;$('smX').innerHTML=`${t}<span>${x}</span>`;}
+function loop(ts){if(!run)return;const dt=Math.min(0.05,(ts-(last||ts))/1000);last=ts;
+ for(let i=0;i<4;i++)physics(dt/4*(reduce?1:1));frame();requestAnimationFrame(loop);}
+function go(on){run=on;$('smGo').textContent=on?'Pause':'Fly';if(on){last=0;requestAnimationFrame(loop);}}
+$('smGo').addEventListener('click',()=>go(!run));
+$('smRs').addEventListener('click',()=>{reset();});
+['smB','smP','smT'].forEach(i=>$(i).addEventListener('input',()=>{labels();if(!run)go(true);}));
+const FIX={pull:{p:80},shallow:{b:46,p:27,t:65},power:{t:100}};
+seg('smQ',v=>{reset();const f=FIX[v];if(f.b!=null)$('smB').value=f.b;if(f.p!=null)$('smP').value=f.p;if(f.t!=null)$('smT').value=f.t;
+ document.querySelectorAll('#smQ button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));lesson=LESS[v][1];labels();go(true);});
+reset();
+
+/* ---------- quiz ---------- */
+makeQuiz($('qz'),[
+{q:'A reliable indicator of load factor is:',o:['The attitude indicator.','The turn and bank indicator.','Seat-of-the-pants flying.'],a:2,w:'A trainer has no G meter. The attitude indicator shows bank and the turn coordinator shows rate of turn, but you feel load factor directly as you are pressed into the seat.'},
+{q:'What is the recommended minimum altitude above ground level (AGL) for practicing steep turns?',o:['No less than 1,000 feet AGL.','No less than 1,500 feet AGL.','No less than 600 feet AGL.'],a:1,w:'The ACS has you pick an altitude no lower than 1,500 ft AGL. 600 to 1,000 ft is for ground reference maneuvers, not steep turns.'},
+{q:'The load factor in a level, coordinated turn with 60 degrees of bank is:',o:['1.00 G.','2.00 Gs.','3.00 Gs'],a:1,w:'Load factor = 1 ÷ cos(bank). cos 60° = 0.5, so 1 ÷ 0.5 = 2 G.'},
+{q:'The load factor on any airplane during a constant altitude turn is determined by:',o:['The type of aircraft being flown.','Bank alone.','Airspeed.'],a:1,w:'In a level, coordinated turn the load factor depends only on bank. Airspeed changes the radius and rate of turn, not the G.'},
+{q:'Stress on an airplane’s structure will occur:',o:['Only in a steep banked turn.','Only when initiating an abrupt climb.','When any force applied to the airplane deflects it from straight flight.'],a:2,w:'Turns, pull-ups, pushovers and gusts all bend the flight path and change the load on the structure.'},
+{q:'Airplane design incorporates the load factors experienced in three categories:',o:['Steep turns, acrobatic, and spins.','Straight-and-level, steep turns, and steep dives.','Normal, utility, and acrobatic.'],a:2,w:'Normal +3.8 / −1.52 G, utility +4.4 / −1.76 G, acrobatic +6.0 / −3.0 G.'},
+{q:'What is design maneuvering speed?',o:['The “rough air” speed and the maximum speed for abrupt maneuvers to minimize stress on the airplane.','The speed at which the airplane will stall in a power on climb.','The fastest speed a particular airplane can achieve.'],a:0,w:'At or below Vᴀ, a gust or full control input stalls the wing before it can exceed the limit load factor.'},
+{q:'A heavier airplane, due to increased load factor, will stall at:',o:['At a lower speed.','A higher speed.','The same speed as in straight-and-level flight.'],a:1,w:'More weight or more G means the wing needs more lift, so it reaches the critical angle of attack at a higher airspeed. Stall speed grows with the square root of the load factor.'},
+{q:'What is the minimum bank angle for a turn to be considered a steep turn?',o:['60 degrees','45 degrees','30 degrees'],a:1,w:'Shallow is under 20°, medium is 20° to 45°, and steep is 45° and more. The private checkride steep turn is 45°.'},
+{q:'How does maneuvering speed change as airplane weight decreases?',o:['Maneuvering speed decreases','Maneuvering speed stays the same','Maneuvering speed increases'],a:0,w:'A lighter airplane gets more G from the same gust or pull, so it must fly slower for the wing to stall before the limit. The 172S goes from 105 kt at 2,550 lb to 90 kt at 1,900 lb.'},
+{q:'If you are losing altitude during a steep turn, what should you do first?',o:['Shallow the bank by 5 or 10 degrees, then increase pitch attitude','Increase power only','Pull back harder on the elevator'],a:0,w:'Shallowing the bank points more of the lift upward. Pulling harder at a steep bank mostly tightens the turn and raises the G and stall speed.'},
+{q:'An airplane stalls at 48 kt wings level. About what is its stall speed in a level 45° bank?',o:['48 kt','57 kt','68 kt'],a:1,w:'45° is 1.41 G. √1.41 ≈ 1.19, and 48 × 1.19 ≈ 57 kt.'},
+{q:'What happens if a strong gust hits while you fly above maneuvering speed?',o:['The wing stalls before anything is overstressed','The load factor can exceed the limit before the wing stalls','Nothing, gusts only affect heading'],a:1,w:'Above Vᴀ the wing can make more than the limit load factor before reaching its critical angle of attack. Slow to Vᴀ or below in turbulence.'}
+]);
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
