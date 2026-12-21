@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fog and atmospheric pressure</title>
+<meta name="claude:search" content="A visual private pilot study guide built from twelve quiz questions on stratus and cumulus clouds, fog, dew point spread, inversions, the standard atmosphere and altimeter errors. Each question has a diagram and explanation. Includes a cloud sorting drill, an overnight fog maker, an inversion switch, a climb through the standard atmosphere, a ridge clearance altimeter simulator and a quiz mode.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#e9f1f9,#07131e);--panel:light-dark(#ffffff,#0e2030);--panel2:light-dark(#f3f7fc,#132a3e);
+--ink:light-dark(#0a1a29,#e5effa);--mute:light-dark(#4b6074,#90a8bf);--line:light-dark(#c9d8e7,#1f3a52);
+--sky:light-dark(#0a64bd,#55b4ff);--skyf:light-dark(#d7e9fb,#103552);--mag:light-dark(#c3127f,#ff4fb6);--magf:light-dark(#fbe1f0,#3a1030);
+--ok:light-dark(#137a3c,#4fdc8c);--okf:light-dark(#dff3e6,#0f3322);--bad:light-dark(#b3261e,#ff6b62);--badf:light-dark(#fbe3e1,#3a1513);
+--warn:light-dark(#9a6200,#ffc14d);--warnf:light-dark(#fdf0d6,#33270d);--rw:light-dark(#59656f,#3d4a57);--grass:light-dark(#d4e6c8,#14301f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Chakra Petch",Inter,sans-serif;line-height:1.08;margin:0}
+h1{font-size:clamp(34px,6vw,50px);font-weight:700}
+h2{font-size:clamp(26px,4vw,36px);font-weight:700}
+h3{font-size:20px;font-weight:600;line-height:1.25}
+p{margin:.55em 0}
+a{color:var(--sky)}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--mag);outline-offset:2px}
+.wrap{max-width:820px;margin:0 auto;padding:0 16px}
+html{scroll-padding-top:72px}
+.top{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-block:8px}
+.top a{flex:none;text-decoration:none;color:var(--mute);padding:10px 12px;border-radius:8px;font-size:15px;font-weight:500;min-height:44px;display:flex;align-items:center;background:var(--panel2)}
+.hero{background:linear-gradient(180deg,var(--skyf),var(--bg))}
+.hero .wrap{padding-block:30px 20px}
+.lead{font-size:18px;color:var(--mute)}
+.mix{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:18px}
+.mix h3{font-size:17px;margin-bottom:10px}
+.row{display:grid;grid-template-columns:9.5em minmax(0,1fr) 1.5em;gap:10px;align-items:center;font-size:15px;padding:5px 0;text-decoration:none;color:var(--ink)}
+.row i{display:block;height:14px;border-radius:7px;background:var(--mag)}
+.row i u{display:block;height:100%;border-radius:7px;background:var(--warn)}
+.row b{font-family:"Chakra Petch";font-size:18px;text-align:end}
+.key{font-size:14px;color:var(--mute);margin:8px 0 0;display:flex;gap:16px;flex-wrap:wrap}
+.key span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-inline-end:6px;vertical-align:-1px;background:var(--mag)}
+.key span.r::before{background:var(--warn)}
+.reps{margin:12px 0 0;padding:0;list-style:none;display:grid;gap:6px}
+.reps a{display:flex;gap:10px;align-items:center;text-decoration:none;color:var(--ink);background:var(--warnf);border-radius:10px;padding:10px 12px;min-height:44px;font-size:15px}
+.reps b{color:var(--warn);font-family:"Chakra Petch";font-size:16px;flex:none}
+.btn{border:1px solid var(--mag);background:var(--mag);color:#fff;padding:11px 18px;border-radius:10px;font-weight:600;min-height:44px;margin-top:16px}
+.btn[aria-pressed=true]{background:transparent;color:var(--mag)}
+.hint{font-size:14px;color:var(--mute);margin:.6em 0 0}
+#score{font:600 18px "Chakra Petch",sans-serif;color:var(--mag);margin:.4em 0 0}
+#score:empty{display:none}
+section{padding:26px 0 6px}
+section>.wrap>h2{margin-bottom:6px}
+section>.wrap>p.sub{color:var(--mute);margin-top:0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px 16px;margin:16px 0;box-shadow:0 20px 50px -34px color-mix(in srgb,var(--sky) 60%,transparent)}
+.card.rep{border-color:var(--warn)}
+.qn{font-size:14px;color:var(--mute);font-weight:500;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.again{font-size:13px;font-weight:600;color:light-dark(#fff,#1a1200);background:var(--warn);border-radius:20px;padding:2px 10px}
+.card h3{margin:4px 0 12px}
+.opts{display:grid;gap:8px;margin:0 0 14px;padding:0;list-style:none}
+.opt{width:100%;text-align:start;border:1px solid var(--line);background:var(--panel2);border-radius:10px;padding:11px 12px;min-height:44px;font-size:16px;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;cursor:default}
+.opt span{flex:1 1 14em}
+.opt em{font-style:normal;font-size:13px;font-weight:600;padding:2px 8px;border-radius:20px;flex:none}
+.opt.ok{border-color:var(--ok);background:var(--okf)}
+.opt.ok em{background:var(--ok);color:light-dark(#fff,#04121d)}
+.opt.you{border-color:var(--bad);background:var(--badf)}
+.opt.you em{background:var(--bad);color:light-dark(#fff,#04121d)}
+.fig{background:var(--panel2);border-radius:12px;padding:10px;margin:0 0 12px}
+.fig svg{display:block;width:100%;height:auto;max-width:560px;margin:0 auto}
+.rule{border-left:4px solid var(--sky);padding:6px 12px;background:var(--skyf);border-radius:0 10px 10px 0;font-weight:600;margin:12px 0}
+.hook{border:1px solid var(--warn);background:var(--warnf);border-radius:12px;padding:10px 14px;margin:12px 0}
+.hook h4{margin:0 0 2px;font:600 17px "Chakra Petch",sans-serif;color:var(--warn)}
+.hook p{margin:.3em 0}
+.wrong{margin:12px 0 0;padding:0;list-style:none;display:grid;gap:8px}
+.wrong li{border-left:3px solid var(--bad);padding:2px 0 2px 12px}
+.wrong b{color:var(--bad);font-weight:600}
+.say{font-style:italic;background:var(--panel2);border-radius:10px;padding:10px 12px;margin:10px 0}
+.bars{display:grid;gap:6px}
+.bar{display:grid;grid-template-columns:4.2em minmax(0,1fr) 3.4em;gap:8px;align-items:center;font-size:14px}
+.bar i{display:block;height:16px;border-radius:4px;background:var(--sky)}
+.bar.hot i{background:var(--bad)}
+.bar.flat i{background:var(--mute)}
+.bar b{font-family:"Chakra Petch";text-align:end}
+.note{font-size:14px;color:var(--mute)}
+.seq{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.st{display:grid;gap:2px;text-align:center;font-size:14px;align-content:start}
+.st svg{max-width:110px}.st span{color:var(--mute);line-height:1.3}.st b.hm{color:var(--mag)}
+.st i{display:block;height:8px;border-radius:4px;background:var(--line);margin-top:6px}.st u{display:block;height:100%;border-radius:4px;background:var(--sky)}
+.seq::after{content:"Blue bar: throttle";grid-column:1/-1;font-size:13px;color:var(--mute);text-align:center}
+.quiz .card:not(.done) .opt{cursor:pointer;border-color:var(--line);background:var(--panel2)}
+.quiz .card:not(.done) .opt em,.quiz .card:not(.done) .exp{display:none}
+.quiz .card:not(.done) .opts::after{content:"Tap your answer to check it";font-size:14px;color:var(--mute)}
+.quiz .card:not(.done) .opt.pick{border-color:var(--sky);background:var(--skyf)}
+.card.done .opt.pick:not(.ok){border-color:var(--bad);background:var(--badf)}
+.quiz .card.done .opt.you:not(.pick){border-color:var(--line);background:var(--panel2)}
+.quiz .card.done .opt.you:not(.pick) em{display:none}
+footer{padding:20px 0 40px;color:var(--mute);font-size:14px}
+svg text{font:14px Inter,sans-serif;fill:var(--ink)}
+svg .h{paint-order:stroke;stroke:var(--panel2);stroke-width:5px;stroke-linejoin:round}
+svg .m{fill:var(--mute)} svg .b{font-weight:600} svg .tm{fill:var(--mag)} svg .ts{fill:var(--sky)} svg .tb{fill:var(--bad)} svg .to{fill:var(--ok)}
+svg .ln{stroke:var(--ink);fill:none;stroke-width:2}
+svg .lm{stroke:var(--mute);fill:none;stroke-width:1.5}
+svg .ls{stroke:var(--sky);fill:none;stroke-width:2.5}
+svg .lg{stroke:var(--mag);fill:none;stroke-width:3}
+svg .lb{stroke:var(--bad);fill:none;stroke-width:2.5}
+svg .dash{stroke-dasharray:6 5}
+svg .rw{fill:var(--rw)} svg .gr{fill:var(--grass)} svg .pl{fill:var(--ink)} svg .pm{fill:var(--mag)} svg .pb{fill:var(--bad)}
+svg .vx{stroke:var(--bad);fill:none;stroke-width:2}
+svg .okz{fill:var(--ok);opacity:.14;stroke:var(--ok);stroke-width:1.5;stroke-dasharray:5 4}
+.got{font-size:13px;font-weight:600;color:light-dark(#fff,#04121d);background:var(--ok);border-radius:20px;padding:2px 10px}
+.row i.okb{background:var(--ok)}
+.row i.okb u{background:var(--mag)}
+.key span.g::before{background:var(--ok)}
+.lab{background:var(--panel);border:1px solid var(--sky);border-radius:16px;padding:16px;margin:16px 0}
+.lab h3{margin:0 0 4px}
+.lab .tag{font-size:12px;font-weight:600;color:var(--sky);text-transform:uppercase;letter-spacing:.08em}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0}
+.ctl label{font-weight:600}
+.ctl input[type=range]{flex:1 1 200px;accent-color:var(--mag);min-height:44px}
+.read{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0}
+.read div{background:var(--panel2);border-radius:10px;padding:8px 10px;text-align:center}
+.read b{display:block;font:700 22px "Chakra Petch",sans-serif;color:var(--mag)}
+.read span{font-size:13px;color:var(--mute)}
+.order{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.order button{border:1px solid var(--line);background:var(--panel2);border-radius:10px;padding:10px 14px;min-height:44px;font-weight:500}
+.order button:disabled{opacity:.35;cursor:default}
+.order button.no{border-color:var(--bad);background:var(--badf)}
+.steps{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px;counter-reset:s}
+.steps li{display:grid;grid-template-columns:2.2em minmax(0,1fr);gap:10px;align-items:start;background:var(--okf);border-left:4px solid var(--ok);border-radius:0 10px 10px 0;padding:8px 10px;counter-increment:s}
+.steps li::before{content:counter(s);font:700 20px "Chakra Petch",sans-serif;color:var(--ok);text-align:center}
+.steps li.empty{background:var(--panel2);border-left-color:var(--line);color:var(--mute)}
+.steps li.empty::before{color:var(--mute)}
+.steps b{display:block}
+.steps small{color:var(--mute);font-size:14px}
+.msg{min-height:1.5em;font-weight:600}
+.msg.bad{color:var(--bad)} .msg.ok{color:var(--ok)}
+.sw{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin:10px 0}
+.sw fieldset{border:1px solid var(--line);border-radius:12px;padding:8px 10px 10px;margin:0;background:var(--panel2)}
+.sw legend{font-weight:600;padding:0 4px;font-size:15px}
+.sw .seg{display:flex;gap:6px}
+.sw .seg button{flex:1;border:1px solid var(--line);background:var(--panel);border-radius:8px;min-height:44px;font-size:15px;padding:6px}
+.sw .seg button[aria-pressed=true]{border-color:var(--sky);background:var(--skyf);font-weight:600}
+.sw fieldset.right{border-color:var(--ok);background:var(--okf)}
+.sw fieldset.wrongf{border-color:var(--bad);background:var(--badf)}
+.sw p{margin:6px 0 0;font-size:14px;display:none}
+.sw.checked p{display:block}
+.btn2{border:1px solid var(--sky);background:transparent;color:var(--sky);padding:10px 16px;border-radius:10px;font-weight:600;min-height:44px}
+.cmp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0}
+.cmp div{border-radius:12px;padding:10px 12px;background:var(--panel2);font-size:15px}
+.cmp div.g{border:1px solid var(--ok)} .cmp div.r{border:1px solid var(--bad)}
+.cmp h4{margin:0 0 4px;font:600 16px "Chakra Petch",sans-serif}
+.cmp div.g h4{color:var(--ok)} .cmp div.r h4{color:var(--bad)}
+.cmp ul{margin:0;padding-inline-start:1.1em}
+@media (max-width:520px){.cmp{grid-template-columns:1fr}.read b{font-size:19px}}
+svg .cover{fill:var(--warn)}
+svg .dial{fill:var(--panel);stroke:var(--line);stroke-width:2}
+svg .fld{fill:var(--grass);stroke:var(--ok);stroke-width:1}
+svg .reach{fill:var(--mag);opacity:.12;stroke:var(--mag);stroke-width:2}
+svg .wat{fill:var(--sky);opacity:.25}
+
+svg .cl{fill:light-dark(#aebfd0,#7f96ad)} svg .cl2{fill:light-dark(#8ea3b8,#5d748b)}
+svg .fog{fill:light-dark(#9fb1c2,#a9bccd)} svg .smk{fill:light-dark(#6b6259,#a39a90)}
+svg .cold{fill:var(--sky)} svg .box{fill:var(--panel);stroke:var(--line);stroke-width:1.5}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
+.two button{border:2px solid var(--sky);background:var(--panel2);border-radius:12px;min-height:64px;font:600 20px "Chakra Petch",sans-serif}
+.two button small{display:block;font:14px Inter,sans-serif;color:var(--mute)}
+.two button:disabled{opacity:.45;cursor:default}
+.clue{font:600 24px/1.2 "Chakra Petch",sans-serif;text-align:center;background:var(--skyf);border-radius:12px;padding:22px 14px;min-height:102px;display:grid;place-items:center;margin:10px 0}
+.seg2{display:flex;gap:8px;flex-wrap:wrap}
+.seg2 button{flex:1 1 130px;border:1px solid var(--line);background:var(--panel2);border-radius:10px;min-height:44px;padding:8px 12px;font-weight:500}
+.seg2 button[aria-pressed=true]{border-color:var(--sky);background:var(--skyf);font-weight:600}
+.ctl output{min-width:5.2em;text-align:end;font-weight:600}
+.ctl label{flex:0 0 9.5em}
+.quiz .lab,.quiz .sub,.quiz .reps{display:none}
+.cmp div.a{border:1px solid var(--sky)} .cmp div.a h4{color:var(--sky)}
+@media(max-width:520px){.ctl label{flex:1 1 auto}.ctl output{min-width:0}.ctl input[type=range]{flex:1 1 100%;order:3}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<marker id="as" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" style="fill:var(--sky)"/></marker>
+<marker id="am" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" style="fill:var(--mag)"/></marker>
+<marker id="ab" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" style="fill:var(--bad)"/></marker>
+<symbol id="side" viewBox="-20 -10 40 20"><path d="M-18,-1 L9,-3 Q18,-2 18,0.5 L9,2.5 L-18,1.2Z M-18,-1 L-16.5,-8.5 L-13,-8.5 L-10,-2Z M-4,-0.5 L7,-0.8 L6,1.6 L-4,1.2Z"/></symbol>
+</defs></svg>
+
+<nav class="top" aria-label="Sections"><div class="wrap">
+<a href="#clouds">Clouds</a><a href="#fog">Fog and inversions</a><a href="#pressure">Pressure and altitude</a>
+</div></nav>
+
+<header class="hero"><div class="wrap">
+<h1>Fog and atmospheric pressure</h1>
+<p class="lead">Twelve questions from your quiz. You got nine right and missed three. Two of the misses are the same swap, stratus for cumulus, and the third is what an inversion does.</p>
+<div class="mix">
+<h3>How the section went</h3>
+<a class="row" href="#clouds"><span>Clouds</span><i class="okb" style="width:80%"><u style="width:50%"></u></i><b>4</b></a>
+<a class="row" href="#fog"><span>Fog and inversions</span><i class="okb" style="width:100%"><u style="width:20%"></u></i><b>5</b></a>
+<a class="row" href="#pressure"><span>Pressure and altitude</span><i class="okb" style="width:60%"></i><b>3</b></a>
+<p class="key"><span>Missed</span><span class="g">Got it right</span></p>
+</div>
+<div class="reps" style="margin-top:14px">
+<a href="#q1"><b>Missed</b><span>Layered clouds are stratus</span></a>
+<a href="#q2"><b>Missed</b><span>Tall clouds are cumulus</span></a>
+<a href="#q9"><b>Missed</b><span>Inversions trap smoke and dust</span></a>
+</div>
+<button class="btn" id="qbtn" type="button" aria-pressed="false">Quiz me first</button>
+<p class="hint">Quiz mode hides the answers and the simulators. Tap a choice to check yourself and open the explanation.</p>
+<p id="score" aria-live="polite"></p>
+</div></header>
+
+<main>
+
+<section id="clouds"><div class="wrap">
+<h2>Clouds: layers or piles</h2>
+<p class="sub">Cloud shape tells you what the air is doing. Flat means stable. Tall means unstable. The ride and the visibility follow from that.</p>
+
+<article class="card" id="q1">
+<div class="qn">Question 1</div>
+<h3>Layered clouds are called:</h3>
+<ul class="opts">
+<li><button class="opt" type="button"><span>Cirrus.</span></button></li>
+<li><button class="opt you" type="button"><span>Cumulus.</span><em>Your answer</em></button></li>
+<li><button class="opt ok" type="button"><span>Stratus.</span><em>Correct</em></button></li>
+</ul>
+<div class="exp">
+<div class="fig"><svg viewBox="0 0 340 170" role="img" aria-label="Stratus clouds drawn as flat stacked sheets next to a cumulus cloud drawn as a tall heap">
+<path d="M14,50 q6,-12 26,-10 q20,-9 44,-3 q22,-6 38,3 q18,0 20,10 q-4,8 -22,7 l-84,0 q-20,1 -22,-7Z" class="cl"/><path d="M20,78 q6,-12 26,-10 q20,-9 44,-3 q22,-6 38,3 q18,0 20,10 q-4,8 -22,7 l-84,0 q-20,1 -22,-7Z" class="cl"/><path d="M10,106 q6,-12 26,-10 q20,-9 44,-3 q22,-6 38,3 q18,0 20,10 q-4,8 -22,7 l-84,0 q-20,1 -22,-7Z" class="cl"/><path d="M232,118 q-12,-2 -11,-15 q2,-13 15,-12 q-6,-20 12,-24 q-2,-22 18,-23 q19,-1 20,19 q17,4 11,24 q15,-1 16,14 q0,15 -13,17Z" class="cl"/><path d="M170,14 V130" class="lm dash"/><text x="80" y="140" text-anchor="middle" class="b ts">Stratus</text><text x="80" y="159" text-anchor="middle" class="m">spread flat, in layers</text><text x="256" y="140" text-anchor="middle" class="b tm">Cumulus</text><text x="256" y="159" text-anchor="middle" class="m">heaped up, in piles</text>
+</svg></div>
+<p class="rule">Stratus means layer. Think of a flat blanket pulled across the sky.</p>
+<p>Stratus forms in stable air. The air doesn't want to rise, so moisture spreads sideways into a sheet instead of building upward. Fog is a stratus cloud sitting on the ground.</p>
+<div class="hook"><h4>Fix the swap</h4>
+<p>You picked cumulus here and stratus on the next question. That's one mix-up, not two. Lock in the word roots: <b>strat</b>us as in <b>strat</b>a, layers of rock. <b>Cumul</b>us as in ac<b>cumul</b>ate, to pile up.</p></div>
+<ul class="wrong">
+<li><b>Cumulus.</b> The heaped, puffy ones. They grow up, not out.</li>
+<li><b>Cirrus.</b> Thin, wispy ice-crystal clouds, usually above 20,000 feet.</li>
+</ul>
+</div>
+</article>
+
+<article class="card" id="q2">
+<div class="qn">Question 2</div>
+<h3>Clouds with extensive vertical development are called:</h3>
+<ul class="opts">
+<li><button class="opt you" type="button"><span>Stratus.</span><em>Your answer</em></button></li>
+<li><button class="opt ok" type="button"><span>Cumulus.</span><em>Correct</em></button></li>
+<li><button class="opt" type="button"><span>Alto stratus.</span></button></li>
+</ul>
+<div class="exp">
+<div class="fig"><svg viewBox="0 0 340 200" role="img" aria-label="Warm air rising in arrows feeds a cumulus cloud that grows taller in three stages">
+<rect x="0" y="180" width="340" height="20" class="gr"/><g transform="translate(22 72) scale(.6)"><path d="M20,100 q-12,-2 -11,-15 q2,-13 15,-12 q-6,-20 12,-24 q-2,-22 18,-23 q19,-1 20,19 q17,4 11,24 q15,-1 16,14 q0,15 -13,17Z" class="cl"/></g><g transform="translate(90 18) scale(.95)"><path d="M20,120 q-12,-2 -11,-15 q2,-13 15,-12 q-6,-20 12,-24 q-2,-22 18,-23 q19,-1 20,19 q17,4 11,24 q15,-1 16,14 q0,15 -13,17Z" class="cl"/></g><g transform="translate(180 -40) scale(1.45)"><path d="M20,120 q-12,-2 -11,-15 q2,-13 15,-12 q-6,-20 12,-24 q-2,-22 18,-23 q19,-1 20,19 q17,4 11,24 q15,-1 16,14 q0,15 -13,17Z" class="cl"/></g><path d="M50,174 V142" class="lg" marker-end="url(#am)"/><path d="M134,174 V142" class="lg" marker-end="url(#am)"/><path d="M246,174 V142" class="lg" marker-end="url(#am)"/><text x="8" y="22" class="b tm">Unstable air</text><text x="8" y="40" class="m">keeps rising</text>
+</svg></div>
+<p class="rule">Cumulus builds upward. Vertical development means rising air, and rising air means bumps.</p>
+<p>When the air is unstable, a warm bubble keeps climbing on its own. Water condenses as it rises, and the cloud grows into a tower. Let it keep going and it becomes cumulonimbus, a thunderstorm.</p>
+<div class="hook"><h4>Why your answer felt right</h4>
+<p>Nothing about the word "stratus" tells you flat unless you know the root. Swap the question around: would you call a <b>stack of flat sheets</b> tall and puffy? Layers are stratus. Towers are cumulus.</p></div>
+<ul class="wrong">
+<li><b>Stratus.</b> Flat layers with little vertical growth, the exact opposite.</li>
+<li><b>Alto stratus.</b> "Alto" means middle height, and it still has "stratus" in it, so it is still a layer.</li>
+</ul>
+</div>
+</article>
+
+<div class="lab">
+<span class="tag">Try it</span>
+<h3>Stratus or cumulus?</h3>
+<p>Sort twelve clues. Two of your three misses were this one swap, so run it until you get all twelve.</p>
+<div class="clue" id="clue" aria-live="polite"></div>
+<div class="two" id="sortBtns"><button type="button" data-a="s">Stratus<small>layers</small></button><button type="button" data-a="c">Cumulus<small>piles</small></button></div>
+<p class="msg" id="sortMsg" aria-live="polite"></p>
+<button class="btn2" id="sortReset" type="button">Start over</button>
+</div>
+
+<article class="card" id="q3">
+<div class="qn">Question 3 <span class="got">Got it right</span></div>
+<h3>What conditions should you expect when flying in and around stratus clouds?</h3>
+<ul class="opts">
+<li><button class="opt" type="button"><span>A bumpy flight. Thunderstorms and turbulence.</span></button></li>
+<li><button class="opt" type="button"><span>A bumpy flight with good visibility.</span></button></li>
+<li><button class="opt ok" type="button"><span>A smooth flight with fair to poor visibility.</span><em>Correct</em></button></li>
+</ul>
+<div class="exp">
+<div class="fig"><svg viewBox="0 0 340 150" role="img" aria-label="An airplane flies a straight smooth path below a flat stratus deck, with haze hiding the view ahead">
+<path d="M0,34 q6,-12 26,-10 q20,-9 44,-3 q22,-6 38,3 q18,0 20,10 q-4,8 -22,7 l-84,0 q-20,1 -22,-7Z" class="cl"/><path d="M110,34 q6,-12 26,-10 q20,-9 44,-3 q22,-6 38,3 q18,0 20,10 q-4,8 -22,7 l-84,0 q-20,1 -22,-7Z" class="cl"/><path d="M214,34 q6,-12 26,-10 q20,-9 44,-3 q22,-6 38,3 q18,0 20,10 q-4,8 -22,7 l-84,0 q-20,1 -22,-7Z" class="cl"/><rect x="190" y="50" width="150" height="80" class="fog" opacity=".45"/><rect x="0" y="130" width="340" height="20" class="gr"/><path d="M14,92 H130" class="lg"/><use href="#side" x="132" y="80" width="48" height="24" class="pl"/><text x="14" y="82" class="b tm">Smooth</text><text x="265" y="96" text-anchor="middle" class="b">Haze, mist, drizzle</text>
+</svg></div>
+<p class="rule">Stable air: smooth ride, poor visibility, steady rain or drizzle.</p>
+<p>Nothing is stirring the air, so the ride is smooth. For the same reason, nothing carries the haze away. Those two always come together.</p>
+<ul class="wrong">
+<li><b>Bumpy, with thunderstorms.</b> That is unstable air and cumulonimbus.</li>
+<li><b>Bumpy, with good visibility.</b> That is the cumulus answer. If the ride is bumpy, it is not stratus.</li>
+</ul>
+</div>
+</article>
+
+<article class="card" id="q4">
+<div class="qn">Question 4 <span class="got">Got it right</span></div>
+<h3>When flying in or around cumulus clouds, you might expect:</h3>
+<ul class="opts">
+<li><button class="opt" type="button"><span>A smooth flight with good visibility.</span></button></li>
+<li><button class="opt ok" type="button"><span>A bumpy flight with good visibility.</span><em>Correct</em></button></li>
+<li><button class="opt" type="button"><span>A smooth flight and poor visibility.</span></button></li>
+</ul>
+<div class="exp">
+<div class="fig"><svg viewBox="0 0 340 160" role="img" aria-label="An airplane follows a bumpy path between cumulus clouds with rising air under them and clear air between">
+<rect x="0" y="140" width="340" height="20" class="gr"/><g transform="translate(10 -30) scale(.8)"><path d="M20,110 q-12,-2 -11,-15 q2,-13 15,-12 q-6,-20 12,-24 q-2,-22 18,-23 q19,-1 20,19 q17,4 11,24 q15,-1 16,14 q0,15 -13,17Z" class="cl"/></g><g transform="translate(200 -30) scale(.8)"><path d="M20,110 q-12,-2 -11,-15 q2,-13 15,-12 q-6,-20 12,-24 q-2,-22 18,-23 q19,-1 20,19 q17,4 11,24 q15,-1 16,14 q0,15 -13,17Z" class="cl"/></g><path d="M10,94 Q30,64 52,82 T100,96 T140,88" class="lg"/><use href="#side" x="142" y="74" width="48" height="24" class="pl"/><path d="M48,136 V108" class="ls" marker-end="url(#as)"/><path d="M246,136 V72" class="ls" marker-end="url(#as)"/><path d="M160,108 V132" class="lb" marker-end="url(#ab)"/><text x="258" y="104" class="ts">rising</text><text x="170" y="126" class="tb">sinking</text><text x="136" y="24" text-anchor="middle" class="b">Clear</text><text x="136" y="42" text-anchor="middle" class="m">between</text>
+</svg></div>
+<p class="rule">Unstable air: bumpy ride, good visibility, showers.</p>
+<p>The same rising and sinking air that shakes the airplane also lifts haze up and away, so you can see for miles between the clouds.</p>
+<p class="note">The question says "in or around." As a VFR pilot you stay around. Below 10,000 feet in Class E you need 3 miles of visibility and must stay 500 feet below, 1,000 feet above and 2,000 feet horizontally from any cloud.</p>
+<ul class="wrong">
+<li><b>Smooth with good visibility.</b> You can find this day, but not next to building cumulus.</li>
+<li><b>Smooth with poor visibility.</b> That is stratus.</li>
+</ul>
+</div>
+</article>
+
+</div></section>
+
+
+<section id="fog"><div class="wrap">
+<h2>Fog and inversions</h2>
+<p class="sub">Fog is a cloud on the ground. It needs moist air, cooling, and something for the water to collect on.</p>
+
+<article class="card" id="q5">
+<div class="qn">Question 5 <span class="got">Got it right</span></div>
+<h3>Cold air generally contains:</h3>
+<ul class="opts">
+<li><button class="opt" type="button"><span>More water vapor than warm air.</span></button></li>
+<li><button class="opt ok" type="button"><span>Less water vapor than warm air.</span><em>Correct</em></button></li>
+<li><button class="opt" type="button"><span>More suspended water particles.</span></button></li>
+</ul>
+<div class="exp">
+<div class="fig"><svg viewBox="0 0 340 170" role="img" aria-label="Two containers with the same amount of water vapor. The large warm one is half full. The small cold one is completely full, which is saturation">
+<rect x="30" y="20" width="110" height="110" rx="8" class="box"/><rect x="31" y="76" width="108" height="53" rx="6" class="cold" opacity=".45"/><rect x="220" y="75" width="110" height="55" rx="8" class="box"/><rect x="221" y="76" width="108" height="53" rx="6" class="cold" opacity=".45"/><path d="M152,102 H208" class="lg" marker-end="url(#am)"/><text x="180" y="92" text-anchor="middle" class="tm">cool it</text><text x="85" y="150" text-anchor="middle" class="b">Warm air, 70°F</text><text x="85" y="167" text-anchor="middle" class="m">half full</text><text x="275" y="150" text-anchor="middle" class="b">Same air, 50°F</text><text x="275" y="167" text-anchor="middle" class="m">full: 100% humidity</text>
+</svg></div>
+<p class="rule">Warm air has room for more water vapor. The room roughly doubles for every 20°F (11°C) of warming.</p>
+<p>This one fact explains the rest of the section. Cool the air without removing any water and it fills up. The temperature where it becomes full is the <b>dew point</b>. Cool it any further and the extra vapor has to turn into droplets: dew, fog or cloud.</p>
+<ul class="wrong">
+<li><b>More water vapor.</b> Backwards. Cold air fills up sooner.</li>
+<li><b>More suspended water particles.</b> Those are liquid droplets, which is cloud or fog. They depend on saturation, not on being cold alone.</li>
+</ul>
+</div>
+</article>
+
+<article class="card" id="q6">
+<div class="qn">Question 6 <span class="got">Got it right</span></div>
+<h3>To condense, water vapor needs:</h3>
+<ul class="opts">
+<li><button class="opt" type="button"><span>High atmospheric pressure.</span></button></li>
+<li><button class="opt ok" type="button"><span>Something to latch on to such as a dust particle.</span><em>Correct</em></button></li>
+<li><button class="opt" type="button"><span>A high air temperature.</span></button></li>
+</ul>
+<div class="exp">
+<div class="fig"><svg viewBox="0 0 340 130" role="img" aria-label="Water vapor molecules gather on a dust particle and grow into a droplet">
+<g class="cold"><circle cx="22" cy="34" r="4"/><circle cx="58" cy="22" r="4"/><circle cx="40" cy="66" r="4"/><circle cx="80" cy="54" r="4"/><circle cx="18" cy="86" r="4"/><circle cx="70" cy="86" r="4"/></g><path d="M100,56 H124" class="lm" marker-end="url(#as)"/><path d="M158,50 l10,-7 l10,6 l2,12 l-11,7 l-12,-6Z" class="smk"/><g class="cold"><circle cx="150" cy="40" r="4"/><circle cx="188" cy="44" r="4"/><circle cx="150" cy="70" r="4"/><circle cx="184" cy="74" r="4"/></g><path d="M208,56 H232" class="lm" marker-end="url(#as)"/><circle cx="285" cy="56" r="34" class="cold" opacity=".45"/><path d="M275,50 l10,-7 l10,6 l2,12 l-11,7 l-12,-6Z" class="smk"/><text x="48" y="118" text-anchor="middle" class="b">Vapor</text><text x="169" y="118" text-anchor="middle" class="b">Dust, salt, smoke</text><text x="285" y="118" text-anchor="middle" class="b">Droplet</text>
+</svg></div>
+<p class="rule">Saturated air plus a tiny particle makes a droplet. The particle is called a condensation nucleus.</p>
+<p>Dust, smoke and sea salt all work. That's part of why smoke and fog make such a bad pair: the smoke supplies plenty of places for water to collect.</p>
+<ul class="wrong">
+<li><b>High atmospheric pressure.</b> High pressure usually brings sinking air and clear skies.</li>
+<li><b>A high air temperature.</b> Warm air keeps water as vapor. Cooling is what makes it condense.</li>
+</ul>
+</div>
+</article>
+
+<article class="card" id="q7">
+<div class="qn">Question 7 <span class="got">Got it right</span></div>
+<h3>One of the key indicators that fog might form is:</h3>
+<ul class="opts">
+<li><button class="opt" type="button"><span>Medium to strong winds.</span></button></li>
+<li><button class="opt" type="button"><span>A large temperature/dew point spread.</span></button></li>
+<li><button class="opt ok" type="button"><span>A small temperature/dew point spread.</span><em>Correct</em></button></li>
+</ul>
+<div class="exp">
+<div class="fig"><svg viewBox="0 0 340 130" role="img" aria-label="Two spread bars. 68 over 50 is a wide 18 degree gap, no fog. 62 over 60 is a 2 degree gap, watch for fog">
+<text x="10" y="22" class="b">Temp 68°F, dew point 50°F</text><rect x="10" y="32" width="320" height="16" rx="5" class="box"/><rect x="10" y="32" width="260" height="16" rx="5" class="cold"/><text x="10" y="64" class="m">18° spread: fog is unlikely right now</text><text x="10" y="92" class="b">Temp 62°F, dew point 60°F</text><rect x="10" y="100" width="320" height="16" rx="5" class="box"/><rect x="10" y="100" width="29" height="16" rx="5" class="pm"/><text x="48" y="113" class="tm b">2° spread: watch for fog</text>
+</svg></div>
+<p class="rule">Spread is temperature minus dew point. When it closes to about 5°F (2 to 3°C) and is still shrinking, expect fog or low cloud.</p>
+<p>You'll find both numbers in every METAR, in Celsius. In <b>17/16</b> the spread is one degree. The trend matters as much as the number, so compare the last few reports.</p>
+<ul class="wrong">
+<li><b>Medium to strong winds.</b> Strong wind mixes in drier air and breaks up ground fog.</li>
+<li><b>A large spread.</b> The air is a long way from full.</li>
+</ul>
+</div>
+</article>
+
+<div class="lab">
+<span class="tag">Try it</span>
+<h3>Make fog overnight</h3>
+<p>You're planning a dawn flight. Set the evening conditions and see if the temperature falls far enough to meet the dew point.</p>
+<div class="ctl"><label for="spr">Spread at sunset</label><input id="spr" type="range" min="2" max="30" step="1" value="12"><output id="sprO" for="spr"></output></div>
+<div class="ctl"><label for="wnd">Wind overnight</label><input id="wnd" type="range" min="0" max="20" step="1" value="3"><output id="wndO" for="wnd"></output></div>
+<div class="seg2" id="sky" role="group" aria-label="Sky overnight"><button type="button" data-v="clear" aria-pressed="true">Clear sky</button><button type="button" data-v="cloud" aria-pressed="false">Overcast</button></div>
+<div class="fig" style="margin-top:12px"><svg id="fogSvg" viewBox="0 0 340 210" role="img" aria-label="Graph of temperature falling overnight toward the dew point, with fog shown where they meet"></svg></div>
+<p class="msg" id="fogMsg" aria-live="polite"></p>
+<p class="note">This is a simplified model to show how the pieces fit together, not a forecast. Use the TAF and current METARs for a real flight.</p>
+</div>
+
+<article class="card" id="q8">
+<div class="qn">Question 8 <span class="got">Got it right</span></div>
+<h3>Which type of fog is most likely to form inland?</h3>
+<ul class="opts">
+<li><button class="opt ok" type="button"><span>Radiation fog, sometimes called ground fog.</span><em>Correct</em></button></li>
+<li><button class="opt" type="button"><span>Precipitation-induced fog.</span></button></li>
+<li><button class="opt" type="button"><span>Advection fog, sometimes called sea fog.</span></button></li>
+</ul>
+<div class="exp">
+<div class="fig"><svg viewBox="0 0 340 190" role="img" aria-label="Left: at night the ground gives off heat and shallow fog forms over land. Right: wind carries moist air over cooler water and fog moves ashore">
+<rect x="0" y="128" width="162" height="16" class="gr"/><rect x="8" y="106" width="146" height="22" rx="10" class="fog" opacity=".75"/><path d="M34,100 V66" class="lb" marker-end="url(#ab)"/><path d="M80,100 V66" class="lb" marker-end="url(#ab)"/><path d="M126,100 V66" class="lb" marker-end="url(#ab)"/><text x="80" y="22" text-anchor="middle" class="b">Clear, calm night</text><text x="80" y="52" text-anchor="middle" class="tb">heat escapes</text><path d="M170,10 V180" class="lm dash"/><rect x="178" y="128" width="100" height="16" class="wat"/><rect x="278" y="128" width="62" height="16" class="gr"/><rect x="186" y="88" width="132" height="40" rx="16" class="fog" opacity=".75"/><path d="M186,66 H312" class="ls" marker-end="url(#as)"/><text x="258" y="22" text-anchor="middle" class="b">Moist air moves</text><text x="258" y="54" text-anchor="middle" class="ts">wind</text><text x="80" y="166" text-anchor="middle" class="b tm">Radiation</text><text x="80" y="184" text-anchor="middle" class="m">inland</text><text x="258" y="166" text-anchor="middle" class="b ts">Advection</text><text x="258" y="184" text-anchor="middle" class="m">coastal</text>
+</svg></div>
+<p class="rule">Radiation fog needs land, because land cools quickly at night. Clear sky, light wind, small spread.</p>
+<p>The ground radiates its heat to a clear sky, then chills the air touching it down to the dew point. Water holds its heat, so this happens inland. It usually burns off within a few hours of sunrise.</p>
+<div class="cmp">
+<div class="g"><h4>Radiation fog</h4><ul><li>Inland, low spots and valleys</li><li>Night and early morning</li><li>Wind about 5 knots or less</li><li>Burns off after sunrise</li></ul></div>
+<div class="a"><h4>Advection fog</h4><ul><li>Coasts, moist air over a cooler surface</li><li>Any time, day or night</li><li>Needs wind, thickens up to about 15 knots</li><li>Can last for days</li></ul></div>
+</div>
+<p>Two more to know for the test. <b>Upslope fog</b> forms when wind pushes moist, stable air up rising terrain. <b>Precipitation-induced fog</b> forms when warm rain falls through cooler air, often near a warm front.</p>
+<p class="note">Near the Florida coast you can meet both main types. A calm, clear winter night favors radiation fog. Moist air drifting over cooler water nearshore favors advection fog, and sunrise won't reliably clear that one.</p>
+<ul class="wrong">
+<li><b>Precipitation-induced fog.</b> It needs warm rain falling into cooler air. It can happen inland, but only with a front around.</li>
+<li><b>Advection fog.</b> "Sea fog" gives it away. It is mostly a coastal fog.</li>
+</ul>
+</div>
+</article>
+
+<article class="card" id="q9">
+<div class="qn">Question 9</div>
+<h3>Low level inversions cause:</h3>
+<ul class="opts">
+<li><button class="opt ok" type="button"><span>Smoke and dust to be trapped close to the surface.</span><em>Correct</em></button></li>
+<li><button class="opt" type="button"><span>Precipitation.</span></button></li>
+<li><button class="opt you" type="button"><span>Clearing of the atmosphere close to the surface.</span><em>Your answer</em></button></li>
+</ul>
+<div class="exp">
+<div class="fig"><svg viewBox="0 0 340 190" role="img" aria-label="Cool air sits near the ground with warmer air above it. The warm layer acts as a lid, and smoke spreads out sideways underneath">
+<rect x="0" y="0" width="340" height="78" class="pm" opacity=".14"/><rect x="0" y="78" width="340" height="92" class="cold" opacity=".14"/><rect x="0" y="170" width="340" height="20" class="gr"/><path d="M0,78 H340" class="lg"/><path d="M58,136 C52,104 74,96 112,92 L324,84 L330,112 C240,116 120,104 80,136Z" class="smk" opacity=".6"/><rect x="60" y="136" width="16" height="34" class="rw"/><text x="12" y="28" class="b tm">Warmer air above</text><text x="12" y="48" class="m">works like a lid</text><text x="140" y="142" class="b ts">Cooler air below</text><text x="140" y="160" class="m">smoke and haze stay</text>
+</svg></div>
+<p class="rule">In an inversion, temperature goes up as you climb. That warm layer is a lid, and everything under it stays put.</p>
+<p>Normally air gets colder with height, so warm surface air rises and carries smoke away. In an inversion the surface air is colder and heavier than the air above. It can't rise, so smoke, dust, haze and fog collect below.</p>
+<div class="hook"><h4>Why your answer felt right</h4>
+<p>"Inversion" can sound like things getting turned over and flushed out. What's inverted is the <b>temperature</b>, not the air. The air underneath stops mixing upward. Inversion equals lid, lid equals trapped.</p></div>
+<p>It often forms on the same clear, calm nights as radiation fog. Expect smooth air and poor visibility below, then a clear view once you climb out of the top. Watch for a sudden wind change as you cross it: wind shear at an inversion can bump your airspeed on climb-out or approach.</p>
+<ul class="wrong">
+<li><b>Clearing of the atmosphere close to the surface.</b> Clearing needs mixing, and an inversion stops mixing.</li>
+<li><b>Precipitation.</b> Rain needs lifted air. An inversion holds air down.</li>
+</ul>
+</div>
+</article>
+
+<div class="lab">
+<span class="tag">Try it</span>
+<h3>Put the lid on</h3>
+<p>Switch between a normal afternoon and a morning inversion. Watch the temperature line on the left and the smoke on the right.</p>
+<div class="seg2" id="inv" role="group" aria-label="Air temperature profile"><button type="button" data-v="0" aria-pressed="true">Normal afternoon</button><button type="button" data-v="1" aria-pressed="false">Morning inversion</button></div>
+<div class="fig" style="margin-top:12px"><svg id="invSvg" viewBox="0 0 340 220" role="img" aria-label="Temperature by height beside a smoke plume"></svg></div>
+<p class="msg" id="invMsg" aria-live="polite"></p>
+</div>
+
+</div></section>
+
+
+<section id="pressure"><div class="wrap">
+<h2>Pressure and altitude</h2>
+<p class="sub">Your altimeter is a pressure gauge with a height scale painted on it. When the air isn't standard, the scale is off.</p>
+
+<article class="card" id="q10">
+<div class="qn">Question 10 <span class="got">Got it right</span></div>
+<h3>Earth's atmosphere is divided into three parts. Proceeding from the Earth's surface in order they are:</h3>
+<ul class="opts">
+<li><button class="opt ok" type="button"><span>Troposphere, Tropopause, and Stratosphere.</span><em>Correct</em></button></li>
+<li><button class="opt" type="button"><span>Tropopause, Troposphere, and Stratosphere.</span></button></li>
+<li><button class="opt" type="button"><span>Stratosphere, Troposphere, and Tropopause.</span></button></li>
+</ul>
+<div class="exp">
+<div class="fig"><svg viewBox="0 0 340 200" role="img" aria-label="Layers from the ground up: troposphere to about 36,000 feet, then the thin tropopause, then the stratosphere">
+<rect x="0" y="8" width="340" height="50" class="pm" opacity=".16"/><rect x="0" y="58" width="340" height="16" class="pm" opacity=".5"/><rect x="0" y="74" width="340" height="106" class="cold" opacity=".18"/><rect x="0" y="180" width="340" height="20" class="gr"/><text x="12" y="38" class="b">Stratosphere</text><text x="12" y="71" class="b">Tropopause</text><text x="328" y="71" text-anchor="end">about 36,000 ft</text><text x="12" y="110" class="b">Troposphere</text><text x="12" y="130" class="m">nearly all weather, and you</text><use href="#side" x="230" y="142" width="48" height="24" class="pm"/>
+</svg></div>
+<p class="rule">Going up: tropo<b>sphere</b>, tropo<b>pause</b>, strato<b>sphere</b>.</p>
+<p>The troposphere is where weather lives and where temperature falls with height. The tropopause is the boundary where that cooling pauses. It averages about 36,000 feet, lower near the poles and higher near the equator.</p>
+<p class="note">There are more layers above the stratosphere, but this quiz question only asks about the first three.</p>
+<ul class="wrong">
+<li><b>Tropopause first.</b> A "pause" has to come after something. It marks the end of the troposphere.</li>
+<li><b>Stratosphere first.</b> That is the top of the three.</li>
+</ul>
+</div>
+</article>
+
+<article class="card" id="q11">
+<div class="qn">Question 11 <span class="got">Got it right</span></div>
+<h3>What is the temperature and atmospheric pressure at sea level on a standard day?</h3>
+<ul class="opts">
+<li><button class="opt ok" type="button"><span>59° F and 29.92"</span><em>Correct</em></button></li>
+<li><button class="opt" type="button"><span>15° C and 30.00"</span></button></li>
+<li><button class="opt" type="button"><span>15° F and 29.92"</span></button></li>
+</ul>
+<div class="exp">
+<div class="fig"><svg viewBox="0 0 340 150" role="img" aria-label="Standard day values: 15 degrees Celsius equals 59 Fahrenheit, and 29.92 inches of mercury equals 1013.2 millibars">
+<rect x="8" y="10" width="156" height="130" rx="12" class="box"/><rect x="176" y="10" width="156" height="130" rx="12" class="box"/><text x="86" y="36" text-anchor="middle" class="m">Temperature</text><text x="254" y="36" text-anchor="middle" class="m">Pressure</text><g style="--f:1"><text x="86" y="76" text-anchor="middle" class="b tm" style="font-size:30px">59°F</text><text x="254" y="76" text-anchor="middle" class="b tm" style="font-size:30px">29.92"</text></g><text x="86" y="104" text-anchor="middle" class="b">15°C</text><text x="254" y="104" text-anchor="middle" class="b">1013.2 mb</text><text x="86" y="128" text-anchor="middle" class="m">loses 2°C per 1,000 ft</text><text x="254" y="128" text-anchor="middle" class="m">loses 1" per 1,000 ft</text>
+</svg></div>
+<p class="rule">Standard day at sea level: 15°C or 59°F, and 29.92 inches of mercury.</p>
+<p>Every performance chart and your altimeter are built on this imaginary day. The drop rates are rules of thumb that work well at the altitudes you'll fly: about 2°C and about 1 inch per 1,000 feet.</p>
+<ul class="wrong">
+<li><b>15° C and 30.00".</b> Right temperature, rounded pressure. Only 29.92 counts.</li>
+<li><b>15° F and 29.92".</b> Right pressure, wrong unit. Check the letter after the degree sign every time.</li>
+</ul>
+</div>
+</article>
+
+<div class="lab">
+<span class="tag">Try it</span>
+<h3>Climb through a standard day</h3>
+<p>Drag the airplane up and watch temperature and pressure fall. Half the pressure is already below you by about 18,000 feet.</p>
+<div class="ctl"><label for="alt">Altitude</label><input id="alt" type="range" min="0" max="45000" step="1000" value="3000"><output id="altO" for="alt"></output></div>
+<div class="fig"><svg id="atm" viewBox="0 0 340 230" role="img" aria-label="Column of the atmosphere with the airplane at the chosen altitude"></svg></div>
+<div class="read">
+<div><b id="aT"></b><span>temperature</span></div>
+<div><b id="aP"></b><span>pressure, in. Hg</span></div>
+<div><b id="aS"></b><span>of sea level pressure</span></div>
+</div>
+</div>
+
+<article class="card" id="q12">
+<div class="qn">Question 12 <span class="got">Got it right</span></div>
+<h3>Cold temperatures make the atmosphere contract lowering the pressure level. Remember this sentence:</h3>
+<ul class="opts">
+<li><button class="opt" type="button"><span>Low temperatures to high, don't fly.</span></button></li>
+<li><button class="opt" type="button"><span>Look out below when temperatures are high.</span></button></li>
+<li><button class="opt ok" type="button"><span>High temperatures to low, look out below.</span><em>Correct</em></button></li>
+</ul>
+<div class="exp">
+<div class="fig"><svg viewBox="0 0 340 190" role="img" aria-label="Pressure levels slope down from warm air to cold air. An airplane holding the same indicated altitude follows the slope and gets closer to the ground">
+<rect x="0" y="0" width="170" height="170" class="pb" opacity=".1"/><rect x="170" y="0" width="170" height="170" class="cold" opacity=".14"/><path d="M0,170 L190,170 L262,128 L330,170Z" class="rw"/><rect x="0" y="170" width="340" height="20" class="gr"/><path d="M0,54 C110,54 210,96 340,102" class="lg"/><path d="M0,54 H340" class="lm dash"/><use href="#side" x="28" y="38" width="44" height="22" class="pl"/><use href="#side" x="236" y="80" width="44" height="22" class="pl"/><text x="12" y="24" class="b tb">Warm air</text><text x="328" y="24" text-anchor="end" class="b ts">Cold air</text><text x="328" y="46" text-anchor="end" class="m">where you think you are</text><text x="12" y="86" class="tm">same altimeter reading</text>
+</svg></div>
+<p class="rule">High to low, look out below. It works for temperature and for pressure.</p>
+<p>Your altimeter doesn't measure height. It measures pressure and converts it, assuming a standard day. Cold air is packed tighter, so each pressure level sits closer to the ground. Hold the same reading into colder air and you follow that level down.</p>
+<p>The needle reads <b>higher</b> than you really are, which is the dangerous direction.</p>
+<ul class="wrong">
+<li><b>Low temperatures to high, don't fly.</b> Going from cold to warm leaves you higher than indicated, which is the safer way to be wrong.</li>
+<li><b>Look out below when temperatures are high.</b> In warmer than standard air you are higher than the altimeter says.</li>
+</ul>
+</div>
+</article>
+
+<div class="lab">
+<span class="tag">Try it</span>
+<h3>Will you clear the ridge?</h3>
+<p>You left a sea level airport on a standard day with 29.92 set. You're holding 5,000 feet on the altimeter, and a 4,500 foot ridge is ahead. Change the weather over the ridge.</p>
+<div class="ctl"><label for="pLoc">Pressure there</label><input id="pLoc" type="range" min="29.12" max="30.52" step="0.1" value="29.62"><output id="pLocO" for="pLoc"></output></div>
+<div class="ctl"><label for="dev">Temperature there</label><input id="dev" type="range" min="-40" max="20" step="5" value="-15"><output id="devO" for="dev"></output></div>
+<div class="seg2" id="kol" role="group" aria-label="Altimeter setting"><button type="button" data-v="0" aria-pressed="true">Leave 29.92 set</button><button type="button" data-v="1" aria-pressed="false">Reset to local</button></div>
+<div class="fig" style="margin-top:12px"><svg id="ridge" viewBox="0 0 340 220" role="img" aria-label="Side view of the airplane's true altitude compared with the ridge"></svg></div>
+<div class="read">
+<div><b>5,000</b><span>altimeter reads</span></div>
+<div><b id="tA"></b><span>true altitude, ft</span></div>
+<div><b id="cl"></b><span>above the ridge, ft</span></div>
+</div>
+<p class="msg" id="rMsg" aria-live="polite"></p>
+<p class="note">Rules of thumb used here: 1 inch of pressure is about 1,000 feet, and each 10°C away from standard shifts true altitude about 4%. Resetting your altimeter fixes the pressure error. It does not fix the cold error, so add height over terrain on cold days. Below 18,000 feet, 14 CFR 91.121 has you use a current setting from a station along your route within 100 nautical miles.</p>
+</div>
+
+</div></section>
+
+</main>
+
+<footer><div class="wrap">Built from your quiz screenshots and checked against FAA weather and altimeter guidance. For study only: get a real weather briefing before every flight. For METARs, density altitude and fronts, see <a href="https://axelbennett.github.io/ppl-study-guides/guides/weather/">Weather for pilots</a>.</div></footer>
+
+<script>
+{
+  const $ = s => document.querySelector(s);
+  /* quiz mode */
+  const btn = $('#qbtn'), score = $('#score');
+  const cards = [...document.querySelectorAll('.card')];
+  const tally = () => {
+    if (!document.body.classList.contains('quiz')) { score.textContent = ''; return; }
+    const done = cards.filter(c => c.classList.contains('done'));
+    const right = done.filter(c => c.querySelector('.pick.ok')).length;
+    score.textContent = done.length ? right + ' of ' + done.length + ' right so far' + (done.length === cards.length ? ' (all ' + cards.length + ' done)' : '') : '';
+  };
+  const set = on => {
+    document.body.classList.toggle('quiz', on);
+    btn.setAttribute('aria-pressed', on);
+    btn.textContent = on ? 'Show all answers' : 'Quiz me first';
+    cards.forEach(c => { c.classList.remove('done'); c.querySelectorAll('.pick').forEach(p => p.classList.remove('pick')); });
+    try { localStorage.setItem('fog-quiz', on ? '1' : '0'); } catch (e) {}
+    tally();
+  };
+  btn.addEventListener('click', () => set(!document.body.classList.contains('quiz')));
+  document.addEventListener('click', e => {
+    const o = e.target.closest('.opt');
+    if (!o || !document.body.classList.contains('quiz')) return;
+    const card = o.closest('.card');
+    if (card.classList.contains('done')) return;
+    o.classList.add('pick');
+    card.classList.add('done');
+    tally();
+  });
+  let saved = null;
+  try { saved = localStorage.getItem('fog-quiz'); } catch (e) {}
+  if (saved === '1') set(true);
+
+  /* two-way switches */
+  const seg = (id, fn) => {
+    const g = $(id);
+    g.addEventListener('click', e => {
+      const b = e.target.closest('button'); if (!b) return;
+      g.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+      fn();
+    });
+    return () => g.querySelector('[aria-pressed=true]').dataset.v;
+  };
+  const T = (x, y, t, c = '', a = 'start') => '<text x="' + x + '" y="' + y + '" class="' + c + '" text-anchor="' + a + '">' + t + '</text>';
+
+  /* cloud sorter */
+  const clues = [
+    ['Layered', 's', 'Strata are layers.'],
+    ['Extensive vertical development', 'c', 'Cumulus piles upward.'],
+    ['Smooth ride', 's', 'Stable air has little up and down motion.'],
+    ['Bumpy ride', 'c', 'Rising and sinking air shakes the airplane.'],
+    ['Fair to poor visibility', 's', 'Nothing carries the haze away.'],
+    ['Good visibility between clouds', 'c', 'Rising air lifts haze up and out.'],
+    ['Stable air', 's', 'Air that resists rising spreads out flat.'],
+    ['Unstable air', 'c', 'Air that keeps rising builds towers.'],
+    ['Steady rain or drizzle', 's', 'Widespread flat cloud gives widespread steady rain.'],
+    ['Showers that start and stop', 'c', 'Each tower drops its own shower.'],
+    ['Fog is this cloud on the ground', 's', 'Fog is a surface layer of stratus.'],
+    ['Can grow into a thunderstorm', 'c', 'Cumulus to towering cumulus to cumulonimbus.']
+  ];
+  let deck = [], at = 0, hit = 0, timer = 0;
+  const sb = $('#sortBtns'), sm = $('#sortMsg');
+  const show = () => {
+    const end = at >= deck.length;
+    $('#clue').textContent = end ? hit + ' of ' + deck.length + ' right' : deck[at][0];
+    sb.querySelectorAll('button').forEach(b => b.disabled = end);
+  };
+  const shuffle = () => {
+    deck = clues.slice(); at = hit = 0;
+    for (let i = deck.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [deck[i], deck[j]] = [deck[j], deck[i]]; }
+    sm.textContent = ''; sm.className = 'msg'; show();
+  };
+  sb.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b || at >= deck.length) return;
+    const c = deck[at], ok = b.dataset.a === c[1];
+    hit += ok; at++;
+    sm.className = 'msg ' + (ok ? 'ok' : 'bad');
+    sm.textContent = '"' + c[0] + '" is ' + (c[1] === 's' ? 'stratus. ' : 'cumulus. ') + c[2];
+    show();
+  });
+  $('#sortReset').addEventListener('click', shuffle);
+  shuffle();
+
+  /* fog maker: 6 PM to 10 AM, temperatures in F relative to a 60 degree dew point */
+  let sky;
+  const fog = () => {
+    const sp = +$('#spr').value, w = +$('#wnd').value, clear = sky() === 'clear';
+    $('#sprO').textContent = sp + '°F'; $('#wndO').textContent = w + ' kt';
+    const drop = (clear ? 20 : 7) * (w <= 5 ? 1 : Math.max(.45, 1 - (w - 5) * .05));
+    const temp = h => sp - drop * (h <= 12 ? Math.sin(h / 12 * Math.PI / 2) : 1 - (h - 12) / 4 * .9);
+    const X = h => 40 + h * 18, Y = d => 118 - Math.max(-1, d) * 3.1;
+    let from = -1, to = -1, pts = [];
+    for (let h = 0; h <= 16; h += .25) {
+      const d = temp(h);
+      if (d <= 0) { if (from < 0) from = h; to = h; }
+      pts.push(X(h) + ',' + Y(Math.max(0, d)));
+    }
+    const meets = from >= 0, foggy = meets && w < 10;
+    const depth = w <= 1 ? 12 : w <= 5 ? 34 : 18;
+    const clock = h => { const m = Math.round(((18 + h) % 24) * 2) / 2, H = Math.floor(m) % 24; return (H % 12 || 12) + (m % 1 ? ':30' : '') + (H < 12 ? ' AM' : ' PM'); };
+    let s = '<rect x="40" y="184" width="288" height="8" class="gr"/>';
+    if (foggy) s += '<rect x="' + X(from) + '" y="' + (184 - depth) + '" width="' + Math.max(8, X(to) - X(from)) + '" height="' + depth + '" rx="6" class="fog" opacity=".8"/>';
+    s += '<path d="M40,118 H328" class="ls dash"/><polyline points="' + pts.join(' ') + '" class="lg"/>' +
+      T(44, 134, 'Dew point', 'ts b') + T(328, 16, 'Temperature', 'tm b', 'end') +
+      [[0, '6 PM', 'start'], [6, 'midnight', 'middle'], [12, '6 AM', 'middle'], [16, '10 AM', 'end']].map(a => T(X(a[0]), 207, a[1], 'm', a[2])).join('');
+    $('#fogSvg').innerHTML = s;
+    const m = $('#fogMsg');
+    m.className = 'msg ' + (foggy ? 'bad' : 'ok');
+    const low = Math.max(0, Math.round(temp(12)));
+    m.textContent = foggy
+      ? (w <= 1 ? 'Shallow ground fog from about ' : w <= 5 ? 'Radiation fog from about ' : 'Patchy fog from about ') + clock(from) + ', clearing around ' + clock(Math.min(16, to + 1)) + '. ' + (w <= 1 ? 'With no wind it stays thin, or just leaves dew.' : w <= 5 ? 'Light wind mixes it deeper. Delay the dawn flight.' : 'The wind is starting to break it up.')
+      : meets ? 'The air cools to its dew point, but ' + w + ' knots of wind mixes it. Expect low stratus rather than ground fog.'
+      : 'No fog. The spread only closes to ' + low + '°F. ' + (!clear ? 'The clouds hold heat in like a blanket.' : w > 5 ? 'The wind keeps mixing warmer air down.' : 'The air started out too dry.');
+  };
+  sky = seg('#sky', fog);
+  $('#spr').addEventListener('input', fog); $('#wnd').addEventListener('input', fog);
+  fog();
+
+  /* inversion */
+  let inv;
+  const drawInv = () => {
+    const on = inv() === '1';
+    let s = '<rect x="0" y="196" width="340" height="8" class="gr"/><path d="M34,20 V196" class="lm"/>' + T(8, 14, 'Height', 'm') + T(118, 218, 'colder to warmer', 'm', 'end') +
+      '<path d="M150,20 V196" class="lm dash"/>';
+    if (on) s += '<rect x="150" y="98" width="190" height="6" class="pm" opacity=".6"/><path d="M60,196 L108,100 L62,24" class="lg"/>' + T(114, 96, 'lid', 'tm b h') +
+      '<path d="M176,164 C172,130 190,118 220,114 L334,108 L336,146 C280,150 214,132 194,164Z" class="smk" opacity=".65"/>' + T(245, 60, 'Clear and warm', 'b', 'middle') + T(245, 88, 'warm lid', 'tm b', 'middle') + T(336, 176, 'smoke trapped', 'b', 'end');
+    else s += '<path d="M116,196 L48,24" class="lg"/><path d="M176,164 C170,110 206,70 220,24 L318,24 C290,80 206,120 194,164Z" class="smk" opacity=".35"/>' + T(336, 140, 'smoke rises', 'b', 'end') + T(336, 158, 'and thins out', 'm', 'end');
+    s += '<rect x="176" y="164" width="18" height="32" class="rw"/>';
+    $('#invSvg').innerHTML = s;
+    const m = $('#invMsg'); m.className = 'msg ' + (on ? 'bad' : 'ok');
+    m.textContent = on ? 'Temperature rises with height up to the lid. Air below can\'t climb through it, so visibility near the ground gets worse.' : 'Temperature falls with height. Warm surface air rises and carries the smoke away.';
+  };
+  inv = seg('#inv', drawInv);
+  drawInv();
+
+  /* standard atmosphere */
+  const atm = () => {
+    const h = +$('#alt').value;
+    const c = h < 36089 ? 15 - 1.9812 * h / 1000 : -56.5;
+    const p = h < 36089 ? 29.92 * (1 - 6.8756e-6 * h) ** 5.2559 : 6.683 * Math.exp(-(h - 36089) / 20806);
+    const Y = f => 208 - f / 45000 * 196, y = Y(h);
+    const n = v => String(Math.round(v)).replace('-', '−');
+    $('#altO').textContent = h.toLocaleString('en-US') + ' ft';
+    $('#aT').textContent = n(c) + '°C / ' + n(c * 1.8 + 32) + '°F';
+    $('#aP').textContent = p.toFixed(2); $('#aS').textContent = Math.round(p / 29.92 * 100) + '%';
+    $('#atm').innerHTML = '<rect x="60" y="12" width="150" height="196" class="cold" opacity=".16"/><rect x="60" y="12" width="150" height="' + (Y(37500) - 12) + '" class="pm" opacity=".16"/><rect x="60" y="' + Y(37500) + '" width="150" height="' + (Y(34700) - Y(37500)) + '" class="pm" opacity=".5"/><rect x="0" y="208" width="340" height="8" class="gr"/>' +
+      [0, 10, 20, 30, 40].map(k => T(54, Y(k * 1000) + 4, k ? k + ',000' : '0', 'm', 'end')).join('') +
+      T(68, 30, 'Stratosphere', 'b h') + T(68, Y(36089) + 5, 'Tropopause', 'b h') + T(68, Y(15500), 'Troposphere', 'b h') +
+      '<rect x="262" y="12" width="34" height="196" rx="4" class="box"/><rect x="262" y="' + (208 - 196 * p / 29.92) + '" width="34" height="' + (196 * p / 29.92) + '" rx="4" class="pm"/>' + T(302, 112, 'air', 'm') + T(302, 128, 'left', 'm') +
+      '<use href="#side" x="160" y="' + (y - 14) + '" width="48" height="24" class="pl"/>';
+  };
+  $('#alt').addEventListener('input', atm);
+  atm();
+
+  /* ridge */
+  let kol;
+  const ridge = () => {
+    const p = +$('#pLoc').value, d = +$('#dev').value, set = kol() === '1';
+    const pe = set ? 0 : Math.round((p - 29.92) * 100) * 10, te = 5000 * .004 * d, t = 5000 + pe + te, over = t - 4500;
+    $('#pLocO').textContent = p.toFixed(2) + '"';
+    $('#devO').textContent = d === 0 ? 'standard' : Math.abs(d) + '°C ' + (d < 0 ? 'colder' : 'warmer');
+    $('#tA').textContent = Math.round(t).toLocaleString('en-US');
+    $('#cl').textContent = over > 0 ? Math.round(over).toLocaleString('en-US') : over < 0 ? '−' + Math.abs(Math.round(over)).toLocaleString('en-US') : '0';
+    const Y = f => 206 - (f - 2500) / 3600 * 190, y = Y(t);
+    $('#ridge').innerHTML = '<path d="M90,206 L190,' + (Y(4500) + 22) + ' L240,' + Y(4500) + ' L282,' + (Y(4500) + 40) + ' L340,206Z" class="rw"/><rect x="0" y="206" width="340" height="14" class="gr"/>' +
+      '<path d="M0,' + Y(5000) + ' H340" class="lm dash"/>' + T(6, Y(5000) - 6, '5,000 indicated', 'm h') +
+      '<path d="M46,' + Y(5000) + ' C110,' + Y(5000) + ' 150,' + y + ' 216,' + y + '" class="' + (over > 0 ? 'lg' : 'lb') + '"/>' +
+      '<use href="#side" x="214" y="' + (y - 13) + '" width="52" height="26" class="' + (over > 0 ? 'pm' : 'pb') + '"/>' + T(286, Y(4500) + 60, '4,500', 'b h', 'middle');
+    const m = $('#rMsg');
+    m.className = 'msg ' + (over >= 500 ? 'ok' : 'bad');
+    m.textContent = over <= 0 ? 'You hit the ridge while the altimeter still reads 5,000. High to low, look out below.'
+      : over < 500 ? 'You clear it by less than the 500 feet you planned.' + (set && te < 0 ? ' The setting is right. Cold air took the rest.' : '')
+      : over > 500 ? 'You are higher than the altimeter says. Safe over the ridge, but you may be off your assigned or cruising altitude.' : 'True and indicated match, so you have the 500 feet you planned.';
+  };
+  kol = seg('#kol', ridge);
+  $('#pLoc').addEventListener('input', ridge); $('#dev').addEventListener('input', ridge);
+  ridge();
+}
+</script>
+</body>
+</html>
