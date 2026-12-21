@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Emergencies, made visual</title>
+<meta name="claude:search" content="A visual private pilot study guide to in-flight emergencies built from six quiz questions: engine failure at cruise and best glide, the ABCDE emergency flow, the forced landing checklist (mixture idle cutoff, fuel off, ignition off, full flaps, doors unlatched), engine failure after takeoff and the impossible turn, 14 CFR 91.3 emergency authority, and covered airspeed and altimeter drills. Includes an order-the-steps game, a glide range map, a forced landing setup drill and a quiz-me mode.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#e9f1f9,#07131e);--panel:light-dark(#ffffff,#0e2030);--panel2:light-dark(#f3f7fc,#132a3e);
+--ink:light-dark(#0a1a29,#e5effa);--mute:light-dark(#4b6074,#90a8bf);--line:light-dark(#c9d8e7,#1f3a52);
+--sky:light-dark(#0a64bd,#55b4ff);--skyf:light-dark(#d7e9fb,#103552);--mag:light-dark(#c3127f,#ff4fb6);--magf:light-dark(#fbe1f0,#3a1030);
+--ok:light-dark(#137a3c,#4fdc8c);--okf:light-dark(#dff3e6,#0f3322);--bad:light-dark(#b3261e,#ff6b62);--badf:light-dark(#fbe3e1,#3a1513);
+--warn:light-dark(#9a6200,#ffc14d);--warnf:light-dark(#fdf0d6,#33270d);--rw:light-dark(#59656f,#3d4a57);--grass:light-dark(#d4e6c8,#14301f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Chakra Petch",Inter,sans-serif;line-height:1.08;margin:0}
+h1{font-size:clamp(34px,6vw,50px);font-weight:700}
+h2{font-size:clamp(26px,4vw,36px);font-weight:700}
+h3{font-size:20px;font-weight:600;line-height:1.25}
+p{margin:.55em 0}
+a{color:var(--sky)}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--mag);outline-offset:2px}
+.wrap{max-width:820px;margin:0 auto;padding:0 16px}
+html{scroll-padding-top:72px}
+.top{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-block:8px}
+.top a{flex:none;text-decoration:none;color:var(--mute);padding:10px 12px;border-radius:8px;font-size:15px;font-weight:500;min-height:44px;display:flex;align-items:center;background:var(--panel2)}
+.hero{background:linear-gradient(180deg,var(--skyf),var(--bg))}
+.hero .wrap{padding-block:30px 20px}
+.lead{font-size:18px;color:var(--mute)}
+.mix{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:18px}
+.mix h3{font-size:17px;margin-bottom:10px}
+.row{display:grid;grid-template-columns:9.5em minmax(0,1fr) 1.5em;gap:10px;align-items:center;font-size:15px;padding:5px 0;text-decoration:none;color:var(--ink)}
+.row i{display:block;height:14px;border-radius:7px;background:var(--mag)}
+.row i u{display:block;height:100%;border-radius:7px;background:var(--warn)}
+.row b{font-family:"Chakra Petch";font-size:18px;text-align:end}
+.key{font-size:14px;color:var(--mute);margin:8px 0 0;display:flex;gap:16px;flex-wrap:wrap}
+.key span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-inline-end:6px;vertical-align:-1px;background:var(--mag)}
+.key span.r::before{background:var(--warn)}
+.reps{margin:12px 0 0;padding:0;list-style:none;display:grid;gap:6px}
+.reps a{display:flex;gap:10px;align-items:center;text-decoration:none;color:var(--ink);background:var(--warnf);border-radius:10px;padding:10px 12px;min-height:44px;font-size:15px}
+.reps b{color:var(--warn);font-family:"Chakra Petch";font-size:16px;flex:none}
+.btn{border:1px solid var(--mag);background:var(--mag);color:#fff;padding:11px 18px;border-radius:10px;font-weight:600;min-height:44px;margin-top:16px}
+.btn[aria-pressed=true]{background:transparent;color:var(--mag)}
+.hint{font-size:14px;color:var(--mute);margin:.6em 0 0}
+#score{font:600 18px "Chakra Petch",sans-serif;color:var(--mag);margin:.4em 0 0}
+#score:empty{display:none}
+section{padding:26px 0 6px}
+section>.wrap>h2{margin-bottom:6px}
+section>.wrap>p.sub{color:var(--mute);margin-top:0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px 16px;margin:16px 0;box-shadow:0 20px 50px -34px color-mix(in srgb,var(--sky) 60%,transparent)}
+.card.rep{border-color:var(--warn)}
+.qn{font-size:14px;color:var(--mute);font-weight:500;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.again{font-size:13px;font-weight:600;color:light-dark(#fff,#1a1200);background:var(--warn);border-radius:20px;padding:2px 10px}
+.card h3{margin:4px 0 12px}
+.opts{display:grid;gap:8px;margin:0 0 14px;padding:0;list-style:none}
+.opt{width:100%;text-align:start;border:1px solid var(--line);background:var(--panel2);border-radius:10px;padding:11px 12px;min-height:44px;font-size:16px;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;cursor:default}
+.opt span{flex:1 1 14em}
+.opt em{font-style:normal;font-size:13px;font-weight:600;padding:2px 8px;border-radius:20px;flex:none}
+.opt.ok{border-color:var(--ok);background:var(--okf)}
+.opt.ok em{background:var(--ok);color:light-dark(#fff,#04121d)}
+.opt.you{border-color:var(--bad);background:var(--badf)}
+.opt.you em{background:var(--bad);color:light-dark(#fff,#04121d)}
+.fig{background:var(--panel2);border-radius:12px;padding:10px;margin:0 0 12px}
+.fig svg{display:block;width:100%;height:auto;max-width:560px;margin:0 auto}
+.rule{border-left:4px solid var(--sky);padding:6px 12px;background:var(--skyf);border-radius:0 10px 10px 0;font-weight:600;margin:12px 0}
+.hook{border:1px solid var(--warn);background:var(--warnf);border-radius:12px;padding:10px 14px;margin:12px 0}
+.hook h4{margin:0 0 2px;font:600 17px "Chakra Petch",sans-serif;color:var(--warn)}
+.hook p{margin:.3em 0}
+.wrong{margin:12px 0 0;padding:0;list-style:none;display:grid;gap:8px}
+.wrong li{border-left:3px solid var(--bad);padding:2px 0 2px 12px}
+.wrong b{color:var(--bad);font-weight:600}
+.say{font-style:italic;background:var(--panel2);border-radius:10px;padding:10px 12px;margin:10px 0}
+.bars{display:grid;gap:6px}
+.bar{display:grid;grid-template-columns:4.2em minmax(0,1fr) 3.4em;gap:8px;align-items:center;font-size:14px}
+.bar i{display:block;height:16px;border-radius:4px;background:var(--sky)}
+.bar.hot i{background:var(--bad)}
+.bar.flat i{background:var(--mute)}
+.bar b{font-family:"Chakra Petch";text-align:end}
+.note{font-size:14px;color:var(--mute)}
+.seq{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.st{display:grid;gap:2px;text-align:center;font-size:14px;align-content:start}
+.st svg{max-width:110px}.st span{color:var(--mute);line-height:1.3}.st b.hm{color:var(--mag)}
+.st i{display:block;height:8px;border-radius:4px;background:var(--line);margin-top:6px}.st u{display:block;height:100%;border-radius:4px;background:var(--sky)}
+.seq::after{content:"Blue bar: throttle";grid-column:1/-1;font-size:13px;color:var(--mute);text-align:center}
+.quiz .card:not(.done) .opt{cursor:pointer;border-color:var(--line);background:var(--panel2)}
+.quiz .card:not(.done) .opt em,.quiz .card:not(.done) .exp{display:none}
+.quiz .card:not(.done) .opts::after{content:"Tap your answer to check it";font-size:14px;color:var(--mute)}
+.quiz .card:not(.done) .opt.pick{border-color:var(--sky);background:var(--skyf)}
+.card.done .opt.pick:not(.ok){border-color:var(--bad);background:var(--badf)}
+.quiz .card.done .opt.you:not(.pick){border-color:var(--line);background:var(--panel2)}
+.quiz .card.done .opt.you:not(.pick) em{display:none}
+footer{padding:20px 0 40px;color:var(--mute);font-size:14px}
+svg text{font:14px Inter,sans-serif;fill:var(--ink)}
+svg .h{paint-order:stroke;stroke:var(--panel2);stroke-width:5px;stroke-linejoin:round}
+svg .m{fill:var(--mute)} svg .b{font-weight:600} svg .tm{fill:var(--mag)} svg .ts{fill:var(--sky)} svg .tb{fill:var(--bad)} svg .to{fill:var(--ok)}
+svg .ln{stroke:var(--ink);fill:none;stroke-width:2}
+svg .lm{stroke:var(--mute);fill:none;stroke-width:1.5}
+svg .ls{stroke:var(--sky);fill:none;stroke-width:2.5}
+svg .lg{stroke:var(--mag);fill:none;stroke-width:3}
+svg .lb{stroke:var(--bad);fill:none;stroke-width:2.5}
+svg .dash{stroke-dasharray:6 5}
+svg .rw{fill:var(--rw)} svg .gr{fill:var(--grass)} svg .pl{fill:var(--ink)} svg .pm{fill:var(--mag)} svg .pb{fill:var(--bad)}
+svg .vx{stroke:var(--bad);fill:none;stroke-width:2}
+svg .okz{fill:var(--ok);opacity:.14;stroke:var(--ok);stroke-width:1.5;stroke-dasharray:5 4}
+.got{font-size:13px;font-weight:600;color:light-dark(#fff,#04121d);background:var(--ok);border-radius:20px;padding:2px 10px}
+.row i.okb{background:var(--ok)}
+.row i.okb u{background:var(--mag)}
+.key span.g::before{background:var(--ok)}
+.lab{background:var(--panel);border:1px solid var(--sky);border-radius:16px;padding:16px;margin:16px 0}
+.lab h3{margin:0 0 4px}
+.lab .tag{font-size:12px;font-weight:600;color:var(--sky);text-transform:uppercase;letter-spacing:.08em}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0}
+.ctl label{font-weight:600}
+.ctl input[type=range]{flex:1 1 200px;accent-color:var(--mag);min-height:44px}
+.read{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0}
+.read div{background:var(--panel2);border-radius:10px;padding:8px 10px;text-align:center}
+.read b{display:block;font:700 22px "Chakra Petch",sans-serif;color:var(--mag)}
+.read span{font-size:13px;color:var(--mute)}
+.order{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.order button{border:1px solid var(--line);background:var(--panel2);border-radius:10px;padding:10px 14px;min-height:44px;font-weight:500}
+.order button:disabled{opacity:.35;cursor:default}
+.order button.no{border-color:var(--bad);background:var(--badf)}
+.steps{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px;counter-reset:s}
+.steps li{display:grid;grid-template-columns:2.2em minmax(0,1fr);gap:10px;align-items:start;background:var(--okf);border-left:4px solid var(--ok);border-radius:0 10px 10px 0;padding:8px 10px;counter-increment:s}
+.steps li::before{content:counter(s);font:700 20px "Chakra Petch",sans-serif;color:var(--ok);text-align:center}
+.steps li.empty{background:var(--panel2);border-left-color:var(--line);color:var(--mute)}
+.steps li.empty::before{color:var(--mute)}
+.steps b{display:block}
+.steps small{color:var(--mute);font-size:14px}
+.msg{min-height:1.5em;font-weight:600}
+.msg.bad{color:var(--bad)} .msg.ok{color:var(--ok)}
+.sw{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin:10px 0}
+.sw fieldset{border:1px solid var(--line);border-radius:12px;padding:8px 10px 10px;margin:0;background:var(--panel2)}
+.sw legend{font-weight:600;padding:0 4px;font-size:15px}
+.sw .seg{display:flex;gap:6px}
+.sw .seg button{flex:1;border:1px solid var(--line);background:var(--panel);border-radius:8px;min-height:44px;font-size:15px;padding:6px}
+.sw .seg button[aria-pressed=true]{border-color:var(--sky);background:var(--skyf);font-weight:600}
+.sw fieldset.right{border-color:var(--ok);background:var(--okf)}
+.sw fieldset.wrongf{border-color:var(--bad);background:var(--badf)}
+.sw p{margin:6px 0 0;font-size:14px;display:none}
+.sw.checked p{display:block}
+.btn2{border:1px solid var(--sky);background:transparent;color:var(--sky);padding:10px 16px;border-radius:10px;font-weight:600;min-height:44px}
+.cmp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0}
+.cmp div{border-radius:12px;padding:10px 12px;background:var(--panel2);font-size:15px}
+.cmp div.g{border:1px solid var(--ok)} .cmp div.r{border:1px solid var(--bad)}
+.cmp h4{margin:0 0 4px;font:600 16px "Chakra Petch",sans-serif}
+.cmp div.g h4{color:var(--ok)} .cmp div.r h4{color:var(--bad)}
+.cmp ul{margin:0;padding-inline-start:1.1em}
+@media (max-width:520px){.cmp{grid-template-columns:1fr}.read b{font-size:19px}}
+svg .cover{fill:var(--warn)}
+svg .dial{fill:var(--panel);stroke:var(--line);stroke-width:2}
+svg .fld{fill:var(--grass);stroke:var(--ok);stroke-width:1}
+svg .reach{fill:var(--mag);opacity:.12;stroke:var(--mag);stroke-width:2}
+svg .wat{fill:var(--sky);opacity:.25}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<marker id="as" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" style="fill:var(--sky)"/></marker>
+<marker id="am" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" style="fill:var(--mag)"/></marker>
+<marker id="ab" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" style="fill:var(--bad)"/></marker>
+<symbol id="side" viewBox="-20 -10 40 20"><path d="M-18,-1 L9,-3 Q18,-2 18,0.5 L9,2.5 L-18,1.2Z M-18,-1 L-16.5,-8.5 L-13,-8.5 L-10,-2Z M-4,-0.5 L7,-0.8 L6,1.6 L-4,1.2Z"/></symbol>
+<symbol id="jet" viewBox="-30 -10 60 20"><path d="M-28,-2 L20,-3 Q29,-2 29,0.5 L20,3 L-28,2Z M-28,-2 L-25,-9 L-21,-9 L-17,-2.5Z M-6,0 L10,-0.5 L2,7 L-4,7Z"/></symbol>
+<symbol id="vort" viewBox="-10 -10 20 20"><path d="M0,0 m-1,0 a1,1 0 1 1 2,0 a3,3 0 1 1 -5,0 a5,5 0 1 1 9,0 a7,7 0 1 1 -12,0"/></symbol>
+<symbol id="top" viewBox="-20 -20 40 40"><path d="M0,-18 Q2,-17 2,-12 L2,-6 L18,-4 L18,0 L2,1 L1,11 L7,13 L7,16 L0,15 L-7,16 L-7,13 L-1,11 L-2,1 L-18,0 L-18,-4 L-2,-6 L-2,-12 Q-2,-17 0,-18Z"/></symbol>
+</defs></svg>
+
+<nav class="top" aria-label="Sections"><div class="wrap">
+<a href="#flow">The flow</a><a href="#engine">Engine out in flight</a><a href="#takeoff">After takeoff</a><a href="#rules">Rules and instruments</a>
+</div></nav>
+
+<header class="hero"><div class="wrap">
+<h1>Emergencies, made visual</h1>
+<p class="lead">Six questions from your emergencies section. You missed four and got two right. Every one of them hangs on the same idea: fly the airplane first, then work the problem in a fixed order. Each question gets a picture, the rule, and why the other answers don't hold up.</p>
+<div class="mix">
+<h3>How the section went</h3>
+<a class="row" href="#engine"><span>Engine out in flight</span><i class="okb" style="width:100%"><u style="width:67%"></u></i><b>3</b></a>
+<a class="row" href="#takeoff"><span>Failure after takeoff</span><i class="okb" style="width:33%"><u style="width:100%"></u></i><b>1</b></a>
+<a class="row" href="#rules"><span>Rules and instruments</span><i class="okb" style="width:67%"><u style="width:50%"></u></i><b>2</b></a>
+<p class="key"><span>Missed</span><span class="g">Got it right</span></p>
+</div>
+<button class="btn" id="qbtn" type="button" aria-pressed="false">Quiz me first</button>
+<p class="hint">Quiz mode hides the answers. Tap a choice to check yourself and open the explanation.</p>
+<p id="score" aria-live="polite"></p>
+</div></header>
+
+<main>
+<!-- ============ FLOW ============ -->
+<section id="flow"><div class="wrap">
+<h2>The emergency flow</h2>
+<p class="sub">Three of your misses were really about order: what comes first, and what comes after. Learn the order once and those questions answer themselves.</p>
+
+<div class="lab">
+<span class="tag">Try it</span>
+<h3>Put the engine-out steps in order</h3>
+<p>Your engine just quit at 3,000 feet. Tap the steps in the order you do them.</p>
+<div class="order" id="ordBtns"></div>
+<p class="msg" id="ordMsg" aria-live="polite"></p>
+<ol class="steps" id="ordList"></ol>
+<button class="btn2" id="ordReset" type="button">Shuffle and try again</button>
+</div>
+
+<p class="rule">Aviate, navigate, communicate. In an engine failure that becomes A, B, C, D, E: Airspeed, Best field, Checklist, Declare, Execute.</p>
+<p class="note">The airplane doesn't know the engine stopped. If you hold the nose where it was at cruise, airspeed bleeds off toward a stall. Pitching for best glide is the one thing that buys you every other step.</p>
+</div></section>
+
+<!-- ============ ENGINE ============ -->
+<section id="engine"><div class="wrap">
+<h2>Engine out in flight</h2>
+<p class="sub">At cruise altitude you have time. In a 172 you come down at roughly 700 to 800 feet per minute at best glide, so 3,000 feet is about four minutes. Spend the first seconds on airspeed.</p>
+
+<article class="card" id="q1">
+<div class="qn">Question 1</div>
+<h3>If you experience engine failure at cruise altitude the first thing you do is:</h3>
+<ul class="opts">
+<li><button class="opt you" type="button"><span>Look for a suitable landing field.</span><em>Your answer</em></button></li>
+<li><button class="opt" type="button"><span>Determine wind speed and direction.</span></button></li>
+<li><button class="opt ok" type="button"><span>Fly the airplane and establish the best glide speed.</span><em>Correct</em></button></li>
+</ul>
+<div class="exp">
+<div class="fig"><svg viewBox="0 0 340 190" role="img" aria-label="Side view. From the engine failure point, an airplane held at best glide travels the farthest. An airplane that loses airspeed while the pilot looks for a field either stalls or lands short">
+<rect x="0" y="168" width="340" height="22" class="gr"/>
+<use href="#side" x="10" y="20" width="44" height="22" class="pl"/>
+<text x="10" y="16" class="b h">Engine quits</text>
+<path d="M50,34 L320,166" class="lg" marker-end="url(#am)"/>
+<text x="334" y="40" text-anchor="end" class="b tm h">Best glide: farthest reach</text>
+<text x="334" y="58" text-anchor="end" class="m h">about 1.5 NM per 1,000 ft</text>
+<path d="M50,34 Q110,30 130,62 Q150,100 158,166" class="lb dash" marker-end="url(#ab)"/>
+<text x="124" y="96" text-anchor="end" class="b tb h">Eyes outside,</text>
+<text x="124" y="114" text-anchor="end" class="m h">nose stays up,</text>
+<text x="124" y="132" text-anchor="end" class="m h">speed decays</text>
+</svg></div>
+<p class="rule">First, pitch for best glide speed and trim for it. In a 172S that is 68 KIAS (65 in many older 172s; use your POH number). Then look for a field.</p>
+<p>Best glide is the speed that gives the most distance per foot of altitude. Every field you can reach depends on holding it, which is why it comes before choosing one.</p>
+<div class="hook"><h4>Why your answer felt right</h4>
+<p>Finding a field is step two, and it's urgent, so it feels like step one. But a field is only "suitable" if you can reach it, and how far you can reach depends on the speed you're holding. Pitch, trim, then look. It takes about three seconds.</p></div>
+<ul class="wrong">
+<li><b>Look for a suitable landing field.</b> Right idea, wrong order. While your eyes are outside, the nose stays at cruise attitude without power and airspeed drops toward a stall.</li>
+<li><b>Determine wind speed and direction.</b> You'll want the wind when you plan the approach to your field, but it comes after you have a speed and a field.</li>
+</ul>
+</div>
+</article>
+
+<div class="lab">
+<span class="tag">Try it</span>
+<h3>How far can you glide?</h3>
+<p>Slide the altitude. The ring shows how far a 172 glides at best glide with no wind (about 1.5 NM per 1,000 feet above the ground). Fields inside the ring turn pink.</p>
+<div class="ctl"><label for="alt">Height above ground</label><input id="alt" type="range" min="1000" max="8000" step="500" value="3000"><output id="altOut" for="alt">3,000 ft</output></div>
+<div class="fig"><svg id="gmap" viewBox="0 0 340 240" role="img" aria-label="Top-down map with your airplane in the middle, a ring showing glide range, and several fields at different distances">
+<rect x="0" y="0" width="340" height="240" class="gr" opacity=".35"/>
+<path d="M300,0 Q280,80 310,150 Q330,200 318,240 L340,240 L340,0Z" class="wat"/>
+<text x="334" y="20" text-anchor="end" class="m h">water</text>
+<circle id="ring" cx="170" cy="120" r="40" class="reach"/>
+<g id="flds"></g>
+<use href="#top" x="158" y="108" width="24" height="24" class="pm"/>
+</svg></div>
+<div class="read">
+<div><b id="rNm">4.5 NM</b><span>glide distance</span></div>
+<div><b id="rMin">4 min</b><span>time to the ground</span></div>
+<div><b id="rFld">1 of 4</b><span>fields in reach</span></div>
+</div>
+<p class="note" id="gNote"></p>
+<p class="note">Wind changes this: the ring stretches downwind and shrinks upwind. A headwind field that looks close may not be. Real numbers come from the glide chart in your POH.</p>
+</div>
+
+<article class="card" id="q2">
+<div class="qn">Question 2 <span class="got">Got it right</span></div>
+<h3>Once you have established a landing site:</h3>
+<ul class="opts">
+<li><button class="opt ok" type="button"><span>Use your emergency procedure checklist.</span><em>Correct</em></button></li>
+<li><button class="opt" type="button"><span>Make a Mayday call.</span></button></li>
+<li><button class="opt" type="button"><span>Make sure your fuel selector switch is on "both".</span></button></li>
+</ul>
+<div class="exp">
+<div class="fig"><svg viewBox="0 0 340 90" role="img" aria-label="The flow as five boxes: Airspeed, Best field, Checklist, Declare, Execute. You are past Best field, so Checklist is next">
+<g font-family="Chakra Petch">
+<rect x="4" y="20" width="60" height="44" rx="8" style="fill:var(--okf);stroke:var(--ok)"/><text x="34" y="47" text-anchor="middle" class="b to">A</text>
+<rect x="72" y="20" width="60" height="44" rx="8" style="fill:var(--okf);stroke:var(--ok)"/><text x="102" y="47" text-anchor="middle" class="b to">B</text>
+<rect x="140" y="14" width="60" height="56" rx="8" style="fill:var(--magf);stroke:var(--mag);stroke-width:3"/><text x="170" y="47" text-anchor="middle" class="b tm">C</text>
+<rect x="208" y="20" width="60" height="44" rx="8" style="fill:var(--panel);stroke:var(--line)"/><text x="238" y="47" text-anchor="middle" class="m">D</text>
+<rect x="276" y="20" width="60" height="44" rx="8" style="fill:var(--panel);stroke:var(--line)"/><text x="306" y="47" text-anchor="middle" class="m">E</text>
+</g>
+<text x="34" y="84" text-anchor="middle" class="m">Airspeed</text><text x="102" y="84" text-anchor="middle" class="m">Best field</text><text x="170" y="86" text-anchor="middle" class="b tm">Checklist</text><text x="238" y="84" text-anchor="middle" class="m">Declare</text><text x="306" y="84" text-anchor="middle" class="m">Execute</text>
+<text x="170" y="10" text-anchor="middle" class="m" font-size="12">you are here</text>
+</svg></div>
+<p class="rule">With a speed and a field, run the engine failure checklist to try to get the engine back. The fuel selector is one line on that checklist; the Mayday call comes after.</p>
+<p>The restart items in a typical 172 flow: fuel selector BOTH, fuel shutoff valve ON (pushed in), mixture RICH, carb heat ON (carbureted models) or aux fuel pump ON (fuel-injected 172S), primer in and locked, ignition switch BOTH (START if the prop has stopped).</p>
+<ul class="wrong">
+<li><b>Make a Mayday call.</b> Do it, but after you've tried to fix the problem. Nobody on the radio can fly your airplane or restart your engine.</li>
+<li><b>Fuel selector on BOTH.</b> That's a real step, but it's just one item. The answer that covers it, and everything else, is "use the checklist."</li>
+</ul>
+</div>
+</article>
+
+<article class="card" id="q3">
+<div class="qn">Question 3</div>
+<h3>If power is not restored after your initial emergency check is complete, prepare for a power off landing by:</h3>
+<ul class="opts">
+<li><button class="opt" type="button"><span>Mixture on, fuel shutoff on, ignition off, full flaps, and unlatch the doors.</span></button></li>
+<li><button class="opt ok" type="button"><span>Mixture to idle cut off, fuel shutoff valve off, ignition off, full flaps, and unlatch the doors.</span><em>Correct</em></button></li>
+<li><button class="opt you" type="button"><span>Mixture to idle cut off, fuel shutoff valve off, seats upright, seats and seat belts secure, and flaps up.</span><em>Your answer</em></button></li>
+</ul>
+<div class="exp">
+<div class="cmp">
+<div class="g"><h4>Correct: shut off and slow down</h4><ul><li>Mixture idle cutoff</li><li>Fuel shutoff valve off</li><li>Ignition off</li><li><b>Full flaps</b></li><li>Unlatch the doors</li></ul></div>
+<div class="r"><h4>Your answer: almost</h4><ul><li>Mixture idle cutoff ✓</li><li>Fuel shutoff valve off ✓</li><li>Seats upright, belts secure ✓</li><li><b>Flaps up</b> ✗</li><li>No doors, no ignition</li></ul></div>
+</div>
+<p class="rule">Once the engine won't restart, secure it so it can't feed a fire (fuel and spark off), use flaps to touch down as slowly as possible, and unlatch the doors so they can't jam shut.</p>
+<p>The one word that sank your answer is <b>up</b>. Everything else in it is something the POH really does say. Full flaps on final mean the slowest, shortest touchdown, and energy goes up with the square of speed, so landing slower is the biggest thing you control.</p>
+<div class="hook"><h4>Way to remember it</h4>
+<p><b>Off, off, off, down, open.</b> Mixture off, fuel off, ignition off, flaps down, doors open. Everything that can burn gets turned off; everything that can save you gets opened.</p></div>
+<ul class="wrong">
+<li><b>Flaps up</b> (your answer). Flaps up means a faster touchdown and a longer rollout into whatever is past the end of your field. Flaps go down once you're sure you'll make the field.</li>
+<li><b>Mixture on, fuel shutoff on.</b> Leaving fuel flowing to a dead engine you're about to crash-land is how post-landing fires start. Both go off.</li>
+</ul>
+</div>
+</article>
+
+<div class="lab">
+<span class="tag">Try it</span>
+<h3>Set up for the forced landing</h3>
+<p>The engine won't restart and your field is made. Set each control, then check.</p>
+<div class="sw" id="sw"></div>
+<div class="ctl"><button class="btn2" id="swCheck" type="button">Check my setup</button><span class="msg" id="swMsg" aria-live="polite"></span></div>
+<p class="note">This follows the 172S "Emergency landing without engine power" checklist in spirit. Your POH has the exact list and speeds, plus seat backs upright, belts tight and, near the end, master switch off once the landing is assured.</p>
+</div>
+</div></section>
+
+<!-- ============ TAKEOFF ============ -->
+<section id="takeoff"><div class="wrap">
+<h2>Engine failure after takeoff</h2>
+<p class="sub">Low, slow and nose-high is the worst place to lose an engine. The decision has to be made before you need it.</p>
+
+<article class="card" id="q4">
+<div class="qn">Question 4</div>
+<h3>If you have an engine failure immediately on takeoff:</h3>
+<ul class="opts">
+<li><button class="opt" type="button"><span>Always turn back to land on the runway.</span></button></li>
+<li><button class="opt you" type="button"><span>Turn left into the pattern and then determine a place to land.</span><em>Your answer</em></button></li>
+<li><button class="opt ok" type="button"><span>Don't turn back to the airport.</span><em>Correct</em></button></li>
+</ul>
+<div class="exp">
+<div class="fig"><svg viewBox="0 0 340 250" role="img" aria-label="Top-down view of a runway with the airplane just past its end. A green cone about 30 degrees either side of straight ahead shows where to land. A red dashed path turning back to the runway is marked as the impossible turn">
+<rect x="0" y="0" width="340" height="250" class="gr" opacity=".35"/>
+<path d="M200,120 L120,0 L280,0Z" class="okz"/>
+<rect x="193" y="150" width="14" height="96" class="rw"/>
+<path d="M200,244 L200,128" class="ls dash"/>
+<use href="#top" x="188" y="106" width="24" height="24" class="pm"/>
+<path d="M200,108 C200,60 110,50 100,100 C92,140 150,160 192,170" class="lb dash" marker-end="url(#ab)"/>
+<text x="200" y="24" text-anchor="middle" class="b to h">Land ahead</text>
+<text x="200" y="42" text-anchor="middle" class="m h">within about 30° left or right</text>
+<text x="10" y="120" class="b tb h">Turn back</text>
+<text x="10" y="138" class="m h">steep bank, low, slow:</text>
+<text x="10" y="156" class="m h">stall-spin territory</text>
+<text x="216" y="138" class="b tm h">Engine quits</text>
+<text x="216" y="200" class="m h">runway</text>
+</svg></div>
+<p class="rule">Below a safe turnback altitude, land more or less straight ahead, picking the best spot within about 30° either side of the nose. Lower the nose to glide speed immediately.</p>
+<p>Turning back means a turn of well over 180° (you also have to line up again), at low altitude and low speed, with the nose already high from the climb. The bank raises stall speed and the turn eats altitude fast. Pilots who try it often stall and spin, and that is far more dangerous than a controlled landing in a field ahead, even a rough one.</p>
+<div class="hook"><h4>Why your answer felt right</h4>
+<p>Turning left into the pattern feels orderly, like normal flying. But a pattern needs altitude and a working engine. At 300 feet with no power you don't have a pattern; you have about 30 seconds of glide. "Don't turn back" covers your answer too: a turn into the pattern is a turn toward the airport.</p></div>
+<ul class="wrong">
+<li><b>Turn left into the pattern.</b> It's still turning back, just slower. You lose altitude in the turn and end up nowhere useful.</li>
+<li><b>Always turn back to the runway.</b> "Always" is the giveaway. This is the impossible turn.</li>
+</ul>
+<p class="note">Many instructors have you practice a turnback at a safe altitude to find your own minimum, often 1,000 feet AGL or more, and brief it before every takeoff: "Engine failure below that, I land ahead."</p>
+</div>
+</article>
+</div></section>
+
+<!-- ============ RULES ============ -->
+<section id="rules"><div class="wrap">
+<h2>Rules and instruments</h2>
+<p class="sub">Your authority in an emergency, and how instructors simulate instrument failures.</p>
+
+<article class="card" id="q5">
+<div class="qn">Question 5</div>
+<h3>In an emergency requiring immediate action:</h3>
+<ul class="opts">
+<li><button class="opt you" type="button"><span>The pilot may deviate only from certain rules in an emergency.</span><em>Your answer</em></button></li>
+<li><button class="opt" type="button"><span>The pilot must follow the FARs even in an emergency.</span></button></li>
+<li><button class="opt ok" type="button"><span>The pilot may deviate from any rule to the extent required to meet that emergency.</span><em>Correct</em></button></li>
+</ul>
+<div class="exp">
+<div class="fig"><svg viewBox="0 0 340 130" role="img" aria-label="A row of Part 91 rules, every one of them open to deviation, with a dial showing that you deviate only as much as the emergency requires">
+<g>
+<rect x="6" y="10" width="58" height="40" rx="6" style="fill:var(--okf);stroke:var(--ok)"/><text x="35" y="35" text-anchor="middle" font-size="12">altitude</text>
+<rect x="72" y="10" width="58" height="40" rx="6" style="fill:var(--okf);stroke:var(--ok)"/><text x="101" y="35" text-anchor="middle" font-size="12">airspace</text>
+<rect x="138" y="10" width="58" height="40" rx="6" style="fill:var(--okf);stroke:var(--ok)"/><text x="167" y="35" text-anchor="middle" font-size="12">ATC</text>
+<rect x="204" y="10" width="58" height="40" rx="6" style="fill:var(--okf);stroke:var(--ok)"/><text x="233" y="35" text-anchor="middle" font-size="12">speed</text>
+<rect x="270" y="10" width="64" height="40" rx="6" style="fill:var(--okf);stroke:var(--ok)"/><text x="302" y="35" text-anchor="middle" font-size="12">any rule</text>
+</g>
+<text x="170" y="72" text-anchor="middle" class="b to">ANY rule in Part 91 can give way...</text>
+<rect x="20" y="88" width="300" height="14" rx="7" style="fill:var(--panel)"/>
+<rect x="20" y="88" width="130" height="14" rx="7" style="fill:var(--mag)"/>
+<text x="170" y="122" text-anchor="middle" class="b tm">...but only as far as the emergency needs</text>
+</svg></div>
+<p class="rule">14 CFR 91.3(b): in an in-flight emergency requiring immediate action, the pilot in command may deviate from any rule of Part 91 to the extent required to meet that emergency.</p>
+<p>You're the final authority on the airplane (91.3(a)). Afterward, if the FAA asks, you send a written report of the deviation (91.3(c)). If ATC gave you priority, they may ask for a report too.</p>
+<div class="hook"><h4>Two key phrases</h4>
+<p><b>"Any rule"</b> beats "only certain rules." <b>"To the extent required"</b> is the limit: you can bust an altitude to reach a field, but not also skip the parts of the rules that don't touch the emergency.</p></div>
+<ul class="wrong">
+<li><b>Only certain rules</b> (your answer). The regulation doesn't list which ones. It's any rule; the limit is how far, not which.</li>
+<li><b>Must follow the FARs even in an emergency.</b> The FARs themselves give you the authority to deviate, so this is backwards.</li>
+</ul>
+</div>
+</article>
+
+<article class="card" id="q6">
+<div class="qn">Question 6 <span class="got">Got it right</span></div>
+<h3>In an instrument out emergency, your instructor will most likely cover the:</h3>
+<ul class="opts">
+<li><button class="opt" type="button"><span>Attitude indicator or vertical speed indicator.</span></button></li>
+<li><button class="opt" type="button"><span>Vertical speed indicator and altimeter.</span></button></li>
+<li><button class="opt ok" type="button"><span>Airspeed indicator and altimeter.</span><em>Correct</em></button></li>
+</ul>
+<div class="exp">
+<div class="fig"><svg id="six" viewBox="0 0 340 230" role="img" aria-label="The six-pack of flight instruments with the airspeed indicator and altimeter covered by sticky covers">
+<g>
+<circle cx="60" cy="60" r="46" class="dial"/><text x="60" y="64" text-anchor="middle" font-size="13">Airspeed</text>
+<circle cx="170" cy="60" r="46" class="dial"/><text x="170" y="64" text-anchor="middle" font-size="13">Attitude</text>
+<circle cx="280" cy="60" r="46" class="dial"/><text x="280" y="64" text-anchor="middle" font-size="13">Altimeter</text>
+<circle cx="60" cy="168" r="46" class="dial"/><text x="60" y="172" text-anchor="middle" font-size="13">Turn coord.</text>
+<circle cx="170" cy="168" r="46" class="dial"/><text x="170" y="172" text-anchor="middle" font-size="13">Heading</text>
+<circle cx="280" cy="168" r="46" class="dial"/><text x="280" y="172" text-anchor="middle" font-size="13">VSI</text>
+</g>
+<g id="covers">
+<rect x="10" y="10" width="100" height="100" rx="10" class="cover"/><text x="60" y="64" text-anchor="middle" class="b" style="fill:#1a1200">COVERED</text>
+<rect x="230" y="10" width="100" height="100" rx="10" class="cover"/><text x="280" y="64" text-anchor="middle" class="b" style="fill:#1a1200">COVERED</text>
+</g>
+</svg></div>
+<div class="ctl"><button class="btn2" id="covBtn" type="button" aria-pressed="true">Remove covers</button></div>
+<p class="rule">Instructors cover the airspeed indicator and altimeter to teach you to fly by attitude, power setting, sound and feel, and to land without them.</p>
+<p>Without airspeed you use known pitch and power pairs: a set attitude plus a set RPM gives a predictable speed. Wind noise and control feel tell you when you're getting slow. Without the altimeter you judge the pattern by sight picture. Both also show up for real: a blocked pitot tube or static port can freeze or fool these exact gauges.</p>
+<ul class="wrong">
+<li><b>Attitude indicator or VSI.</b> Covering the attitude indicator is a partial-panel instrument drill. For a private pilot, the outside horizon is your attitude indicator, so covering it teaches little.</li>
+<li><b>VSI and altimeter.</b> The VSI is a nice-to-have; losing it changes almost nothing. The airspeed indicator is the one you'd miss.</li>
+</ul>
+</div>
+</article>
+</div></section>
+</main>
+
+<footer><div class="wrap">Built from your quiz screenshots. Speeds and checklist items are typical Cessna 172 training values; your airplane's POH, the FARs and your instructor have the final word.</div></footer>
+
+<script>
+{
+  const $ = s => document.querySelector(s);
+  /* quiz mode */
+  const btn = $('#qbtn'), score = $('#score');
+  const cards = [...document.querySelectorAll('.card')];
+  const tally = () => {
+    if (!document.body.classList.contains('quiz')) { score.textContent = ''; return; }
+    const done = cards.filter(c => c.classList.contains('done'));
+    const right = done.filter(c => c.querySelector('.pick.ok')).length;
+    score.textContent = done.length ? right + ' of ' + done.length + ' right so far' + (done.length === cards.length ? ' (all ' + cards.length + ' done)' : '') : '';
+  };
+  const set = on => {
+    document.body.classList.toggle('quiz', on);
+    btn.setAttribute('aria-pressed', on);
+    btn.textContent = on ? 'Show all answers' : 'Quiz me first';
+    cards.forEach(c => { c.classList.remove('done'); c.querySelectorAll('.pick').forEach(p => p.classList.remove('pick')); });
+    try { localStorage.setItem('emerg-quiz', on ? '1' : '0'); } catch (e) {}
+    tally();
+  };
+  btn.addEventListener('click', () => set(!document.body.classList.contains('quiz')));
+  document.addEventListener('click', e => {
+    const o = e.target.closest('.opt');
+    if (!o || !document.body.classList.contains('quiz')) return;
+    const card = o.closest('.card');
+    if (card.classList.contains('done')) return;
+    o.classList.add('pick');
+    card.classList.add('done');
+    tally();
+  });
+  let saved = null;
+  try { saved = localStorage.getItem('emerg-quiz'); } catch (e) {}
+  if (saved === '1') set(true);
+
+  /* order game */
+  const steps = [
+    ['Airspeed', 'Pitch for best glide and trim. Buys you time and distance.'],
+    ['Best field', 'Pick a landing spot within glide range, into the wind if you can.'],
+    ['Checklist', 'Restart attempt: fuel selector, shutoff valve, mixture, carb heat or pump, ignition.'],
+    ['Declare', 'Mayday on the frequency you are on or 121.5, squawk 7700.'],
+    ['Execute', 'No restart: secure the engine, flaps, doors, and land.']
+  ];
+  const ob = $('#ordBtns'), ol = $('#ordList'), om = $('#ordMsg');
+  let next = 0;
+  const deal = () => {
+    next = 0; om.textContent = ''; om.className = 'msg';
+    ol.innerHTML = steps.map(() => '<li class="empty"><span>?</span></li>').join('');
+    const idx = steps.map((_, i) => i);
+    do { idx.sort(() => Math.random() - .5); } while (idx[0] === 0);
+    ob.innerHTML = idx.map(i => '<button type="button" data-i="' + i + '">' + steps[i][0] + '</button>').join('');
+  };
+  ob.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b || b.disabled) return;
+    const i = +b.dataset.i;
+    if (i === next) {
+      b.disabled = true; b.classList.remove('no');
+      const li = ol.children[next]; li.className = '';
+      li.innerHTML = '<span><b>' + steps[i][0] + '</b><small>' + steps[i][1] + '</small></span>';
+      next++;
+      om.className = 'msg ok';
+      om.textContent = next === steps.length ? 'That\'s the flow: A, B, C, D, E.' : 'Yes. What comes next?';
+    } else {
+      b.classList.add('no');
+      om.className = 'msg bad';
+      om.textContent = next === 0 ? 'Not first. What keeps the airplane flying?' : steps[i][0] + ' comes later. Try another.';
+    }
+  });
+  $('#ordReset').addEventListener('click', deal);
+  deal();
+
+  /* glide map */
+  const fields = [[205, 138, 'A'], [130, 165, 'B'], [88, 74, 'C'], [252, 52, 'D']];
+  const S = 9; /* px per NM */
+  $('#flds').innerHTML = fields.map(f => '<g><rect x="' + (f[0] - 11) + '" y="' + (f[1] - 6) + '" width="22" height="12" rx="2" class="fld"/><text x="' + f[0] + '" y="' + (f[1] - 10) + '" text-anchor="middle" class="b h" font-size="12">' + f[2] + '</text></g>').join('') +
+    '<rect x="34" y="196" width="40" height="7" class="rw" transform="rotate(-20 54 199)"/><text x="54" y="226" text-anchor="middle" class="m h" font-size="12">home airport</text>';
+  const fr = [...document.querySelectorAll('#flds rect.fld')];
+  const glide = () => {
+    const a = +$('#alt').value, nm = a / 1000 * 1.5, r = nm * S;
+    $('#altOut').textContent = a.toLocaleString() + ' ft';
+    $('#ring').setAttribute('r', r);
+    let n = 0;
+    fields.forEach((f, i) => {
+      const inR = Math.hypot(f[0] - 170, f[1] - 120) <= r;
+      fr[i].style.stroke = inR ? 'var(--mag)' : '';
+      fr[i].style.strokeWidth = inR ? 3 : '';
+      n += inR;
+    });
+    const home = Math.hypot(54 - 170, 199 - 120) <= r;
+    $('#rNm').textContent = (Math.round(nm * 10) / 10) + ' NM';
+    $('#rMin').textContent = '~' + Math.max(1, Math.round(a / 750)) + ' min';
+    $('#rFld').textContent = n + ' of 4';
+    $('#gNote').textContent = home ? 'The home airport is in reach too, but the closer fields give you more margin.' : 'The home airport is out of reach. Pick the best field you can make, not the airport you want.';
+  };
+  $('#alt').addEventListener('input', glide);
+  glide();
+
+  /* forced landing setup */
+  const sw = [
+    ['Mixture', ['Rich', 'Idle cutoff'], 1, 'Idle cutoff stops fuel flowing to a dead engine.'],
+    ['Fuel shutoff valve', ['On (in)', 'Off (out)'], 1, 'Off, so nothing feeds a fire after touchdown.'],
+    ['Ignition', ['Both', 'Off'], 1, 'Off removes the spark.'],
+    ['Flaps (once the field is made)', ['Up', 'Full'], 1, 'Full flaps: slowest touchdown, shortest roll. This was the miss.'],
+    ['Doors', ['Latched', 'Unlatched'], 1, 'Unlatch before touchdown so a bent frame can\'t jam them.'],
+    ['Seat belts', ['Loose', 'Tight'], 1, 'Snug and secure, seat backs upright.']
+  ];
+  const box = $('#sw');
+  box.innerHTML = sw.map((s, i) => '<fieldset data-i="' + i + '"><legend>' + s[0] + '</legend><div class="seg">' + s[1].map((o, j) => '<button type="button" data-j="' + j + '" aria-pressed="' + (j === 0) + '">' + o + '</button>').join('') + '</div><p>' + s[3] + '</p></fieldset>').join('');
+  box.addEventListener('click', e => {
+    const b = e.target.closest('.seg button'); if (!b) return;
+    b.parentElement.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+    box.classList.remove('checked');
+    box.querySelectorAll('fieldset').forEach(f => f.classList.remove('right', 'wrongf'));
+    $('#swMsg').textContent = '';
+  });
+  $('#swCheck').addEventListener('click', () => {
+    let ok = 0;
+    box.querySelectorAll('fieldset').forEach(f => {
+      const i = +f.dataset.i, j = +f.querySelector('[aria-pressed=true]').dataset.j;
+      const r = j === sw[i][2]; ok += r;
+      f.classList.add(r ? 'right' : 'wrongf');
+    });
+    box.classList.add('checked');
+    const m = $('#swMsg');
+    m.className = 'msg ' + (ok === sw.length ? 'ok' : 'bad');
+    m.textContent = ok === sw.length ? 'All six set. Off, off, off, down, open.' : ok + ' of ' + sw.length + ' set right. Red ones need changing.';
+  });
+
+  /* six-pack covers */
+  const cb = $('#covBtn');
+  cb.addEventListener('click', () => {
+    const on = cb.getAttribute('aria-pressed') === 'true';
+    cb.setAttribute('aria-pressed', !on);
+    $('#covers').style.display = on ? 'none' : '';
+    cb.textContent = on ? 'Put covers back' : 'Remove covers';
+  });
+}
+</script>
+</body>
+</html>
