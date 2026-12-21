@@ -15,6 +15,7 @@ Open `index.html` in a browser, or browse the guides below. Each guide is a self
 | Load factor and steep turns | [guides/load-factor](guides/load-factor/) |
 | Aerodynamics | [guides/aerodynamics](guides/aerodynamics/) |
 | Emergencies, made visual | [guides/emergencies](guides/emergencies/) |
+| Fog and atmospheric pressure | [guides/fog-and-pressure](guides/fog-and-pressure/) |
 | Missed quiz questions, explained | [guides/missed-quiz-1](guides/missed-quiz-1/) |
 | Missed quiz questions, set 2 | [guides/missed-quiz-2](guides/missed-quiz-2/) |
 | Airspace and VFR minimums | [guides/airspace](guides/airspace/) |
